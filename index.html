@@ -155,13 +155,39 @@
       display: flex !important;
     }
 
+    #printable-planning-sheet {
+      display: none;
+    }
+
     @media print {
       .hide-on-share,
-      .no-print {
+      .no-print,
+      #stage-login,
+      #stage-portal,
+      #modal-activity,
+      #modal-company,
+      #modal-users-admin,
+      #modal-post-event-stats,
+      #toast-box {
         display: none !important;
       }
       body {
         background: #ffffff !important;
+        color: #111827 !important;
+      }
+      body.printing-planning #stage-gpnet > header,
+      body.printing-planning #stage-gpnet > footer,
+      body.printing-planning #gpnet-kpi-bar,
+      body.printing-planning .gp-tab-panel {
+        display: none !important;
+      }
+      body.printing-planning #printable-planning-sheet {
+        display: block !important;
+        padding: 12px 16px;
+      }
+      .print-break-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
     }
   </style>
@@ -301,7 +327,6 @@
               >
                 <option value="usr-tobias">Tobias Victory</option>
                 <option value="usr-anabella">Anabella Manini</option>
-                <option value="usr-laura">Maria Laura Santamaria</option>
               </select>
             </div>
 
@@ -587,6 +612,19 @@
     <!-- Contenido Principal GPNET -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
 
+      <!-- Banner Persistente de Recordatorios (Tareas Hoy/Mañana + Estadísticas Post-Evento Pendientes) -->
+      <div id="workspace-reminders-banner" class="hidden mb-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 shadow-xs hide-on-share">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-200/80 text-amber-900 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="bell-ring" class="w-5 h-5"></i>
+            </div>
+            <div id="workspace-reminders-content" class="text-xs text-amber-950 space-y-1"></div>
+          </div>
+          <div id="workspace-reminders-actions" class="flex flex-wrap items-center gap-2 shrink-0"></div>
+        </div>
+      </div>
+
       <!-- Resumen KPI Rápido (se oculta en modo compartir calendario) -->
       <div id="gpnet-kpi-bar" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6 hide-on-share">
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
@@ -672,23 +710,60 @@
             </div>
           </div>
 
-          <!-- Selector de Vista: Trimestres vs Matriz 12 Meses -->
-          <div class="inline-flex rounded-xl bg-slate-100 p-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Horizonte de meses: 3, 6, 9 o 12 meses -->
+            <div class="inline-flex items-center rounded-xl bg-slate-100 p-1" title="Seleccioná el horizonte del planning">
+              <button type="button" data-horizon="3" onclick="setRoadmapHorizon(3)" class="rm-horizon-btn px-2.5 py-1.5 rounded-lg text-xs font-gp-title font-bold text-slate-600 hover:text-[#2d2a26] transition">3M</button>
+              <button type="button" data-horizon="6" onclick="setRoadmapHorizon(6)" class="rm-horizon-btn px-2.5 py-1.5 rounded-lg text-xs font-gp-title font-bold text-slate-600 hover:text-[#2d2a26] transition">6M</button>
+              <button type="button" data-horizon="9" onclick="setRoadmapHorizon(9)" class="rm-horizon-btn px-2.5 py-1.5 rounded-lg text-xs font-gp-title font-bold text-slate-600 hover:text-[#2d2a26] transition">9M</button>
+              <button type="button" data-horizon="12" onclick="setRoadmapHorizon(12)" class="rm-horizon-btn px-2.5 py-1.5 rounded-lg text-xs font-gp-title font-bold bg-[#2d2a26] text-white transition">12M</button>
+            </div>
+
+            <!-- Mes inicial cuando el horizonte es menor a 12 meses -->
+            <select id="roadmap-start-month" onchange="setRoadmapStartMonth(this.value)" class="hidden px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 outline-none focus:border-[#86dd30]" title="Mes de inicio del horizonte">
+              <option value="0">Desde Enero</option>
+              <option value="1">Desde Febrero</option>
+              <option value="2">Desde Marzo</option>
+              <option value="3">Desde Abril</option>
+              <option value="4">Desde Mayo</option>
+              <option value="5">Desde Junio</option>
+              <option value="6">Desde Julio</option>
+              <option value="7">Desde Agosto</option>
+              <option value="8">Desde Septiembre</option>
+              <option value="9">Desde Octubre</option>
+              <option value="10">Desde Noviembre</option>
+              <option value="11">Desde Diciembre</option>
+            </select>
+
+            <!-- Selector de Vista: Bloques vs Matriz -->
+            <div class="inline-flex rounded-xl bg-slate-100 p-1">
+              <button
+                type="button"
+                id="btn-view-quarters"
+                onclick="setRoadmapMode('quarters')"
+                class="px-3 py-1.5 rounded-lg text-xs font-gp-title font-bold bg-[#2d2a26] text-white transition"
+              >
+                Bloques
+              </button>
+              <button
+                type="button"
+                id="btn-view-matrix"
+                onclick="setRoadmapMode('matrix')"
+                class="px-3 py-1.5 rounded-lg text-xs font-gp-title font-bold text-slate-600 hover:text-[#2d2a26] transition"
+              >
+                Matriz
+              </button>
+            </div>
+
+            <!-- Descargar / Exportar Planning en PDF -->
             <button
               type="button"
-              id="btn-view-quarters"
-              onclick="setRoadmapMode('quarters')"
-              class="px-3 py-1.5 rounded-lg text-xs font-gp-title font-bold bg-[#2d2a26] text-white transition"
+              onclick="exportPlanningToPdf()"
+              class="px-3.5 py-2 rounded-xl bg-[#2d2a26] hover:bg-black text-white font-gp-title text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition"
+              title="Generar vista limpia e imprimir / guardar como PDF del horizonte seleccionado"
             >
-              Trimestres (Q1-Q4)
-            </button>
-            <button
-              type="button"
-              id="btn-view-matrix"
-              onclick="setRoadmapMode('matrix')"
-              class="px-3 py-1.5 rounded-lg text-xs font-gp-title font-bold text-slate-600 hover:text-[#2d2a26] transition"
-            >
-              Matriz 12 Meses
+              <i data-lucide="file-down" class="w-3.5 h-3.5 text-[#86dd30]"></i>
+              <span id="btn-export-planning-pdf-label">Descargar PDF (12M)</span>
             </button>
           </div>
         </div>
@@ -937,7 +1012,6 @@
               <select id="task-owner" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
                 <option value="Tobias Victory">Tobias Victory</option>
                 <option value="Anabella Manini">Anabella Manini</option>
-                <option value="Maria Laura Santamaria">Maria Laura Santamaria</option>
               </select>
             </div>
 
@@ -1019,6 +1093,8 @@
         </div>
       </div>
 
+      <!-- Hoja Imprimible / PDF dedicada para Planning (3M / 6M / 9M / 12M) -->
+      <div id="printable-planning-sheet" class="bg-white text-slate-900"></div>
     </main>
 
     <!-- Footer Corporativo Dinámico -->
@@ -1154,8 +1230,8 @@
             <input
               id="act-date"
               type="date"
-              min="2027-01-01"
-              max="2027-12-31"
+              min="2026-01-01"
+              max="2028-12-31"
               value="2027-03-18"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
               required
@@ -1168,7 +1244,6 @@
             <select id="act-owner" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
               <option value="Tobias Victory">Tobias Victory</option>
               <option value="Anabella Manini">Anabella Manini</option>
-              <option value="Maria Laura Santamaria">Maria Laura Santamaria</option>
             </select>
           </div>
 
@@ -1209,6 +1284,67 @@
             </button>
             <button type="submit" class="px-6 py-2.5 rounded-full bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-extrabold shadow-md transition">
               Guardar en Plan 2027
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: ESTADÍSTICAS POST-EVENTO (RECORDATORIO AUTOMÁTICO AL FINALIZAR)
+       ======================================================================== -->
+  <div id="modal-post-event-stats" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 font-gp-body">
+      <div class="bg-[#2d2a26] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-gp-title text-[#86dd30] font-bold">Seguimiento Post-Evento</span>
+          <h3 class="font-gp-title text-base font-extrabold">Cargar Estadísticas del Evento</h3>
+        </div>
+        <button type="button" onclick="closePostEventStatsModal(false)" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="form-post-event-stats" class="p-6 space-y-4">
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-950">
+          <p class="font-bold">Recordatorio de cierre de evento:</p>
+          <p id="post-event-banner-text" class="mt-0.5 leading-relaxed"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Asistentes / Alcance</label>
+            <input id="stat-asistentes" type="text" placeholder="Ej: 120 asistentes / 14.500 imp." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
+          </div>
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Leads Generados</label>
+            <input id="stat-leads" type="text" placeholder="Ej: 35 leads" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
+          </div>
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">MQLs / SQLs / Reuniones</label>
+            <input id="stat-mqls" type="text" placeholder="Ej: 12 MQLs · 6 reuniones" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
+          </div>
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Pipeline / Conversión</label>
+            <input id="stat-pipeline" type="text" placeholder="Ej: USD 85.000 / 24% conv." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Resumen de Resultados &amp; Aprendizajes *</label>
+            <textarea id="stat-resumen" rows="3" placeholder="Anotá métricas clave, feedback de asistentes, cuentas destacadas o próximos pasos..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" required></textarea>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="snoozeCurrentPostEventReminder()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+            Recordar más tarde
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closePostEventStatsModal(false)" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+              Cerrar
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-full bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-extrabold shadow-md transition">
+              Guardar Estadísticas
             </button>
           </div>
         </div>
@@ -1448,11 +1584,11 @@
 
     // Claves de almacenamiento local
     const STORAGE_KEYS = {
-      USERS: 'p3_users_v5',
-      SESSION: 'p3_session_v5',
+      USERS: 'p3_users_v6',
+      SESSION: 'p3_session_v6',
       COMPANIES: 'p3_companies_v3',
-      PLAN_PREFIX: 'p3_plan2027_v3_',
-      TASKS_PREFIX: 'p3_tasks2027_v3_'
+      PLAN_PREFIX: 'p3_plan2027_v4_',
+      TASKS_PREFIX: 'p3_tasks2027_v4_'
     };
 
     // Correos autorizados para restablecer contraseñas (ocultos en la interfaz)
@@ -1491,15 +1627,6 @@
         initials: 'AM',
         password: 'anabella123',
         isAdmin: false
-      },
-      {
-        id: 'usr-laura',
-        username: 'marialaura.santamaria',
-        aliases: ['maria laura santamaria', 'laura', 'maria laura', 'laura.santamaria'],
-        fullName: 'Maria Laura Santamaria',
-        initials: 'ML',
-        password: 'laura123',
-        isAdmin: false
       }
     ];
 
@@ -1534,7 +1661,8 @@
         date: '2027-01-19',
         owner: 'Anabella Manini',
         status: 'Listo',
-        notes: 'Secuencia outbound B2B + pauta segmentada en LinkedIn para cuentas enterprise Chile.'
+        notes: 'Secuencia outbound B2B + pauta segmentada en LinkedIn para cuentas enterprise Chile.',
+        stats: { asistentes: '340', leads: '48', mqls: '19', pipeline: 'USD 120.000', resumen: 'Buena apertura en cuentas B2B y clic en landing.' }
       },
       {
         id: 'act-2',
@@ -1547,9 +1675,10 @@
         paid: 'Orgánico',
         axis: 'GD',
         date: '2027-01-27',
-        owner: 'Maria Laura Santamaria',
+        owner: 'Anabella Manini',
         status: 'En Proceso',
-        notes: 'Encuentro con cuentas clave y equipo comercial México.'
+        notes: 'Encuentro con cuentas clave y equipo comercial México.',
+        stats: null
       },
       {
         id: 'act-3',
@@ -1564,7 +1693,8 @@
         date: '2027-02-11',
         owner: 'Tobias Victory',
         status: 'En Proceso',
-        notes: 'Foco en APM, resiliencia operativa y FinOps para banca y seguros.'
+        notes: 'Foco en APM, resiliencia operativa y FinOps para banca y seguros.',
+        stats: null
       },
       {
         id: 'act-4',
@@ -1579,7 +1709,8 @@
         date: '2027-02-23',
         owner: 'Anabella Manini',
         status: 'Pendiente',
-        notes: 'Casos de éxito regionales Chile y México.'
+        notes: 'Casos de éxito regionales Chile y México.',
+        stats: null
       },
       {
         id: 'act-5',
@@ -1594,7 +1725,8 @@
         date: '2027-03-16',
         owner: 'Anabella Manini',
         status: 'Pendiente',
-        notes: 'Desayuno ejecutivo para CIOs y líderes de arquitectura en Santiago.'
+        notes: 'Desayuno ejecutivo para CIOs y líderes de arquitectura en Santiago.',
+        stats: null
       },
       {
         id: 'act-6',
@@ -1609,7 +1741,8 @@
         date: '2027-03-24',
         owner: 'Tobias Victory',
         status: 'Pendiente',
-        notes: 'Convocatoria vía LinkedIn Ads + base Pipedrive México.'
+        notes: 'Convocatoria vía LinkedIn Ads + base Pipedrive México.',
+        stats: null
       },
       {
         id: 'act-7',
@@ -1622,9 +1755,10 @@
         paid: 'Con Pauta',
         axis: 'POS',
         date: '2027-04-15',
-        owner: 'Maria Laura Santamaria',
+        owner: 'Anabella Manini',
         status: 'Pendiente',
-        notes: 'Sesión técnica junto a ingenieros preventa.'
+        notes: 'Sesión técnica junto a ingenieros preventa.',
+        stats: null
       },
       {
         id: 'act-8',
@@ -1637,9 +1771,10 @@
         paid: 'Orgánico',
         axis: 'RELAC',
         date: '2027-04-22',
-        owner: 'Maria Laura Santamaria',
+        owner: 'Tobias Victory',
         status: 'Pendiente',
-        notes: 'Mesa redonda C-Level en CDMX.'
+        notes: 'Mesa redonda C-Level en CDMX.',
+        stats: null
       },
       {
         id: 'act-9',
@@ -1654,7 +1789,8 @@
         date: '2027-05-19',
         owner: 'Tobias Victory',
         status: 'Pendiente',
-        notes: 'Laboratorio práctico regional para arquitectos Cloud.'
+        notes: 'Laboratorio práctico regional para arquitectos Cloud.',
+        stats: null
       },
       {
         id: 'act-10',
@@ -1669,7 +1805,8 @@
         date: '2027-06-10',
         owner: 'Anabella Manini',
         status: 'Pendiente',
-        notes: 'Relacionamiento con líderes TI del sector minero.'
+        notes: 'Relacionamiento con líderes TI del sector minero.',
+        stats: null
       },
       {
         id: 'act-11',
@@ -1684,7 +1821,8 @@
         date: '2027-07-14',
         owner: 'Tobias Victory',
         status: 'Pendiente',
-        notes: 'Prospección direccionada a organismos e instituciones.'
+        notes: 'Prospección direccionada a organismos e instituciones.',
+        stats: null
       },
       {
         id: 'act-12',
@@ -1697,9 +1835,10 @@
         paid: 'Con Pauta',
         axis: 'GD',
         date: '2027-08-19',
-        owner: 'Maria Laura Santamaria',
+        owner: 'Anabella Manini',
         status: 'Pendiente',
-        notes: 'Preparación de infraestructura para Cyber y Buen Fin.'
+        notes: 'Preparación de infraestructura para Cyber y Buen Fin.',
+        stats: null
       },
       {
         id: 'act-13',
@@ -1714,7 +1853,8 @@
         date: '2027-09-09',
         owner: 'Anabella Manini',
         status: 'Pendiente',
-        notes: 'Stand y charla sobre IA empresarial.'
+        notes: 'Stand y charla sobre IA empresarial.',
+        stats: null
       },
       {
         id: 'act-14',
@@ -1727,9 +1867,10 @@
         paid: 'Con Pauta',
         axis: 'POS',
         date: '2027-10-21',
-        owner: 'Maria Laura Santamaria',
+        owner: 'Tobias Victory',
         status: 'Pendiente',
-        notes: 'Cobertura en redes corporativas y cena con clientes invitados.'
+        notes: 'Cobertura en redes corporativas y cena con clientes invitados.',
+        stats: null
       },
       {
         id: 'act-15',
@@ -1744,7 +1885,8 @@
         date: '2027-11-18',
         owner: 'Anabella Manini',
         status: 'Pendiente',
-        notes: 'Evento exclusivo de fidelización con cuentas top.'
+        notes: 'Evento exclusivo de fidelización con cuentas top.',
+        stats: null
       },
       {
         id: 'act-16',
@@ -1757,9 +1899,10 @@
         paid: 'Orgánico',
         axis: 'RELAC',
         date: '2027-12-15',
-        owner: 'Maria Laura Santamaria',
+        owner: 'Anabella Manini',
         status: 'Pendiente',
-        notes: 'Envío de presentes corporativos a clientes estratégicos CH y MX.'
+        notes: 'Envío de presentes corporativos a clientes estratégicos CH y MX.',
+        stats: null
       }
     ];
 
@@ -1770,7 +1913,7 @@
         title: 'Definir segmentación de pauta LinkedIn para campaña Q1',
         owner: 'Tobias Victory',
         country: 'CH',
-        dueDate: '2027-01-15',
+        dueDate: '2026-12-11',
         status: 'En Proceso',
         comments: [
           {
@@ -1792,13 +1935,13 @@
       {
         id: 'tsk-3',
         title: 'Actualizar base de cuentas Retail México en Pipedrive',
-        owner: 'Maria Laura Santamaria',
+        owner: 'Anabella Manini',
         country: 'MX',
         dueDate: '2027-02-05',
         status: 'Listo',
         comments: [
           {
-            author: 'Maria Laura Santamaria',
+            author: 'Anabella Manini',
             date: '09/12 16:15',
             text: 'Base cargada y etiquetada por vertical.'
           }
@@ -1849,10 +1992,15 @@
       activeCompanyId: 'gpnet',
       activities: [],
       tasks: [],
-      roadmapMode: 'quarters', // 'quarters' | 'matrix'
-      calendarMonth: 0,        // 0 = Enero ... 11 = Diciembre
+      roadmapMode: 'quarters',    // 'quarters' | 'matrix'
+      roadmapHorizon: 12,         // 3 | 6 | 9 | 12 meses
+      roadmapStartMonth: 0,       // 0..11 mes de inicio del horizonte
+      calendarMonth: 0,           // 0 = Enero ... 11 = Diciembre
       calendarCountry: 'ALL',
-      taskOwnerFilter: 'ALL'
+      taskOwnerFilter: 'ALL',
+      dismissedRemindersKey: '',
+      pendingPostEventQueue: [],
+      currentPostEventActivityId: null
     };
 
     // ========================================================================
@@ -2009,16 +2157,53 @@
       if (modal) modal.classList.add('hidden');
     }
 
+    function getAllAssignableCompanies() {
+      const base = Array.isArray(state.companies) && state.companies.length ? state.companies : DEFAULT_COMPANIES;
+      return base;
+    }
+
+    function userHasAccessToCompany(user, company) {
+      if (!user || !company) return true;
+      if (user.isAdmin) return true;
+      if (!Array.isArray(user.assignedCompanies) || user.assignedCompanies.length === 0 || user.assignedCompanies.includes('ALL')) {
+        return true;
+      }
+      return user.assignedCompanies.includes(company.id);
+    }
+
+    function shareUserCredentialsWhatsApp(idx) {
+      syncTempUsersFromInputs();
+      const u = tempAdminUsers[idx];
+      if (!u) return;
+      const name = (u.fullName || '').trim() || 'usuario';
+      const userVal = (u.username || '').trim();
+      const passVal = (u.password || '').trim();
+      const msg = `Hola ${name}, te paso tu usuario y contraseña del portal de .3: Usuario: ${userVal} | Contraseña: ${passVal}`;
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showToast('Mensaje de WhatsApp preparado para ' + name);
+    }
+
     function syncTempUsersFromInputs() {
       tempAdminUsers.forEach((u, idx) => {
         const nameEl = document.getElementById(`adm-name-${idx}`);
         const userEl = document.getElementById(`adm-user-${idx}`);
         const passEl = document.getElementById(`adm-pass-${idx}`);
         const roleEl = document.getElementById(`adm-role-${idx}`);
+        const allBox = document.getElementById(`adm-comp-all-${idx}`);
         if (nameEl) u.fullName = nameEl.value;
         if (userEl) u.username = userEl.value;
         if (passEl) u.password = passEl.value;
         if (roleEl) u.isAdmin = roleEl.value === 'admin';
+
+        if (u.isAdmin || (allBox && allBox.checked)) {
+          u.assignedCompanies = ['ALL'];
+        } else {
+          const checkedIds = Array.from(document.querySelectorAll(`.adm-comp-item-${idx}`))
+            .filter(cb => cb.checked)
+            .map(cb => cb.value);
+          u.assignedCompanies = checkedIds;
+        }
       });
     }
 
@@ -2031,7 +2216,8 @@
         fullName: '',
         initials: 'JP',
         password: '',
-        isAdmin: false
+        isAdmin: false,
+        assignedCompanies: ['ALL']
       });
       renderUsersAdminList();
     }
@@ -2050,13 +2236,32 @@
       renderUsersAdminList();
     }
 
+    function toggleAllCompaniesForUser(idx, isAll) {
+      const items = document.querySelectorAll(`.adm-comp-item-${idx}`);
+      items.forEach(cb => {
+        cb.checked = isAll;
+      });
+    }
+
+    function onCompanyCheckboxChanged(idx) {
+      const items = Array.from(document.querySelectorAll(`.adm-comp-item-${idx}`));
+      const allBox = document.getElementById(`adm-comp-all-${idx}`);
+      const allChecked = items.length > 0 && items.every(cb => cb.checked);
+      if (allBox) allBox.checked = allChecked;
+    }
+
     function renderUsersAdminList() {
       const container = document.getElementById('users-admin-list');
       if (!container) return;
+      const companies = getAllAssignableCompanies();
 
-      container.innerHTML = tempAdminUsers.map((u, idx) => `
+      container.innerHTML = tempAdminUsers.map((u, idx) => {
+        const assignedAll = !Array.isArray(u.assignedCompanies) || u.assignedCompanies.length === 0 || u.assignedCompanies.includes('ALL');
+        const assignedSet = new Set(Array.isArray(u.assignedCompanies) ? u.assignedCompanies : []);
+
+        return `
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-2.5">
               <div class="w-8 h-8 rounded-full ${u.isAdmin ? 'bg-[#195150] text-[#00C5BB]' : 'bg-slate-100 text-[#195150]'} font-bold text-xs flex items-center justify-center">
                 ${escapeHtml(getInitialsFromName(u.fullName || 'JP'))}
@@ -2066,16 +2271,27 @@
                 ${u.isAdmin ? `<span class="ml-1.5 px-2 py-0.5 rounded-full bg-[#00C5BB]/20 text-[#195150] text-[10px] font-extrabold uppercase">Admin</span>` : ''}
               </div>
             </div>
-            ${tempAdminUsers.length > 1 ? `
+            <div class="flex items-center gap-1.5">
               <button
                 type="button"
-                onclick="removeAdminUserRow(${idx})"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition"
-                title="Eliminar usuario"
+                onclick="shareUserCredentialsWhatsApp(${idx})"
+                class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold inline-flex items-center gap-1 transition"
+                title="Compartir usuario y contraseña por WhatsApp"
               >
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                <span>Compartir por WhatsApp</span>
               </button>
-            ` : ''}
+              ${tempAdminUsers.length > 1 ? `
+                <button
+                  type="button"
+                  onclick="removeAdminUserRow(${idx})"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition"
+                  title="Eliminar usuario"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -2133,8 +2349,44 @@
               </select>
             </div>
           </div>
+
+          <!-- Asignación de Empresas -->
+          <div class="pt-2.5 border-t border-slate-100">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Empresas asignadas</span>
+              <span class="text-[10px] text-slate-400">${u.isAdmin ? 'Admin tiene acceso a todas' : 'Elegí todas o una/varias empresas'}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-xs font-bold text-[#195150] cursor-pointer">
+                <input
+                  type="checkbox"
+                  id="adm-comp-all-${idx}"
+                  ${assignedAll || u.isAdmin ? 'checked' : ''}
+                  onchange="toggleAllCompaniesForUser(${idx}, this.checked)"
+                  class="rounded border-slate-300 text-[#195150] focus:ring-[#00C5BB]"
+                />
+                <span>Todas las empresas</span>
+              </label>
+              ${companies.map(comp => {
+                const checked = assignedAll || u.isAdmin || assignedSet.has(comp.id);
+                return `
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:border-[#00C5BB] text-xs font-medium text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      class="adm-comp-item-${idx} rounded border-slate-300 text-[#195150] focus:ring-[#00C5BB]"
+                      value="${escapeHtml(comp.id)}"
+                      ${checked ? 'checked' : ''}
+                      onchange="onCompanyCheckboxChanged(${idx})"
+                    />
+                    <span>${escapeHtml(comp.name)}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       refreshIcons();
     }
@@ -2171,6 +2423,14 @@
         return;
       }
 
+      for (let i = 0; i < tempAdminUsers.length; i++) {
+        const u = tempAdminUsers[i];
+        if (!u.isAdmin && (!Array.isArray(u.assignedCompanies) || u.assignedCompanies.length === 0)) {
+          showToast(`Seleccioná al menos una empresa o "Todas las empresas" para ${u.fullName}`);
+          return;
+        }
+      }
+
       // Si cambió el nombre de un usuario existente, actualizar sus asignaciones en actividades y pendientes
       let planChanged = false;
       previousUsers.forEach(oldU => {
@@ -2203,7 +2463,8 @@
             username: me.username,
             fullName: me.fullName,
             initials: me.initials,
-            isAdmin: Boolean(me.isAdmin)
+            isAdmin: Boolean(me.isAdmin),
+            assignedCompanies: Array.isArray(me.assignedCompanies) ? me.assignedCompanies : ['ALL']
           };
           localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.currentUser));
           const pName = document.getElementById('portal-user-name');
@@ -2336,7 +2597,8 @@
         username: matched.username,
         fullName: matched.fullName,
         initials: matched.initials,
-        isAdmin: Boolean(matched.isAdmin)
+        isAdmin: Boolean(matched.isAdmin),
+        assignedCompanies: Array.isArray(matched.assignedCompanies) ? matched.assignedCompanies : ['ALL']
       };
       localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.currentUser));
       passField.value = '';
@@ -2640,8 +2902,14 @@
         showLoginStage();
         return;
       }
-      state.activeCompanyId = companyId || 'gpnet';
-      const company = state.companies.find(c => c.id === state.activeCompanyId) || DEFAULT_COMPANIES[0];
+      const targetId = companyId || 'gpnet';
+      const company = state.companies.find(c => c.id === targetId) || DEFAULT_COMPANIES[0];
+      if (!userHasAccessToCompany(state.currentUser, company)) {
+        showToast('No tenés permisos asignados para abrir ' + company.name);
+        showPortalStage();
+        return;
+      }
+      state.activeCompanyId = company.id;
 
       const sLogin = document.getElementById('stage-login');
       const sPortal = document.getElementById('stage-portal');
@@ -2661,6 +2929,7 @@
       initMonthSelector();
       renderAllGPNET();
       refreshIcons();
+      runWorkspaceEntryReminders();
     }
 
     // ========================================================================
@@ -2670,7 +2939,19 @@
       const grid = document.getElementById('companies-grid');
       if (!grid) return;
 
-      grid.innerHTML = state.companies.map(comp => {
+      const visibleCompanies = state.companies.filter(comp => userHasAccessToCompany(state.currentUser, comp));
+      if (visibleCompanies.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-8 border border-slate-200 text-center">
+            <p class="text-sm font-bold text-[#195150]">No tenés empresas asignadas todavía.</p>
+            <p class="text-xs text-slate-500 mt-1">Pedile al administrador que te asigne una o más empresas desde Usuarios &amp; Claves.</p>
+          </div>
+        `;
+        refreshIcons();
+        return;
+      }
+
+      grid.innerHTML = visibleCompanies.map(comp => {
         const isGp = comp.id === 'gpnet' || comp.isGpnetOfficial;
         const cDark = isGp ? '#2d2a26' : (comp.darkColor || '#195150');
         const cPrim = isGp ? '#86dd30' : (comp.primaryColor || '#00C5BB');
@@ -3156,6 +3437,7 @@
 
     function renderAllGPNET() {
       updateKpis();
+      renderWorkspaceRemindersBanner();
       renderRoadmap();
       renderEventsTab();
       renderCalendar();
@@ -3185,6 +3467,12 @@
     // ========================================================================
     // TAB 1: HOJA DE RUTA ANUAL 2027 (TRIMESTRES Y MATRIZ 12 MESES)
     // ========================================================================
+    function getCountryCodeLabel(country) {
+      if (country === 'CH') return 'CL · Chile';
+      if (country === 'MX') return 'MX · México';
+      return 'CL & MX';
+    }
+
     function setRoadmapMode(mode) {
       state.roadmapMode = mode;
       const bQ = document.getElementById('btn-view-quarters');
@@ -3199,6 +3487,61 @@
         }
       }
       renderRoadmap();
+    }
+
+    function setRoadmapHorizon(monthsCount) {
+      const h = parseInt(monthsCount, 10);
+      state.roadmapHorizon = [3, 6, 9, 12].includes(h) ? h : 12;
+      if (state.roadmapHorizon === 12) {
+        state.roadmapStartMonth = 0;
+      } else if (state.roadmapStartMonth + state.roadmapHorizon > 12) {
+        state.roadmapStartMonth = Math.max(0, 12 - state.roadmapHorizon);
+      }
+
+      document.querySelectorAll('.rm-horizon-btn').forEach(btn => {
+        const val = parseInt(btn.getAttribute('data-horizon'), 10);
+        const active = val === state.roadmapHorizon;
+        btn.className = active
+          ? 'rm-horizon-btn px-2.5 py-1.5 rounded-lg text-xs font-gp-title font-bold bg-[#2d2a26] text-white transition'
+          : 'rm-horizon-btn px-2.5 py-1.5 rounded-lg text-xs font-gp-title font-bold text-slate-600 hover:text-[#2d2a26] transition';
+      });
+
+      const startSel = document.getElementById('roadmap-start-month');
+      if (startSel) {
+        startSel.classList.toggle('hidden', state.roadmapHorizon === 12);
+        startSel.value = String(state.roadmapStartMonth);
+      }
+
+      const pdfLbl = document.getElementById('btn-export-planning-pdf-label');
+      if (pdfLbl) pdfLbl.textContent = `Descargar PDF (${state.roadmapHorizon}M)`;
+
+      renderRoadmap();
+    }
+
+    function setRoadmapStartMonth(monthIdx) {
+      const m = parseInt(monthIdx, 10);
+      if (isNaN(m)) return;
+      state.roadmapStartMonth = Math.max(0, Math.min(11, m));
+      renderRoadmap();
+    }
+
+    function getActiveHorizonMonths() {
+      if (state.roadmapHorizon === 12) {
+        return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      }
+      const list = [];
+      for (let i = 0; i < state.roadmapHorizon; i++) {
+        list.push((state.roadmapStartMonth + i) % 12);
+      }
+      return list;
+    }
+
+    function getHorizonSummaryTitle() {
+      const months = getActiveHorizonMonths();
+      if (state.roadmapHorizon === 12) return 'Planning Anual 2027 (12 Meses · Ene–Dic)';
+      const firstName = MONTHS_ES[months[0]];
+      const lastName = MONTHS_ES[months[months.length - 1]];
+      return `Planning ${state.roadmapHorizon} Meses (${firstName} – ${lastName} 2027)`;
     }
 
     function getFilteredRoadmapActivities() {
@@ -3223,22 +3566,35 @@
       const container = document.getElementById('roadmap-container');
       if (!container) return;
       const list = getFilteredRoadmapActivities();
+      const visibleMonths = getActiveHorizonMonths();
+      const horizonBanner = `
+        <div class="mb-4 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-gp-title font-extrabold text-[#2d2a26]">${escapeHtml(getHorizonSummaryTitle())}</span>
+          <span class="text-slate-500">Mostrando <strong>${visibleMonths.length}</strong> ${visibleMonths.length === 1 ? 'mes' : 'meses'} · Referencias: <strong>CL</strong> (Chile) y <strong>MX</strong> (México)</span>
+        </div>
+      `;
 
       if (state.roadmapMode === 'quarters') {
-        const quarters = [
-          { label: 'Q1 · Primer Trimestre', months: [0, 1, 2] },
-          { label: 'Q2 · Segundo Trimestre', months: [3, 4, 5] },
-          { label: 'Q3 · Tercer Trimestre', months: [6, 7, 8] },
-          { label: 'Q4 · Cuarto Trimestre', months: [9, 10, 11] }
-        ];
+        const blocks = [];
+        for (let i = 0; i < visibleMonths.length; i += 3) {
+          const chunk = visibleMonths.slice(i, i + 3);
+          const qNum = Math.floor(visibleMonths[i] / 3) + 1;
+          const rangeLabel = chunk.length > 1
+            ? `${MONTHS_ES[chunk[0]]} – ${MONTHS_ES[chunk[chunk.length - 1]]}`
+            : MONTHS_ES[chunk[0]];
+          blocks.push({
+            label: state.roadmapHorizon === 12 ? `Q${qNum} · ${rangeLabel}` : `${state.roadmapHorizon}M · ${rangeLabel}`,
+            months: chunk
+          });
+        }
 
-        container.innerHTML = quarters.map(q => `
+        container.innerHTML = horizonBanner + blocks.map(q => `
           <div class="mb-6 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="bg-[#2d2a26] text-white px-5 py-3 flex items-center justify-between">
               <h3 class="font-gp-title text-xs font-extrabold text-[#86dd30]">${q.label}</h3>
               <span class="text-[11px] text-white/60">2027</span>
             </div>
-            <div class="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+            <div class="grid grid-cols-1 ${q.months.length === 3 ? 'lg:grid-cols-3' : q.months.length === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-1'} divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
               ${q.months.map(mIdx => {
                 const mActs = list.filter(a => getMonthFromDate(a.date) === mIdx);
                 return `
@@ -3266,7 +3622,7 @@
                             class="cursor-pointer p-3 rounded-2xl border ${getPartnerBadgeClasses(a.partner)} hover:shadow-md transition"
                           >
                             <div class="flex items-center justify-between gap-1 text-[10px] font-bold mb-1">
-                              <span>${getCountryFlag(a.country)} · ${escapeHtml(a.partner)}</span>
+                              <span>${getCountryFlag(a.country)} (${escapeHtml(getCountryCodeLabel(a.country))}) · ${escapeHtml(a.partner)}</span>
                               <span class="px-1.5 py-0.5 rounded bg-white/70 text-[#2d2a26]">${escapeHtml(a.axis)}</span>
                             </div>
                             <p class="text-xs font-bold leading-snug text-[#2d2a26]">${escapeHtml(a.title)}</p>
@@ -3293,22 +3649,21 @@
           </div>
         `).join('');
       } else {
-        // Vista Matriz Horizontal 12 Meses (Estilo Planificación GPNET CH / MX / Transversal)
         const rows = [
-          { label: '🇨🇱 CHILE (CH)', filterFn: a => (a.country === 'CH' || a.country === 'AMBOS') && a.axis !== 'TRANSV' },
-          { label: '🇲🇽 MÉXICO (MX)', filterFn: a => (a.country === 'MX' || a.country === 'AMBOS') && a.axis !== 'TRANSV' },
+          { label: '🇨🇱 CL · CHILE', filterFn: a => (a.country === 'CH' || a.country === 'AMBOS') && a.axis !== 'TRANSV' },
+          { label: '🇲🇽 MX · MÉXICO', filterFn: a => (a.country === 'MX' || a.country === 'AMBOS') && a.axis !== 'TRANSV' },
           { label: '⚙️ TRANSVERSAL / COMMS', filterFn: a => a.axis === 'TRANSV' }
         ];
 
-        container.innerHTML = `
+        container.innerHTML = horizonBanner + `
           <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
-            <table class="min-w-[1400px] w-full text-left border-collapse">
+            <table class="min-w-[900px] w-full text-left border-collapse">
               <thead>
                 <tr class="bg-[#2d2a26] text-white">
                   <th class="sticky left-0 z-10 bg-[#2d2a26] px-4 py-3 text-xs font-gp-title font-extrabold w-44 border-r border-white/10">Eje / Región</th>
-                  ${MONTHS_ES.map((m, i) => `
+                  ${visibleMonths.map(mIdx => `
                     <th class="px-3 py-3 text-xs font-gp-title font-extrabold text-center border-r border-white/10 min-w-[155px]">
-                      <button type="button" onclick="jumpToCalendarMonth(${i})" class="hover:text-[#86dd30] transition">${m}</button>
+                      <button type="button" onclick="jumpToCalendarMonth(${mIdx})" class="hover:text-[#86dd30] transition">${MONTHS_ES[mIdx]}</button>
                     </th>
                   `).join('')}
                 </tr>
@@ -3319,7 +3674,7 @@
                     <td class="sticky left-0 z-10 bg-slate-50 px-4 py-4 font-gp-title text-xs font-extrabold text-[#2d2a26] border-r border-slate-200 align-top">
                       ${row.label}
                     </td>
-                    ${MONTHS_ES.map((_, mIdx) => {
+                    ${visibleMonths.map(mIdx => {
                       const cellActs = list.filter(a => getMonthFromDate(a.date) === mIdx && row.filterFn(a));
                       return `
                         <td class="p-2 align-top border-r border-slate-100 bg-white">
@@ -3330,7 +3685,7 @@
                                 class="cursor-pointer p-2 rounded-xl border text-[11px] ${getPartnerBadgeClasses(a.partner)} hover:shadow-xs transition"
                               >
                                 <div class="flex items-center justify-between text-[9px] font-bold opacity-80">
-                                  <span>${escapeHtml(a.partner)}</span>
+                                  <span>${escapeHtml(getCountryCodeLabel(a.country))} · ${escapeHtml(a.partner)}</span>
                                   <span>${escapeHtml(a.axis)}</span>
                                 </div>
                                 <p class="font-bold leading-tight mt-0.5">${escapeHtml(a.title)}</p>
@@ -3351,7 +3706,73 @@
       refreshIcons();
     }
 
-    function jumpToCalendarMonth(monthIdx) {
+    function exportPlanningToPdf() {
+      const company = state.companies.find(c => c.id === state.activeCompanyId) || DEFAULT_COMPANIES[0];
+      const list = getFilteredRoadmapActivities();
+      const visibleMonths = getActiveHorizonMonths();
+      const filteredInHorizon = list.filter(a => visibleMonths.includes(getMonthFromDate(a.date)));
+      const sheet = document.getElementById('printable-planning-sheet');
+      if (!sheet) return;
+
+      const primary = (company.isGpnetOfficial || company.id === 'gpnet') ? '#86dd30' : (company.primaryColor || '#00C5BB');
+      const dark = (company.isGpnetOfficial || company.id === 'gpnet') ? '#2d2a26' : (company.darkColor || '#195150');
+
+      sheet.innerHTML = `
+        <div class="border-b-4 pb-4 mb-5 flex items-center justify-between gap-4" style="border-color: ${escapeHtml(primary)};">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Punto 3 Marketing · ${escapeHtml(company.name)}</p>
+            <h1 class="text-xl font-extrabold" style="color: ${escapeHtml(dark)};">${escapeHtml(getHorizonSummaryTitle())}</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Referencia de mercados: <strong>CL</strong> = Chile · <strong>MX</strong> = México · Total acciones en horizonte: <strong>${filteredInHorizon.length}</strong></p>
+          </div>
+          <div class="text-right text-xs text-slate-500">
+            <p class="font-bold" style="color: ${escapeHtml(dark)};">${escapeHtml(company.tagline || 'Planificación 2027')}</p>
+            <p>Emitido: ${new Date().toLocaleDateString('es-AR')}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${visibleMonths.map(mIdx => {
+            const mActs = filteredInHorizon.filter(a => getMonthFromDate(a.date) === mIdx);
+            return `
+              <div class="border border-slate-200 rounded-2xl p-3.5 print-break-avoid">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2.5">
+                  <h2 class="text-sm font-extrabold text-slate-900">${MONTHS_ES[mIdx]} 2027</h2>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${mActs.length}</span>
+                </div>
+                ${mActs.length === 0 ? `
+                  <p class="text-xs text-slate-400 italic">Sin actividades agendadas.</p>
+                ` : `
+                  <div class="space-y-2">
+                    ${mActs.map(a => `
+                      <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                        <div class="flex items-center justify-between text-[10px] font-bold text-slate-600 mb-0.5">
+                          <span>${escapeHtml(getCountryCodeLabel(a.country))} · ${escapeHtml(a.partner)}</span>
+                          <span>${formatShortDate(a.date)}</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-900">${escapeHtml(a.title)}</p>
+                        <p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(a.industry)} · ${escapeHtml(a.channel)} · Resp: ${escapeHtml(a.owner)}</p>
+                        ${a.stats && a.stats.resumen ? `<p class="text-[10px] text-emerald-800 mt-1"><strong>Stats:</strong> ${escapeHtml(a.stats.resumen)}</p>` : ''}
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      document.body.classList.add('printing-planning');
+      const cleanup = () => {
+        document.body.classList.remove('printing-planning');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+      setTimeout(cleanup, 1200);
+    }
+
+function jumpToCalendarMonth(monthIdx) {
       state.calendarMonth = monthIdx;
       const sel = document.getElementById('cal-month-select');
       if (sel) sel.value = String(monthIdx);
@@ -3405,7 +3826,7 @@
               <div class="mt-3 space-y-1.5 text-xs text-slate-600">
                 <div class="flex items-center justify-between">
                   <span class="text-slate-400">País &amp; Fecha:</span>
-                  <span class="font-semibold text-[#2d2a26]">${getCountryFlag(a.country)} · ${formatShortDate(a.date)}</span>
+                  <span class="font-semibold text-[#2d2a26]">${getCountryFlag(a.country)} (${escapeHtml(getCountryCodeLabel(a.country))}) · ${formatShortDate(a.date)}</span>
                 </div>
                 <div class="flex items-center justify-between">
                   <span class="text-slate-400">Industria:</span>
@@ -3437,13 +3858,23 @@
                 <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
                 <span>Ver en mes</span>
               </button>
-              <button
-                type="button"
-                onclick="openActivityModal('${escapeHtml(a.id)}')"
-                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#86dd30] text-[#2d2a26] text-xs font-bold transition"
-              >
-                Editar
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="openPostEventStatsModal('${escapeHtml(a.id)}', true)"
+                  class="px-2.5 py-1.5 rounded-xl ${a.stats ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-50 hover:bg-amber-100 text-amber-900'} text-xs font-bold transition"
+                  title="Cargar o consultar estadísticas del evento"
+                >
+                  ${a.stats ? 'Ver/Editar Stats' : 'Cargar Stats'}
+                </button>
+                <button
+                  type="button"
+                  onclick="openActivityModal('${escapeHtml(a.id)}')"
+                  class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#86dd30] text-[#2d2a26] text-xs font-bold transition"
+                >
+                  Editar
+                </button>
+              </div>
             </div>
           </div>
         `).join('');
@@ -3574,8 +4005,12 @@
 
       if (id) {
         const idx = state.activities.findIndex(a => a.id === id);
-        if (idx !== -1) state.activities[idx] = payload;
+        if (idx !== -1) {
+          payload.stats = state.activities[idx].stats || null;
+          state.activities[idx] = payload;
+        }
       } else {
+        payload.stats = null;
         state.activities.push(payload);
       }
 
@@ -3588,6 +4023,19 @@
       closeActivityModal();
       renderAllGPNET();
       showToast(id ? 'Actividad actualizada' : 'Actividad guardada en Hoja de Ruta y Calendario');
+
+      // Si el evento/actividad es de hoy o anterior, asignado al usuario actual y aún no tiene estadísticas, disparar recordatorio inmediato
+      const currentName = (state.currentUser && state.currentUser.fullName || '').trim().toLowerCase();
+      const todayDay = parseIsoDateToDayNumber(getTodayIsoLocal());
+      const evDay = parseIsoDateToDayNumber(payload.date);
+      const hasStats = payload.stats && (payload.stats.resumen || payload.stats.asistentes || payload.stats.leads || payload.stats.mqls || payload.stats.pipeline);
+      const isMine = !currentName || (payload.owner || '').trim().toLowerCase() === currentName;
+
+      if (!hasStats && isMine && evDay !== null && todayDay !== null && evDay <= todayDay) {
+        setTimeout(() => {
+          openPostEventStatsModal(payload.id, false);
+        }, 250);
+      }
     }
 
     function deleteCurrentActivity() {
@@ -3692,7 +4140,7 @@
                     title="${escapeHtml(a.title)} (${escapeHtml(a.partner)} - ${escapeHtml(a.owner)})"
                   >
                     <div class="flex items-center justify-between gap-1 font-bold text-[9px] opacity-80">
-                      <span>${a.country === 'CH' ? '🇨🇱' : a.country === 'MX' ? '🇲🇽' : '🌎'} ${escapeHtml(a.partner)}</span>
+                      <span>${a.country === 'CH' ? '🇨🇱 CL' : a.country === 'MX' ? '🇲🇽 MX' : '🌎 CL/MX'} · ${escapeHtml(a.partner)}</span>
                     </div>
                     <p class="truncate mt-0.5">${escapeHtml(a.title)}</p>
                   </div>
@@ -3965,6 +4413,231 @@
       refreshIcons();
     }
 
+
+    // ========================================================================
+    // RECORDATORIOS AL ENTRAR AL ESPACIO + ESTADÍSTICAS POST-EVENTO
+    // ========================================================================
+    function getTodayIsoLocal() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseIsoDateToDayNumber(isoStr) {
+      if (!isoStr || typeof isoStr !== 'string') return null;
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return null;
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+      if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+      return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+    }
+
+    function isDueTodayOrTomorrow(isoDateStr) {
+      if (!isoDateStr) return false;
+      const dueDay = parseIsoDateToDayNumber(isoDateStr);
+      const todayDay = parseIsoDateToDayNumber(getTodayIsoLocal());
+      if (dueDay === null || todayDay === null) return false;
+      return dueDay === todayDay || dueDay === todayDay + 1;
+    }
+
+    function isTaskDueSoonOrOverdue(task) {
+      if (!task || task.status === 'Listo' || !task.dueDate) return false;
+      return isDueTodayOrTomorrow(task.dueDate);
+    }
+
+    function getUserDueSoonItems() {
+      const currentName = (state.currentUser && state.currentUser.fullName || '').trim().toLowerCase();
+      const todayDay = parseIsoDateToDayNumber(getTodayIsoLocal());
+      const items = [];
+
+      state.tasks.forEach(t => {
+        if (!isTaskDueSoonOrOverdue(t)) return;
+        if (currentName && (t.owner || '').trim().toLowerCase() !== currentName) return;
+        const dueDay = parseIsoDateToDayNumber(t.dueDate);
+        const when = dueDay === todayDay ? 'vence HOY' : 'vence MAÑANA';
+        items.push({ id: t.id, title: t.title, date: t.dueDate, when, kind: 'Tarea' });
+      });
+
+      state.activities.forEach(a => {
+        if (a.status === 'Listo' || !a.date) return;
+        if (!isDueTodayOrTomorrow(a.date)) return;
+        if (currentName && (a.owner || '').trim().toLowerCase() !== currentName) return;
+        const dueDay = parseIsoDateToDayNumber(a.date);
+        const when = dueDay === todayDay ? 'es HOY' : 'es MAÑANA';
+        items.push({ id: a.id, title: a.title, date: a.date, when, kind: a.kind || 'Actividad' });
+      });
+
+      return items;
+    }
+
+    function getUserEventsNeedingStats() {
+      const currentName = (state.currentUser && state.currentUser.fullName || '').trim().toLowerCase();
+      const todayDay = parseIsoDateToDayNumber(getTodayIsoLocal());
+      if (todayDay === null) return [];
+
+      return state.activities.filter(a => {
+        if (a.stats && (a.stats.resumen || a.stats.asistentes || a.stats.leads || a.stats.mqls || a.stats.pipeline)) {
+          return false;
+        }
+        const evDay = parseIsoDateToDayNumber(a.date);
+        if (evDay === null) return false;
+        if (evDay > todayDay) return false;
+        if (!currentName) return true;
+        return (a.owner || '').trim().toLowerCase() === currentName;
+      });
+    }
+
+    function renderWorkspaceRemindersBanner() {
+      const banner = document.getElementById('workspace-reminders-banner');
+      const content = document.getElementById('workspace-reminders-content');
+      const actions = document.getElementById('workspace-reminders-actions');
+      if (!banner || !content || !actions) return;
+
+      const dueItems = getUserDueSoonItems();
+      const dueEvents = getUserEventsNeedingStats();
+
+      if (dueItems.length === 0 && dueEvents.length === 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const lines = [];
+      if (dueItems.length > 0) {
+        const listTxt = dueItems.map(it => `<strong>${escapeHtml(it.title)}</strong> (${it.when} · ${formatShortDate(it.date)})`).join(', ');
+        lines.push(`<p><strong>Vencimiento próximo (Hoy / Mañana):</strong> Recordá que tenés ${listTxt}.</p>`);
+      }
+      if (dueEvents.length > 0) {
+        const evTxt = dueEvents.map(ev => `<strong>${escapeHtml(ev.title)}</strong> (${formatShortDate(ev.date)})`).join(', ');
+        lines.push(`<p><strong>Estadísticas pendientes de carga:</strong> ${evTxt} — completá los resultados del evento.</p>`);
+      }
+
+      content.innerHTML = lines.join('');
+
+      const btns = [];
+      if (dueEvents.length > 0) {
+        btns.push(`
+          <button
+            type="button"
+            onclick="openPostEventStatsModal('${escapeHtml(dueEvents[0].id)}', false)"
+            class="px-3.5 py-2 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] font-gp-title text-[11px] font-bold transition"
+          >
+            Completar Estadísticas (${dueEvents.length})
+          </button>
+        `);
+      }
+      if (dueItems.length > 0) {
+        btns.push(`
+          <button
+            type="button"
+            onclick="switchGpnetTab('tasks')"
+            class="px-3 py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 text-[11px] font-bold transition"
+          >
+            Ver Pendientes
+          </button>
+        `);
+      }
+      actions.innerHTML = btns.join('');
+      banner.classList.remove('hidden');
+    }
+
+    function runWorkspaceEntryReminders() {
+      const dueItems = getUserDueSoonItems();
+      const dueEvents = getUserEventsNeedingStats();
+      const reminderKey = `${state.activeCompanyId}:${getTodayIsoLocal()}:${dueItems.map(t => t.id).join(',')}:${dueEvents.map(e => e.id).join(',')}`;
+
+      if (dueItems.length > 0 && state.dismissedRemindersKey !== reminderKey) {
+        const names = dueItems.slice(0, 3).map(item => `"${item.title}" (${item.when} · ${formatShortDate(item.date)})`).join(' · ');
+        const extra = dueItems.length > 3 ? ` (+${dueItems.length - 3} más)` : '';
+        showToast(`Recordá que tenés ${dueItems.length} ${dueItems.length === 1 ? 'actividad/tarea por vencer hoy o mañana' : 'actividades/tareas por vencer hoy o mañana'}: ${names}${extra}`);
+      }
+
+      if (dueEvents.length > 0) {
+        state.pendingPostEventQueue = dueEvents.map(e => e.id);
+        openPostEventStatsModal(state.pendingPostEventQueue.shift(), false);
+      }
+    }
+
+    function openPostEventStatsModal(activityId, manualOpen = false) {
+      const act = state.activities.find(a => a.id === activityId);
+      if (!act) return;
+      state.currentPostEventActivityId = act.id;
+
+      const banner = document.getElementById('post-event-banner-text');
+      if (banner) {
+        banner.textContent = manualOpen
+          ? `Evento: "${act.title}" (${formatShortDate(act.date)} · ${getCountryCodeLabel(act.country)}). Registrá o actualizá las métricas y resultados.`
+          : `El evento "${act.title}" (fecha ${formatShortDate(act.date)} · ${getCountryCodeLabel(act.country)}) ya está en fecha/finalizado. Recordá cargar las estadísticas del evento.`;
+      }
+
+      const st = act.stats || {};
+      document.getElementById('stat-asistentes').value = st.asistentes || '';
+      document.getElementById('stat-leads').value = st.leads || '';
+      document.getElementById('stat-mqls').value = st.mqls || '';
+      document.getElementById('stat-pipeline').value = st.pipeline || '';
+      document.getElementById('stat-resumen').value = st.resumen || '';
+
+      const modal = document.getElementById('modal-post-event-stats');
+      if (modal) modal.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closePostEventStatsModal(openNextInQueue = false) {
+      const modal = document.getElementById('modal-post-event-stats');
+      if (modal) modal.classList.add('hidden');
+      state.currentPostEventActivityId = null;
+
+      if (openNextInQueue && Array.isArray(state.pendingPostEventQueue) && state.pendingPostEventQueue.length > 0) {
+        const nextId = state.pendingPostEventQueue.shift();
+        setTimeout(() => openPostEventStatsModal(nextId, false), 220);
+      }
+    }
+
+    function snoozeCurrentPostEventReminder() {
+      const currentId = state.currentPostEventActivityId;
+      if (currentId) {
+        state.pendingPostEventQueue = state.pendingPostEventQueue.filter(id => id !== currentId);
+      }
+      closePostEventStatsModal(true);
+      showToast('Recordatorio de estadísticas pospuesto para más tarde');
+    }
+
+    function handlePostEventStatsSubmit(e) {
+      e.preventDefault();
+      const actId = state.currentPostEventActivityId;
+      if (!actId) return;
+      const act = state.activities.find(a => a.id === actId);
+      if (!act) return;
+
+      const resumen = document.getElementById('stat-resumen').value.trim();
+      if (!resumen) {
+        showToast('Completá el resumen de resultados para guardar las estadísticas');
+        return;
+      }
+
+      act.stats = {
+        asistentes: document.getElementById('stat-asistentes').value.trim(),
+        leads: document.getElementById('stat-leads').value.trim(),
+        mqls: document.getElementById('stat-mqls').value.trim(),
+        pipeline: document.getElementById('stat-pipeline').value.trim(),
+        resumen,
+        updatedAt: getTodayIsoLocal()
+      };
+
+      const statsNote = `[Stats ${formatShortDate(act.date)}: ${resumen}]`;
+      if (!act.notes || !act.notes.includes(resumen)) {
+        act.notes = act.notes ? `${act.notes} · ${statsNote}` : statsNote;
+      }
+
+      persistData();
+      closePostEventStatsModal(true);
+      renderAllGPNET();
+      showToast('Estadísticas guardadas en "' + act.title + '"');
+    }
+
     // ========================================================================
     // INICIALIZACIÓN SEGURA AL CARGAR EL DOM
     // ========================================================================
@@ -3990,6 +4663,9 @@
       const fTask = document.getElementById('form-new-task');
       if (fTask) fTask.addEventListener('submit', handleNewTaskSubmit);
 
+      const fStats = document.getElementById('form-post-event-stats');
+      if (fStats) fStats.addEventListener('submit', handlePostEventStatsSubmit);
+
       // Restaurar sesión activa si existe
       try {
         const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
@@ -4002,7 +4678,8 @@
               username: latest.username,
               fullName: latest.fullName,
               initials: latest.initials,
-              isAdmin: Boolean(latest.isAdmin)
+              isAdmin: Boolean(latest.isAdmin),
+              assignedCompanies: Array.isArray(latest.assignedCompanies) ? latest.assignedCompanies : ['ALL']
             } : parsed;
             showPortalStage();
             return;
