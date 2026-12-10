@@ -1,0 +1,4018 @@
+<!-- Portal Corporativo Punto 3 Marketing & Clientes 2027 -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Punto 3 Marketing · Portal &amp; Clientes 2027</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Tipografías Oficiales:
+       Punto 3: Panchang (Fontshare) + Open Sans (Google Fonts)
+       GPNET: Poppins + Teachers (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Poppins:wght@500;600;700;800&family=Teachers:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://api.fontshare.com/v2/css?f[]=panchang@400,500,600,700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       SISTEMA VISUAL MULTI-MARCA: PUNTO 3, GPNET Y CLIENTES PERSONALIZADOS
+       ========================================================================== */
+    :root {
+      /* Punto 3 Marketing (Manual de Marca 2025) */
+      --p3-black: #000000;
+      --p3-petrol: #195150;
+      --p3-turquoise: #00C5BB;
+      --p3-white: #FFFFFF;
+
+      /* GPNET (Manual de Normas Gráficas) */
+      --gp-green: #86dd30;
+      --gp-dark: #2d2a26;
+      --gp-white: #FFFFFF;
+
+      /* Variables Dinámicas del Espacio Activo */
+      --brand-primary: #86dd30;
+      --brand-dark: #2d2a26;
+      --brand-dark-sub: #23201d;
+      --brand-on-primary: #2d2a26;
+      --brand-primary-15: rgba(134, 221, 48, 0.15);
+      --brand-primary-25: rgba(134, 221, 48, 0.25);
+      --brand-primary-35: rgba(134, 221, 48, 0.35);
+    }
+
+    /* Clases Tipográficas Punto 3 */
+    .font-p3-title {
+      font-family: 'Panchang', 'Poppins', sans-serif;
+    }
+    .font-p3-body {
+      font-family: 'Open Sans', sans-serif;
+    }
+
+    /* Clases Tipográficas GPNET (y adaptables a marca personalizada) */
+    .font-gp-title {
+      font-family: 'Poppins', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .font-gp-body {
+      font-family: 'Teachers', sans-serif;
+    }
+    body.custom-brand-active .font-gp-title {
+      font-family: 'Panchang', 'Poppins', sans-serif;
+      text-transform: none;
+      letter-spacing: 0.01em;
+    }
+    body.custom-brand-active .font-gp-body {
+      font-family: 'Open Sans', sans-serif;
+    }
+
+    /* Adaptación dinámica de colores en todo el espacio de la empresa activa */
+    #stage-gpnet .bg-\[\#2d2a26\],
+    #modal-activity .bg-\[\#2d2a26\] {
+      background-color: var(--brand-dark) !important;
+    }
+    #stage-gpnet .bg-\[\#23201d\] {
+      background-color: var(--brand-dark-sub) !important;
+    }
+    #stage-gpnet .bg-\[\#86dd30\],
+    #modal-activity .bg-\[\#86dd30\] {
+      background-color: var(--brand-primary) !important;
+      color: var(--brand-on-primary) !important;
+    }
+    #stage-gpnet .hover\:bg-\[\#78c928\]:hover,
+    #modal-activity .hover\:bg-\[\#78c928\]:hover {
+      filter: brightness(0.92);
+    }
+    #stage-gpnet .hover\:bg-\[\#86dd30\]:hover {
+      background-color: var(--brand-primary) !important;
+      color: var(--brand-on-primary) !important;
+    }
+    #stage-gpnet .text-\[\#86dd30\],
+    #modal-activity .text-\[\#86dd30\] {
+      color: var(--brand-primary) !important;
+    }
+    #stage-gpnet .border-\[\#86dd30\],
+    #modal-activity .border-\[\#86dd30\] {
+      border-color: var(--brand-primary) !important;
+    }
+    #stage-gpnet .focus\:border-\[\#86dd30\]:focus,
+    #modal-activity .focus\:border-\[\#86dd30\]:focus {
+      border-color: var(--brand-primary) !important;
+    }
+    #stage-gpnet .hover\:border-\[\#86dd30\]:hover {
+      border-color: var(--brand-primary) !important;
+    }
+    #stage-gpnet .bg-\[\#86dd30\]\/20,
+    #stage-gpnet .hover\:bg-\[\#86dd30\]\/10:hover {
+      background-color: var(--brand-primary-15) !important;
+    }
+    #stage-gpnet .bg-\[\#86dd30\]\/25 {
+      background-color: var(--brand-primary-25) !important;
+    }
+    #stage-gpnet .bg-\[\#86dd30\]\/30 {
+      background-color: var(--brand-primary-35) !important;
+    }
+
+    /* Trama corporativa GPNET (triángulos redondeados del manual) */
+    .gpnet-pattern-strip {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='24' viewBox='0 0 28 24'%3E%3Cpath d='M5 4 H23 A2 2 0 0 1 24.7 7 L15.7 21 A2 2 0 0 1 12.3 21 L3.3 7 A2 2 0 0 1 5 4 Z' fill='none' stroke='%2386dd30' stroke-width='1.4' stroke-opacity='0.45'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      height: 24px;
+    }
+    body.custom-brand-active .gpnet-pattern-strip {
+      background-image: linear-gradient(90deg, var(--brand-primary) 0%, transparent 100%);
+      height: 6px;
+      opacity: 0.85;
+    }
+
+    /* Scrollbars limpios */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Modo compartir / vista limpia del calendario mensual */
+    body.share-clean-mode .hide-on-share {
+      display: none !important;
+    }
+    body.share-clean-mode .show-on-share {
+      display: flex !important;
+    }
+
+    @media print {
+      .hide-on-share,
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-[#00C5BB]/20">
+
+  <!-- ========================================================================
+       ETAPA 1: LOGIN PUNTO 3 MARKETING
+       ======================================================================== -->
+  <section id="stage-login" class="min-h-screen flex flex-col justify-between bg-[#195150] text-white font-p3-body relative overflow-hidden">
+    <!-- Decoración geométrica sutil Punto 3 -->
+    <div class="pointer-events-none absolute -top-32 -right-32 w-96 h-96 rounded-full bg-[#00C5BB]/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-32 -left-24 w-96 h-96 rounded-full bg-black/25 blur-3xl"></div>
+
+    <!-- Header Login -->
+    <header class="relative z-10 w-full max-w-6xl mx-auto px-6 pt-8 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Isotipo Reducción Punto 3 -->
+        <svg class="w-10 h-10" viewBox="0 0 64 64" fill="none" aria-label="Punto 3">
+          <circle cx="16" cy="11" r="4.5" fill="#00C5BB" />
+          <circle cx="28" cy="11" r="4.5" fill="#00C5BB" />
+          <circle cx="40" cy="11" r="4.5" fill="#00C5BB" />
+          <path d="M12 20H39C48.5 20 54 25 54 33C54 41 48.5 46 39 46H23V56H12V20ZM23 29V37H37.5C41.5 37 43.5 35.5 43.5 33C43.5 30.5 41.5 29 37.5 29H23Z" fill="#00C5BB" />
+        </svg>
+        <span class="text-xs uppercase tracking-[0.25em] text-[#00C5BB] font-semibold">Portal de Gestión</span>
+      </div>
+      <span class="text-xs text-white/70 hidden sm:inline">Marketing con propósito.</span>
+    </header>
+
+    <!-- Contenedor Central Login -->
+    <main class="relative z-10 flex-1 flex items-center justify-center px-4 py-10">
+      <div class="w-full max-w-md bg-white text-slate-900 rounded-3xl shadow-2xl border border-[#00C5BB]/30 overflow-hidden">
+        <!-- Cabecera con Logo Principal Punto 3 -->
+        <div class="bg-[#195150] px-8 py-8 text-center border-b-4 border-[#00C5BB]">
+          <svg class="h-16 mx-auto" viewBox="0 0 360 105" fill="none" aria-label="Punto 3 Marketing">
+            <!-- Tres puntos sobre la P -->
+            <circle cx="24" cy="12" r="6" fill="#00C5BB" />
+            <circle cx="41" cy="12" r="6" fill="#00C5BB" />
+            <circle cx="58" cy="12" r="6" fill="#00C5BB" />
+            <!-- Punto 3 en tipografía geométrica ancha -->
+            <text x="14" y="62" fill="#00C5BB" font-family="'Panchang', 'Poppins', sans-serif" font-weight="700" font-size="48" letter-spacing="1">Punto 3</text>
+            <!-- Marketing fino debajo -->
+            <text x="17" y="95" fill="#00C5BB" font-family="'Open Sans', sans-serif" font-weight="300" font-size="31" letter-spacing="5.5">Marketing</text>
+          </svg>
+          <p class="mt-3 text-xs tracking-widest uppercase text-white/80">Acceso Corporativo de Equipo</p>
+        </div>
+
+        <!-- Formulario Inicio de Sesión -->
+        <div id="login-view-form" class="p-8">
+          <h1 class="font-p3-title text-lg font-bold text-[#195150] mb-1">Iniciar Sesión</h1>
+          <p class="text-sm text-slate-500 mb-6">Ingresá con tu usuario de Punto 3 para gestionar las cuentas.</p>
+
+          <form id="form-login" class="space-y-4" novalidate>
+            <div>
+              <label for="login-username" class="block text-xs font-bold uppercase tracking-wider text-[#195150] mb-1.5">Usuario</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                  <i data-lucide="user" class="w-4 h-4"></i>
+                </span>
+                <input
+                  id="login-username"
+                  type="text"
+                  autocomplete="username"
+                  placeholder="Ej: Juan Perez"
+                  class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:border-[#00C5BB] focus:ring-2 focus:ring-[#00C5BB]/25 outline-none text-sm transition"
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-[#195150] mb-1.5">Contraseña</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                  <i data-lucide="lock" class="w-4 h-4"></i>
+                </span>
+                <input
+                  id="login-password"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="Ingresá tu contraseña"
+                  class="w-full pl-10 pr-12 py-3 rounded-xl border border-slate-200 focus:border-[#00C5BB] focus:ring-2 focus:ring-[#00C5BB]/25 outline-none text-sm transition"
+                  required
+                />
+                <button
+                  type="button"
+                  id="btn-toggle-pass"
+                  onclick="togglePasswordVisibility('login-password', 'icon-eye-login')"
+                  class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-[#195150] transition"
+                  title="Mostrar u ocultar contraseña"
+                >
+                  <i id="icon-eye-login" data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="login-error" class="hidden rounded-xl bg-red-50 border border-red-200 text-red-700 px-3.5 py-2.5 text-xs font-medium"></div>
+
+            <button
+              type="submit"
+              class="w-full py-3.5 px-5 rounded-xl bg-[#195150] hover:bg-[#123d3c] text-white font-semibold text-sm shadow-lg shadow-[#195150]/20 flex items-center justify-center gap-2 transition"
+            >
+              <span>Ingresar al Portal</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 text-[#00C5BB]"></i>
+            </button>
+          </form>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 text-center">
+            <button
+              type="button"
+              onclick="toggleRecoveryView(true)"
+              class="text-xs font-semibold text-[#195150] hover:text-[#00C5BB] transition underline underline-offset-4"
+            >
+              ¿Olvidaste tu contraseña?
+            </button>
+          </div>
+        </div>
+
+        <!-- Vista Recuperación de Contraseña -->
+        <div id="login-view-recovery" class="hidden p-8">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="font-p3-title text-base font-bold text-[#195150]">Recuperar Clave</h2>
+            <button type="button" onclick="toggleRecoveryView(false)" class="text-xs text-slate-400 hover:text-slate-700 flex items-center gap-1">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Volver
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 mb-5">
+            Seleccioná tu usuario e ingresá el correo electrónico autorizado de administración para habilitar el restablecimiento de contraseña.
+          </p>
+
+          <form id="form-recovery" class="space-y-4" novalidate>
+            <div>
+              <label for="rec-user" class="block text-xs font-bold uppercase tracking-wider text-[#195150] mb-1">Usuario a restablecer</label>
+              <select
+                id="rec-user"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#00C5BB] outline-none text-sm bg-white"
+              >
+                <option value="usr-tobias">Tobias Victory</option>
+                <option value="usr-anabella">Anabella Manini</option>
+                <option value="usr-laura">Maria Laura Santamaria</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="rec-email" class="block text-xs font-bold uppercase tracking-wider text-[#195150] mb-1">Correo electrónico autorizado *</label>
+              <input
+                id="rec-email"
+                type="email"
+                autocomplete="off"
+                placeholder="Ingresá el email autorizado"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#00C5BB] outline-none text-sm"
+                required
+              />
+            </div>
+
+            <div>
+              <label for="rec-newpass" class="block text-xs font-bold uppercase tracking-wider text-[#195150] mb-1">Nueva contraseña *</label>
+              <div class="relative">
+                <input
+                  id="rec-newpass"
+                  type="password"
+                  autocomplete="new-password"
+                  placeholder="Mínimo 4 caracteres"
+                  class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-200 focus:border-[#00C5BB] outline-none text-sm"
+                  required
+                />
+                <button
+                  type="button"
+                  onclick="togglePasswordVisibility('rec-newpass', 'icon-eye-rec')"
+                  class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-[#195150] transition"
+                  title="Mostrar u ocultar contraseña"
+                >
+                  <i id="icon-eye-rec" data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="rec-feedback" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium"></div>
+
+            <button
+              type="submit"
+              class="w-full py-3 px-4 rounded-xl bg-[#00C5BB] hover:bg-[#00b0a7] text-[#195150] font-bold text-sm transition flex items-center justify-center gap-2"
+            >
+              <i data-lucide="mail-check" class="w-4 h-4"></i>
+              <span>Enviar aviso y guardar contraseña</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer Login -->
+    <footer class="relative z-10 py-5 text-center text-xs text-white/60">
+      Punto 3 Marketing · punto3marketing@gmail.com
+    </footer>
+  </section>
+
+  <!-- ========================================================================
+       ETAPA 2: PORTAL PUNTO 3 (SOLO SELECTOR Y CREACIÓN DE EMPRESAS)
+       ======================================================================== -->
+  <section id="stage-portal" class="hidden min-h-screen flex flex-col bg-slate-50 font-p3-body">
+    <!-- Navbar Punto 3 -->
+    <header class="bg-[#195150] text-white border-b-4 border-[#00C5BB] sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <svg class="h-10" viewBox="0 0 360 105" fill="none" aria-label="Punto 3 Marketing">
+            <circle cx="24" cy="12" r="6" fill="#00C5BB" />
+            <circle cx="41" cy="12" r="6" fill="#00C5BB" />
+            <circle cx="58" cy="12" r="6" fill="#00C5BB" />
+            <text x="14" y="62" fill="#00C5BB" font-family="'Panchang', 'Poppins', sans-serif" font-weight="700" font-size="48">Punto 3</text>
+            <text x="17" y="95" fill="#FFFFFF" font-family="'Open Sans', sans-serif" font-weight="300" font-size="31" letter-spacing="5.5">Marketing</text>
+          </svg>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- Botón Gestión de Usuarios (Solo visible para Admin: Tobias Victory) -->
+          <button
+            type="button"
+            id="btn-portal-users-admin"
+            onclick="openUsersAdminModal()"
+            class="hidden px-3.5 py-2 rounded-xl bg-[#00C5BB] hover:bg-[#00b0a7] text-[#195150] text-xs font-bold items-center gap-1.5 shadow-sm transition"
+            title="Administrar usuarios, nombres y contraseñas"
+          >
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Usuarios &amp; Claves</span>
+          </button>
+
+          <div class="hidden sm:flex items-center gap-2.5 bg-white/10 px-3.5 py-1.5 rounded-full border border-white/15">
+            <div id="portal-user-avatar" class="w-7 h-7 rounded-full bg-[#00C5BB] text-[#195150] font-bold text-xs flex items-center justify-center">
+              TV
+            </div>
+            <span id="portal-user-name" class="text-xs font-semibold text-white">Tobias Victory</span>
+            <span id="portal-admin-badge" class="hidden px-2 py-0.5 rounded-full bg-[#00C5BB]/25 text-[#00C5BB] text-[10px] font-bold uppercase tracking-wider">Admin</span>
+          </div>
+          <button
+            type="button"
+            onclick="logoutUser()"
+            class="px-3.5 py-2 rounded-xl bg-black/25 hover:bg-black/40 text-xs font-semibold text-white flex items-center gap-1.5 transition"
+          >
+            <i data-lucide="log-out" class="w-3.5 h-3.5 text-[#00C5BB]"></i>
+            <span>Salir</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Selector de Empresas -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-widest text-[#195150] bg-[#00C5BB]/20 px-3 py-1 rounded-full mb-2">
+            Espacios de Trabajo
+          </span>
+          <h1 class="font-p3-title text-2xl sm:text-3xl font-bold text-[#195150]">Seleccionar Empresa</h1>
+          <p class="text-sm text-slate-600 mt-1">Elegí una cuenta para abrir su planificación anual, eventos, calendario mensual y pendientes.</p>
+        </div>
+
+        <button
+          type="button"
+          onclick="openNewCompanyModal()"
+          class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#195150] hover:bg-[#123d3c] text-white text-sm font-semibold shadow-md transition"
+        >
+          <i data-lucide="plus-circle" class="w-4 h-4 text-[#00C5BB]"></i>
+          <span>Nueva Empresa</span>
+        </button>
+      </div>
+
+      <!-- Grilla de Empresas -->
+      <div id="companies-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Se renderiza dinámicamente desde JS -->
+      </div>
+    </main>
+
+    <footer class="py-6 border-t border-slate-200 text-center text-xs text-slate-500">
+      Punto 3 Marketing · Marketing con propósito.
+    </footer>
+  </section>
+
+  <!-- ========================================================================
+       ETAPA 3: ENTORNO CLIENTE (ESTÉTICA OFICIAL GPNET / EMPRESA ACTIVA)
+       ======================================================================== -->
+  <section id="stage-gpnet" class="hidden min-h-screen flex flex-col bg-[#f6f7f5] text-[#2d2a26] font-gp-body">
+    <!-- Barra Superior de Navegación GPNET -->
+    <header class="bg-[#2d2a26] text-white sticky top-0 z-30 shadow-lg hide-on-share">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- Izquierda: Volver a Punto 3 + Logo GPNET -->
+        <div class="flex items-center gap-4">
+          <button
+            type="button"
+            onclick="showPortalStage()"
+            class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white flex items-center gap-1.5 border border-white/10 transition"
+            title="Volver al selector de empresas de Punto 3"
+          >
+            <i data-lucide="chevron-left" class="w-4 h-4 text-[#00C5BB]"></i>
+            <span>Punto 3</span>
+          </button>
+
+          <div class="h-7 w-px bg-white/15 hidden sm:block"></div>
+
+          <!-- Logotipo GPNET Oficial o Branding Dinámico de la Empresa Activa -->
+          <div id="client-brand-header" class="flex items-center gap-3">
+            <svg id="gpnet-header-svg" class="h-9" viewBox="0 0 250 68" fill="none" aria-label="GPNET">
+              <!-- G con triángulo verde integrado -->
+              <path d="M36 14C29.5 9.5 20.5 10.5 15 16.5C9.5 22.5 9.5 32.5 15 38.5C20.5 44.5 30.5 45 36.5 39C39 36.5 40.5 33 41 29.5" stroke="#FFFFFF" stroke-width="7.2" stroke-linecap="round"/>
+              <path d="M25.5 27.5H36.5L31 35.5L25.5 27.5Z" fill="#86dd30" stroke="#86dd30" stroke-width="2" stroke-linejoin="round"/>
+              <!-- PNET -->
+              <text x="48" y="42" fill="#FFFFFF" font-family="'Poppins', sans-serif" font-weight="700" font-size="38" letter-spacing="1.5">PNET</text>
+              <!-- growth partner network -->
+              <text x="12" y="60" fill="#FFFFFF" font-family="'Teachers', sans-serif" font-weight="400" font-size="10.5" letter-spacing="4.3">growth partner network</text>
+            </svg>
+
+            <!-- Identidad personalizada cuando se entra a otra empresa -->
+            <div id="custom-brand-header-box" class="hidden items-center gap-3">
+              <img id="custom-brand-logo-img" src="" alt="Logo" class="hidden h-9 w-auto max-w-[140px] object-contain rounded-lg bg-white/10 p-1" />
+              <div id="custom-brand-monogram" class="w-9 h-9 rounded-xl bg-[#86dd30] font-bold text-sm flex items-center justify-center shadow-xs"></div>
+              <div class="leading-tight">
+                <span id="active-company-badge" class="font-gp-title text-sm font-bold text-white block"></span>
+                <span id="active-company-sub" class="text-[11px] text-white/70 block"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Derecha: Manual Adjunto + Tagline + Usuario + Botón Crear -->
+        <div class="flex items-center gap-3">
+          <!-- Botón para abrir Manual de Marca si la empresa tiene uno cargado -->
+          <button
+            type="button"
+            id="btn-open-brand-manual"
+            onclick="openActiveCompanyManual()"
+            class="hidden px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white items-center gap-1.5 border border-white/15 transition"
+            title="Consultar Manual de Marca adjunto"
+          >
+            <i data-lucide="book-open" class="w-3.5 h-3.5 text-[#86dd30]"></i>
+            <span id="btn-open-brand-manual-label" class="hidden sm:inline">Manual de Marca</span>
+          </button>
+
+          <!-- Tagline Oficial AS FAR AS IT TAKES (GPNET) o Slogan de Marca -->
+          <div id="gpnet-tagline-box" class="hidden lg:flex flex-col leading-none text-right mr-2">
+            <span class="font-gp-title text-[11px] font-extrabold text-white flex items-center justify-end gap-1">
+              AS FAR
+              <span class="inline-block w-2.5 h-2.5 bg-[#86dd30]" style="clip-path: polygon(0 0, 100% 0, 50% 100%);"></span>
+            </span>
+            <span class="font-gp-title text-[11px] font-extrabold text-[#86dd30]">AS IT TAKES</span>
+          </div>
+          <div id="custom-tagline-box" class="hidden lg:flex flex-col leading-tight text-right mr-2">
+            <span id="custom-tagline-text" class="text-xs font-bold text-[#86dd30]"></span>
+            <span id="custom-markets-text" class="text-[10px] text-white/65"></span>
+          </div>
+
+          <button
+            type="button"
+            onclick="openActivityModal()"
+            class="px-4 py-2.5 rounded-full bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-bold flex items-center gap-1.5 shadow-md transition"
+          >
+            <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+            <span>Crear Evento / Campaña</span>
+          </button>
+
+          <div class="hidden md:flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-full text-xs">
+            <i data-lucide="user-check" class="w-3.5 h-3.5 text-[#86dd30]"></i>
+            <span id="gpnet-user-label">Tobias Victory</span>
+          </div>
+
+          <!-- Acceso rápido Admin a Usuarios desde el espacio de trabajo -->
+          <button
+            type="button"
+            id="btn-gpnet-users-admin"
+            onclick="openUsersAdminModal()"
+            class="hidden px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-white items-center gap-1.5 border border-white/15 transition"
+            title="Administrar usuarios y contraseñas"
+          >
+            <i data-lucide="users" class="w-3.5 h-3.5 text-[#86dd30]"></i>
+            <span class="hidden xl:inline">Usuarios</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-barra de Pestañas del Espacio de Trabajo -->
+      <nav class="bg-[#23201d] border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto">
+          <button
+            type="button"
+            data-tab="roadmap"
+            onclick="switchGpnetTab('roadmap')"
+            class="gp-tab-btn px-4 py-3 text-xs font-gp-title font-bold border-b-2 border-[#86dd30] text-[#86dd30] whitespace-nowrap flex items-center gap-1.5 transition"
+          >
+            <i data-lucide="map" class="w-3.5 h-3.5"></i>
+            <span>Hoja de Ruta 2027</span>
+          </button>
+          <button
+            type="button"
+            data-tab="events"
+            onclick="switchGpnetTab('events')"
+            class="gp-tab-btn px-4 py-3 text-xs font-gp-title font-bold border-b-2 border-transparent text-white/70 hover:text-white whitespace-nowrap flex items-center gap-1.5 transition"
+          >
+            <i data-lucide="megaphone" class="w-3.5 h-3.5"></i>
+            <span>Eventos &amp; Campañas</span>
+          </button>
+          <button
+            type="button"
+            data-tab="calendar"
+            onclick="switchGpnetTab('calendar')"
+            class="gp-tab-btn px-4 py-3 text-xs font-gp-title font-bold border-b-2 border-transparent text-white/70 hover:text-white whitespace-nowrap flex items-center gap-1.5 transition"
+          >
+            <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+            <span>Calendario Mensual</span>
+          </button>
+          <button
+            type="button"
+            data-tab="tasks"
+            onclick="switchGpnetTab('tasks')"
+            class="gp-tab-btn px-4 py-3 text-xs font-gp-title font-bold border-b-2 border-transparent text-white/70 hover:text-white whitespace-nowrap flex items-center gap-1.5 transition"
+          >
+            <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+            <span>Pendientes &amp; Responsables</span>
+            <span id="tasks-counter-pill" class="ml-1 px-1.5 py-0.5 rounded-full bg-[#86dd30] text-[#2d2a26] text-[10px] font-extrabold">0</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Contenido Principal GPNET -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+      <!-- Resumen KPI Rápido (se oculta en modo compartir calendario) -->
+      <div id="gpnet-kpi-bar" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6 hide-on-share">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-gp-title font-bold text-slate-400">Total Acciones 2027</p>
+            <p id="kpi-total" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-[#86dd30]/20 text-[#2d2a26] flex items-center justify-center">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-gp-title font-bold text-slate-400">Chile (CH)</p>
+            <p id="kpi-ch" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">🇨🇱 CH</span>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-gp-title font-bold text-slate-400">México (MX)</p>
+            <p id="kpi-mx" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">🇲🇽 MX</span>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-gp-title font-bold text-slate-400">Pendientes Activos</p>
+            <p id="kpi-pending-tasks" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
+            <i data-lucide="clock" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           TAB 1: HOJA DE RUTA ANUAL 2027 (CHILE & MÉXICO)
+           ==================================================================== -->
+      <div id="tab-roadmap" class="gp-tab-panel space-y-5">
+        <!-- Barra de Filtros Hoja de Ruta -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Filtro País -->
+            <select id="filter-country" onchange="renderRoadmap()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 font-medium outline-none focus:border-[#86dd30]">
+              <option value="ALL">🌎 País: Chile &amp; México</option>
+              <option value="CH">🇨🇱 Solo Chile (CH)</option>
+              <option value="MX">🇲🇽 Solo México (MX)</option>
+            </select>
+
+            <!-- Filtro Partner -->
+            <select id="filter-partner" onchange="renderRoadmap()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 font-medium outline-none focus:border-[#86dd30]">
+              <option value="ALL">🤝 Todos los Partners</option>
+              <option value="Google">Google</option>
+              <option value="Datadog">Datadog</option>
+              <option value="Oracle">Oracle</option>
+              <option value="GPNET Cross">GPNET Cross</option>
+              <option value="Interno">Interno / Comms</option>
+            </select>
+
+            <!-- Filtro Eje -->
+            <select id="filter-axis" onchange="renderRoadmap()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 font-medium outline-none focus:border-[#86dd30]">
+              <option value="ALL">📌 Todos los Ejes (POS / GD / RELAC)</option>
+              <option value="POS">POS · Posicionamiento</option>
+              <option value="GD">GD · Generación de Demanda</option>
+              <option value="RELAC">RELAC · Relacionamiento</option>
+              <option value="TRANSV">Transversal / Interno</option>
+            </select>
+
+            <!-- Buscador -->
+            <div class="relative">
+              <input
+                id="filter-search"
+                type="text"
+                oninput="renderRoadmap()"
+                placeholder="Buscar campaña, vertical..."
+                class="pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 outline-none focus:border-[#86dd30] w-48 sm:w-56"
+              />
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5"></i>
+            </div>
+          </div>
+
+          <!-- Selector de Vista: Trimestres vs Matriz 12 Meses -->
+          <div class="inline-flex rounded-xl bg-slate-100 p-1">
+            <button
+              type="button"
+              id="btn-view-quarters"
+              onclick="setRoadmapMode('quarters')"
+              class="px-3 py-1.5 rounded-lg text-xs font-gp-title font-bold bg-[#2d2a26] text-white transition"
+            >
+              Trimestres (Q1-Q4)
+            </button>
+            <button
+              type="button"
+              id="btn-view-matrix"
+              onclick="setRoadmapMode('matrix')"
+              class="px-3 py-1.5 rounded-lg text-xs font-gp-title font-bold text-slate-600 hover:text-[#2d2a26] transition"
+            >
+              Matriz 12 Meses
+            </button>
+          </div>
+        </div>
+
+        <!-- Leyenda de Partners -->
+        <div class="flex flex-wrap items-center gap-3 text-xs px-1">
+          <span class="font-gp-title font-bold text-slate-500">Referencias:</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-semibold border border-amber-300">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Google
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-100 text-purple-900 font-semibold border border-purple-300">
+            <span class="w-2 h-2 rounded-full bg-purple-600"></span> Datadog
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-100 text-red-900 font-semibold border border-red-300">
+            <span class="w-2 h-2 rounded-full bg-red-600"></span> Oracle
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#86dd30]/25 text-[#2d2a26] font-semibold border border-[#86dd30]">
+            <span class="w-2 h-2 rounded-full bg-[#86dd30]"></span> GPNET Cross
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 font-semibold border border-slate-300">
+            <span class="w-2 h-2 rounded-full bg-slate-600"></span> Interno / Comms
+          </span>
+        </div>
+
+        <!-- Contenedor Dinámico Hoja de Ruta -->
+        <div id="roadmap-container"></div>
+      </div>
+
+      <!-- ====================================================================
+           TAB 2: EVENTOS & CAMPAÑAS (GESTOR + RADAR DE LA INDUSTRIA)
+           ==================================================================== -->
+      <div id="tab-events" class="gp-tab-panel hidden space-y-6">
+        <!-- Cabecera Eventos & Campañas -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-gp-title text-lg font-extrabold text-[#2d2a26]">Gestor de Eventos &amp; Campañas 2027</h2>
+            <p class="text-sm text-slate-600">Creá y filtrá eventos o campañas por país (Chile / México), partner (Google, Datadog, Oracle), industria, canal B2B y pauta.</p>
+          </div>
+          <button
+            type="button"
+            onclick="openActivityModal()"
+            class="px-5 py-2.5 rounded-full bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-bold inline-flex items-center gap-2 self-start sm:self-auto shadow-sm transition"
+          >
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Nuevo Evento / Campaña</span>
+          </button>
+        </div>
+
+        <!-- Filtros específicos de Eventos y Campañas -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <select id="ev-filter-country" onchange="renderEventsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
+            <option value="ALL">País: Todos (CH &amp; MX)</option>
+            <option value="CH">🇨🇱 Chile</option>
+            <option value="MX">🇲🇽 México</option>
+          </select>
+
+          <select id="ev-filter-partner" onchange="renderEventsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
+            <option value="ALL">Partner: Todos</option>
+            <option value="Google">Google</option>
+            <option value="Datadog">Datadog</option>
+            <option value="Oracle">Oracle</option>
+            <option value="GPNET Cross">GPNET Cross</option>
+            <option value="Interno">Interno</option>
+          </select>
+
+          <select id="ev-filter-kind" onchange="renderEventsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
+            <option value="ALL">Formato: Todos</option>
+            <option value="Evento">Evento</option>
+            <option value="Campaña">Campaña</option>
+          </select>
+
+          <select id="ev-filter-paid" onchange="renderEventsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
+            <option value="ALL">Pauta: Todas</option>
+            <option value="Con Pauta">Con Pauta</option>
+            <option value="Orgánico">Orgánico / Sin Pauta</option>
+          </select>
+
+          <select id="ev-filter-status" onchange="renderEventsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
+            <option value="ALL">Estado: Todos</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="En Proceso">En Proceso</option>
+            <option value="Listo">Listo</option>
+          </select>
+        </div>
+
+        <!-- Lista de Eventos y Campañas Creados -->
+        <div id="events-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <!-- Radar de Eventos de la Industria 2027 (Chile & México) -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="text-[11px] font-gp-title font-bold text-[#2d2a26] bg-[#86dd30]/30 px-2.5 py-0.5 rounded-full">Referencia Anual</span>
+              <h3 class="font-gp-title text-base font-extrabold text-[#2d2a26] mt-1">Radar de Eventos de la Industria (CH &amp; MX)</h3>
+              <p class="text-xs text-slate-500">Hacé clic en "Agendar en 2027" para incorporar cualquiera de estos hitos directamente al calendario y hoja de ruta.</p>
+            </div>
+          </div>
+          <div id="industry-radar-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           TAB 3: CALENDARIO MENSUAL COMPARTIBLE
+           ==================================================================== -->
+      <div id="tab-calendar" class="gp-tab-panel hidden space-y-4">
+        <!-- Barra de Herramientas del Calendario (Oculta en Modo Compartir) -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 hide-on-share">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="changeCalendarMonth(-1)"
+              class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 transition"
+              title="Mes anterior"
+            >
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+
+            <select
+              id="cal-month-select"
+              onchange="onSelectCalendarMonth(this.value)"
+              class="px-4 py-2 rounded-xl border border-slate-200 font-gp-title text-xs font-bold bg-slate-50 outline-none focus:border-[#86dd30]"
+            ></select>
+
+            <button
+              type="button"
+              onclick="changeCalendarMonth(1)"
+              class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 transition"
+              title="Mes siguiente"
+            >
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+
+            <!-- Filtro País del Calendario -->
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 ml-1">
+              <button type="button" data-cal-country="ALL" onclick="setCalendarCountry('ALL')" class="cal-country-btn px-3 py-1 rounded-lg text-xs font-bold bg-[#2d2a26] text-white">Todos</button>
+              <button type="button" data-cal-country="CH" onclick="setCalendarCountry('CH')" class="cal-country-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-600">🇨🇱 CH</button>
+              <button type="button" data-cal-country="MX" onclick="setCalendarCountry('MX')" class="cal-country-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-600">🇲🇽 MX</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="copyMonthlyAgenda()"
+              class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5 transition"
+            >
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copiar Agenda</span>
+            </button>
+            <button
+              type="button"
+              onclick="toggleShareMode(true)"
+              class="px-4 py-2 rounded-full bg-[#2d2a26] hover:bg-black text-white font-gp-title text-xs font-bold flex items-center gap-1.5 transition"
+            >
+              <i data-lucide="share-2" class="w-3.5 h-3.5 text-[#86dd30]"></i>
+              <span>Vista para Compartir</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Botón flotante para salir de Vista Compartir -->
+        <div class="show-on-share hidden items-center justify-between bg-[#2d2a26] text-white px-4 py-2.5 rounded-2xl no-print">
+          <span class="text-xs">Vista limpia activada para compartir pantalla, capturar imagen o imprimir en PDF.</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="window.print()" class="px-3 py-1 rounded-lg bg-[#86dd30] text-[#2d2a26] text-xs font-bold">Imprimir / PDF</button>
+            <button type="button" onclick="toggleShareMode(false)" class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold">Volver a edición</button>
+          </div>
+        </div>
+
+        <!-- Lienzo del Calendario Mensual con Branding Dinámico -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-md overflow-hidden">
+          <!-- Encabezado Institucional del Calendario -->
+          <div class="bg-[#2d2a26] text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <svg id="cal-gpnet-svg" class="h-8" viewBox="0 0 250 68" fill="none">
+                <path d="M36 14C29.5 9.5 20.5 10.5 15 16.5C9.5 22.5 9.5 32.5 15 38.5C20.5 44.5 30.5 45 36.5 39C39 36.5 40.5 33 41 29.5" stroke="#FFFFFF" stroke-width="7.2" stroke-linecap="round"/>
+                <path d="M25.5 27.5H36.5L31 35.5L25.5 27.5Z" fill="#86dd30" stroke="#86dd30" stroke-width="2" stroke-linejoin="round"/>
+                <text x="48" y="42" fill="#FFFFFF" font-family="'Poppins', sans-serif" font-weight="700" font-size="38" letter-spacing="1.5">PNET</text>
+                <text x="12" y="60" fill="#FFFFFF" font-family="'Teachers', sans-serif" font-weight="400" font-size="10.5" letter-spacing="4.3">growth partner network</text>
+              </svg>
+              <div id="cal-custom-brand" class="hidden items-center gap-2.5">
+                <img id="cal-custom-logo" src="" alt="" class="hidden h-8 w-auto max-w-[120px] object-contain rounded bg-white/10 p-1" />
+                <span id="cal-custom-name" class="font-gp-title text-lg font-extrabold text-white"></span>
+              </div>
+              <div class="h-8 w-px bg-white/20 hidden sm:block"></div>
+              <div>
+                <p class="text-[10px] font-gp-title text-[#86dd30] font-bold">Calendario de Actividades &amp; Campañas</p>
+                <h2 id="cal-header-title" class="font-gp-title text-xl font-extrabold tracking-wide">ENERO 2027</h2>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <span id="cal-region-badge" class="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold">Chile &amp; México</span>
+              <span id="cal-domain-pill" class="px-3 py-1 rounded-full bg-[#86dd30] text-[#2d2a26] font-gp-title text-xs font-extrabold">gpnet.cloud</span>
+            </div>
+          </div>
+
+          <!-- Días de la semana -->
+          <div class="grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center">
+            <div class="py-2.5 text-[11px] font-gp-title font-bold text-slate-600">Lun</div>
+            <div class="py-2.5 text-[11px] font-gp-title font-bold text-slate-600">Mar</div>
+            <div class="py-2.5 text-[11px] font-gp-title font-bold text-slate-600">Mié</div>
+            <div class="py-2.5 text-[11px] font-gp-title font-bold text-slate-600">Jue</div>
+            <div class="py-2.5 text-[11px] font-gp-title font-bold text-slate-600">Vie</div>
+            <div class="py-2.5 text-[11px] font-gp-title font-bold text-slate-400">Sáb</div>
+            <div class="py-2.5 text-[11px] font-gp-title font-bold text-slate-400">Dom</div>
+          </div>
+
+          <!-- Celdas del Mes -->
+          <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-200 bg-white"></div>
+
+          <!-- Pie de Marca del Calendario -->
+          <div class="bg-[#2d2a26] px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-white">
+            <span id="cal-footer-left" class="text-xs text-white/80">Iniciemos este ascenso <strong class="text-white">juntos.</strong></span>
+            <div class="flex items-center gap-2">
+              <span id="cal-footer-right" class="font-gp-title text-xs font-extrabold">AS FAR <span class="text-[#86dd30]">AS IT TAKES</span></span>
+            </div>
+          </div>
+          <div class="gpnet-pattern-strip bg-[#2d2a26]"></div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           TAB 4: PENDIENTES & RESPONSABLES (CON COMENTARIOS Y FECHA OPCIONAL)
+           ==================================================================== -->
+      <div id="tab-tasks" class="gp-tab-panel hidden space-y-6">
+        <!-- Formulario Rápido de Nuevo Pendiente -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h2 class="font-gp-title text-base font-extrabold text-[#2d2a26] mb-1">Cargar Nuevo Pendiente</h2>
+          <p class="text-xs text-slate-500 mb-4">Asigná tareas operativas al responsable del equipo. La fecha límite es opcional.</p>
+
+          <form id="form-new-task" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+            <div class="lg:col-span-4">
+              <label class="block text-[11px] font-gp-title font-bold text-slate-600 mb-1">Tarea / Pendiente *</label>
+              <input
+                id="task-title"
+                type="text"
+                placeholder="Ej: Armar piezas LinkedIn para Tech Talk..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
+                required
+              />
+            </div>
+
+            <div class="lg:col-span-3">
+              <label class="block text-[11px] font-gp-title font-bold text-slate-600 mb-1">Responsable *</label>
+              <select id="task-owner" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+                <option value="Tobias Victory">Tobias Victory</option>
+                <option value="Anabella Manini">Anabella Manini</option>
+                <option value="Maria Laura Santamaria">Maria Laura Santamaria</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-gp-title font-bold text-slate-600 mb-1">País</label>
+              <select id="task-country" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+                <option value="CH">🇨🇱 Chile</option>
+                <option value="MX">🇲🇽 México</option>
+                <option value="AMBOS">🌎 Ambos</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-gp-title font-bold text-slate-600 mb-1">Fecha límite <span class="text-slate-400 font-normal">(Opcional)</span></label>
+              <input
+                id="task-due"
+                type="date"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
+              />
+            </div>
+
+            <div class="lg:col-span-1">
+              <button
+                type="submit"
+                class="w-full py-2.5 px-4 rounded-xl bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-extrabold flex items-center justify-center gap-1 shadow-sm transition"
+                title="Agregar pendiente"
+              >
+                <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                <span class="lg:hidden">Agregar</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Filtro por Responsable en Tablero -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="task-owner-filters" class="flex flex-wrap items-center gap-2">
+            <!-- Se renderiza dinámicamente según los usuarios activos -->
+          </div>
+        </div>
+
+        <!-- Tablero Kanban: Pendiente / En Proceso / Listo (con Comentarios en cada tarjeta) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Columna: Pendiente -->
+          <div class="bg-slate-100/90 rounded-2xl p-4 border border-slate-200 flex flex-col">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Pendiente</h3>
+              </div>
+              <span id="count-col-pendiente" class="px-2 py-0.5 rounded-full bg-white text-xs font-bold text-slate-700">0</span>
+            </div>
+            <div id="col-pendiente" class="space-y-3 flex-1"></div>
+          </div>
+
+          <!-- Columna: En Proceso -->
+          <div class="bg-slate-100/90 rounded-2xl p-4 border border-slate-200 flex flex-col">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">En Proceso</h3>
+              </div>
+              <span id="count-col-proceso" class="px-2 py-0.5 rounded-full bg-white text-xs font-bold text-slate-700">0</span>
+            </div>
+            <div id="col-proceso" class="space-y-3 flex-1"></div>
+          </div>
+
+          <!-- Columna: Listo -->
+          <div class="bg-slate-100/90 rounded-2xl p-4 border border-slate-200 flex flex-col">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#86dd30]"></span>
+                <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Listo</h3>
+              </div>
+              <span id="count-col-listo" class="px-2 py-0.5 rounded-full bg-white text-xs font-bold text-slate-700">0</span>
+            </div>
+            <div id="col-listo" class="space-y-3 flex-1"></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Footer Corporativo Dinámico -->
+    <footer class="bg-[#2d2a26] text-white mt-12 hide-on-share">
+      <div class="gpnet-pattern-strip"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/70">
+        <div class="flex items-center gap-2">
+          <span id="footer-brand-name" class="font-gp-title font-bold text-white">GPNET</span>
+          <span id="footer-brand-sub">· Planificación Anual 2027 (Chile &amp; México)</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="footer-domain-pill" class="px-3 py-0.5 rounded-full bg-[#86dd30] text-[#2d2a26] font-bold">gpnet.cloud</span>
+          <span id="footer-tagline-text" class="font-gp-title font-extrabold text-white">AS FAR <span class="text-[#86dd30]">AS IT TAKES</span></span>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ========================================================================
+       MODAL: CREAR / EDITAR EVENTO O CAMPAÑA (GPNET)
+       ======================================================================== -->
+  <div id="modal-activity" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 font-gp-body">
+      <div class="bg-[#2d2a26] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-gp-title text-[#86dd30] font-bold">Planificación 2027</span>
+          <h3 id="modal-activity-heading" class="font-gp-title text-base font-extrabold">Crear Evento / Campaña</h3>
+        </div>
+        <button type="button" onclick="closeActivityModal()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="form-activity" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="act-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Nombre del Evento o Campaña *</label>
+            <input
+              id="act-title"
+              type="text"
+              placeholder="Ej: Tech Talk Observabilidad Financiera"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
+              required
+            />
+          </div>
+
+          <!-- País -->
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">País *</label>
+            <select id="act-country" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+              <option value="CH">🇨🇱 Chile (CH)</option>
+              <option value="MX">🇲🇽 México (MX)</option>
+              <option value="AMBOS">🌎 Ambos (CH &amp; MX)</option>
+            </select>
+          </div>
+
+          <!-- Partner (Google, Datadog, Oracle, GPNET Cross, Interno) -->
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Partner / Marca *</label>
+            <select id="act-partner" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+              <option value="Google">Google</option>
+              <option value="Datadog">Datadog</option>
+              <option value="Oracle">Oracle</option>
+              <option value="GPNET Cross">GPNET Cross</option>
+              <option value="Interno">Interno / Comms</option>
+            </select>
+          </div>
+
+          <!-- Formato -->
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Formato *</label>
+            <select id="act-kind" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+              <option value="Evento">Evento</option>
+              <option value="Campaña">Campaña</option>
+              <option value="Acción Interna">Acción Interna / Proceso</option>
+            </select>
+          </div>
+
+          <!-- Tipo de Industria / Vertical -->
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Tipo de Industria / Vertical *</label>
+            <select id="act-industry" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+              <option value="Cross / Multi-industria">Cross / Multi-industria</option>
+              <option value="Servicios Financieros y Seguros">Servicios Financieros y Seguros</option>
+              <option value="Retail & eCommerce">Retail &amp; eCommerce</option>
+              <option value="Sector Público">Sector Público</option>
+              <option value="Digital Natives">Digital Natives</option>
+              <option value="Transporte y Logística">Transporte y Logística</option>
+              <option value="Minería & Energía">Minería &amp; Energía</option>
+              <option value="Salud">Salud</option>
+              <option value="Telecom & TIC">Telecom &amp; TIC</option>
+            </select>
+          </div>
+
+          <!-- Canal B2B (Sin Meta ni WhatsApp) -->
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Canal Principal *</label>
+            <select id="act-channel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+              <option value="LinkedIn">LinkedIn</option>
+              <option value="Evento Presencial">Evento Presencial</option>
+              <option value="Webinar Online">Webinar Online</option>
+              <option value="Emailing / Outbound">Emailing / Outbound</option>
+              <option value="Telemarketing">Telemarketing</option>
+              <option value="Multi-canal (LinkedIn + Emailing)">Multi-canal (LinkedIn + Emailing)</option>
+            </select>
+          </div>
+
+          <!-- Pauta -->
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Inversión en Pauta *</label>
+            <select id="act-paid" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+              <option value="Con Pauta">Con Pauta Publicitaria</option>
+              <option value="Orgánico">Orgánico / Sin Pauta</option>
+            </select>
+          </div>
+
+          <!-- Eje Hoja de Ruta -->
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Eje Hoja de Ruta *</label>
+            <select id="act-axis" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+              <option value="GD">GD · Generación de Demanda</option>
+              <option value="POS">POS · Posicionamiento</option>
+              <option value="RELAC">RELAC · Relacionamiento</option>
+              <option value="TRANSV">Transversal / Comms / Interno</option>
+            </select>
+          </div>
+
+          <!-- Fecha en 2027 -->
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Fecha en Calendario 2027 *</label>
+            <input
+              id="act-date"
+              type="date"
+              min="2027-01-01"
+              max="2027-12-31"
+              value="2027-03-18"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
+              required
+            />
+          </div>
+
+          <!-- Responsable -->
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Responsable *</label>
+            <select id="act-owner" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+              <option value="Tobias Victory">Tobias Victory</option>
+              <option value="Anabella Manini">Anabella Manini</option>
+              <option value="Maria Laura Santamaria">Maria Laura Santamaria</option>
+            </select>
+          </div>
+
+          <!-- Estado -->
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Estado</label>
+            <select id="act-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+              <option value="Pendiente">Pendiente</option>
+              <option value="En Proceso">En Proceso</option>
+              <option value="Listo">Listo</option>
+            </select>
+          </div>
+
+          <!-- Notas / Comentarios -->
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Observaciones / Comentarios</label>
+            <textarea
+              id="act-notes"
+              rows="2"
+              placeholder="Objetivo, cuentas target, requerimientos de speakers o piezas..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            id="btn-delete-activity"
+            onclick="deleteCurrentActivity()"
+            class="hidden px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition"
+          >
+            Eliminar Actividad
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeActivityModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
+              Cancelar
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-extrabold shadow-md transition">
+              Guardar en Plan 2027
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: CREAR NUEVA EMPRESA CON MANUAL DE MARCA OPCIONAL (PUNTO 3)
+       ======================================================================== -->
+  <div id="modal-company" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto font-p3-body">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-[#00C5BB]/40 overflow-hidden my-8">
+      <div class="bg-[#195150] text-white px-6 py-4 flex items-center justify-between border-b-2 border-[#00C5BB]">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest text-[#00C5BB] font-bold">Punto 3 Marketing</span>
+          <h3 class="font-p3-title text-sm font-bold">Nueva Empresa &amp; Branding</h3>
+        </div>
+        <button type="button" onclick="closeNewCompanyModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="form-new-company" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#195150] mb-1">Nombre de la Empresa *</label>
+            <input
+              id="comp-name"
+              type="text"
+              oninput="updateBrandModalPreview()"
+              placeholder="Ej: TechCorp Latam"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#00C5BB]"
+              required
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#195150] mb-1">Países / Mercados</label>
+            <input
+              id="comp-markets"
+              type="text"
+              placeholder="Ej: Chile · México · Argentina"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#00C5BB]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#195150] mb-1">Sitio Web / Dominio</label>
+            <input
+              id="comp-domain"
+              type="text"
+              placeholder="Ej: empresa.com"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#00C5BB]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#195150] mb-1">Slogan / Bajada</label>
+            <input
+              id="comp-tagline"
+              type="text"
+              oninput="updateBrandModalPreview()"
+              placeholder="Ej: Innovación en cada paso"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#00C5BB]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#195150] mb-1">Descripción corta</label>
+            <input
+              id="comp-desc"
+              type="text"
+              placeholder="Ej: Plan Anual B2B 2027"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#00C5BB]"
+            />
+          </div>
+        </div>
+
+        <!-- Carga opcional de Manual de Marca y Logo -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-[#195150]">Manual de Marca &amp; Identidad Visual <span class="text-slate-400 font-normal">(Opcional)</span></p>
+              <p class="text-[11px] text-slate-500">Si no adjuntás colores propios, el espacio se creará con la identidad de Punto 3.</p>
+            </div>
+            <button
+              type="button"
+              onclick="resetCompanyColorsToP3()"
+              class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-[#00C5BB] text-[11px] font-semibold text-[#195150] transition"
+            >
+              Usar colores Punto 3
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="cursor-pointer flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white border border-dashed border-slate-300 hover:border-[#00C5BB] transition">
+              <i data-lucide="file-up" class="w-4 h-4 text-[#195150] shrink-0"></i>
+              <div class="min-w-0">
+                <span class="block text-[10px] font-bold uppercase text-slate-400">Manual (PDF / Imagen)</span>
+                <span id="comp-manual-filename" class="block text-xs font-semibold text-slate-700 truncate">Adjuntar archivo opcional...</span>
+              </div>
+              <input type="file" accept=".pdf,image/*" class="hidden" onchange="handleManualFileSelect(this)" />
+            </label>
+
+            <label class="cursor-pointer flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white border border-dashed border-slate-300 hover:border-[#00C5BB] transition">
+              <i data-lucide="image-plus" class="w-4 h-4 text-[#195150] shrink-0"></i>
+              <div class="min-w-0">
+                <span class="block text-[10px] font-bold uppercase text-slate-400">Logo (PNG / SVG / JPG)</span>
+                <span id="comp-logo-filename" class="block text-xs font-semibold text-slate-700 truncate">Subir logo opcional...</span>
+              </div>
+              <input type="file" accept="image/*" class="hidden" onchange="handleLogoFileSelect(this)" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Color Principal / Acento</label>
+              <div class="flex items-center gap-2">
+                <input id="comp-color-primary" type="color" value="#00c5bb" onchange="onCustomColorPickerChange()" class="w-10 h-9 rounded-lg border border-slate-200 cursor-pointer bg-white p-0.5" />
+                <input id="comp-color-primary-hex" type="text" value="#00C5BB" oninput="onCustomHexInputChange('primary')" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono uppercase" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Color Fondo Oscuro / Header</label>
+              <div class="flex items-center gap-2">
+                <input id="comp-color-dark" type="color" value="#195150" onchange="onCustomColorPickerChange()" class="w-10 h-9 rounded-lg border border-slate-200 cursor-pointer bg-white p-0.5" />
+                <input id="comp-color-dark-hex" type="text" value="#195150" oninput="onCustomHexInputChange('dark')" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono uppercase" />
+              </div>
+            </div>
+          </div>
+
+          <p id="comp-color-mode-label" class="text-[11px] font-semibold text-[#195150]">Colores activos: Branding Punto 3 por defecto</p>
+
+          <!-- Vista previa en vivo del encabezado de la empresa -->
+          <div id="comp-brand-preview" class="rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 bg-[#195150] text-white transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img id="preview-comp-logo" src="" alt="" class="hidden h-8 w-auto max-w-[100px] object-contain rounded bg-white/10 p-1" />
+              <div id="preview-comp-monogram" class="w-8 h-8 rounded-xl bg-[#00C5BB] text-[#195150] font-bold text-xs flex items-center justify-center shrink-0">P3</div>
+              <div class="min-w-0">
+                <p id="preview-comp-title" class="text-xs font-bold truncate">Vista previa del espacio</p>
+                <p id="preview-comp-sub" class="text-[10px] text-white/70 truncate">Planificación Anual 2027</p>
+              </div>
+            </div>
+            <span id="preview-comp-cta" class="px-3 py-1 rounded-full bg-[#00C5BB] text-[#195150] text-[10px] font-extrabold shrink-0">+ Crear Evento</span>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeNewCompanyModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+            Cancelar
+          </button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#195150] hover:bg-[#123d3c] text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition">
+            <i data-lucide="sparkles" class="w-4 h-4 text-[#00C5BB]"></i>
+            <span>Crear Espacio de Empresa</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: GESTIÓN DE USUARIOS Y CONTRASEÑAS (EXCLUSIVO ADMIN TOBIAS VICTORY)
+       ======================================================================== -->
+  <div id="modal-users-admin" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto font-p3-body">
+    <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-[#00C5BB]/40 overflow-hidden my-8">
+      <div class="bg-[#195150] text-white px-6 py-4 flex items-center justify-between border-b-2 border-[#00C5BB]">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#00C5BB]/20 text-[#00C5BB] flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase tracking-widest text-[#00C5BB] font-bold">Panel de Administrador</span>
+            <h3 class="font-p3-title text-sm font-bold">Gestión de Usuarios y Contraseñas</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeUsersAdminModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <div>
+            <p class="text-xs font-bold text-[#195150]">Editá nombres, usuarios de acceso, contraseñas y permisos</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Podés ingresar al portal escribiendo tanto el Nombre y Apellido (ej: Juan Perez) como el usuario asignado.</p>
+          </div>
+          <button
+            type="button"
+            onclick="addNewUserRow()"
+            class="shrink-0 px-4 py-2 rounded-xl bg-[#195150] hover:bg-[#123d3c] text-white text-xs font-bold flex items-center gap-1.5 transition"
+          >
+            <i data-lucide="user-plus" class="w-3.5 h-3.5 text-[#00C5BB]"></i>
+            <span>Agregar Usuario</span>
+          </button>
+        </div>
+
+        <!-- Lista editable de usuarios -->
+        <div id="users-admin-list" class="space-y-3"></div>
+
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onclick="closeUsersAdminModal()"
+            class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onclick="saveUsersFromAdminModal()"
+            class="px-6 py-2.5 rounded-xl bg-[#00C5BB] hover:bg-[#00b0a7] text-[#195150] text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition"
+          >
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Guardar Todos los Cambios</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificación Toast -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#2d2a26] text-white px-4 py-3 rounded-2xl shadow-2xl border border-[#86dd30]/50 flex items-center gap-2.5 text-xs font-medium">
+    <span class="w-2.5 h-2.5 rounded-full bg-[#86dd30] shrink-0"></span>
+    <span id="toast-text">Acción completada</span>
+  </div>
+
+  <!-- ========================================================================
+       LÓGICA DE APLICACIÓN (AUTENTICACIÓN, PORTAL Y PLAN ANUAL 2027)
+       ======================================================================== -->
+  <script>
+    // Nombres de los 12 meses para Hoja de Ruta y Calendario 2027
+    const MONTHS_ES = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    // Claves de almacenamiento local
+    const STORAGE_KEYS = {
+      USERS: 'p3_users_v5',
+      SESSION: 'p3_session_v5',
+      COMPANIES: 'p3_companies_v3',
+      PLAN_PREFIX: 'p3_plan2027_v3_',
+      TASKS_PREFIX: 'p3_tasks2027_v3_'
+    };
+
+    // Correos autorizados para restablecer contraseñas (ocultos en la interfaz)
+    const AUTHORIZED_RECOVERY_EMAILS = [
+      'tobiasvictory@gmail.com',
+      'tobiasvictori4@gmail.com',
+      'tobiasvictory4@gmail.com'
+    ];
+
+    // Almacén en memoria de sesión para manuales pesados (PDFs grandes)
+    window.__sessionManualUrls = {};
+
+    // Estado temporal del modal Nueva Empresa
+    let tempNewCompanyAssets = {
+      manualName: '',
+      manualDataUrl: '',
+      logoDataUrl: '',
+      hasCustomColors: false
+    };
+    // Usuarios Oficiales Punto 3 Marketing (Tobias Victory = Administrador)
+    const DEFAULT_USERS = [
+      {
+        id: 'usr-tobias',
+        username: 'tobiasvictory@',
+        aliases: ['tobias victory', 'tobias.victory', 'tobiasvictory', 'tobias', 'tobiasvictory@gmail.com', 'tobiasvictori4@gmail.com'],
+        fullName: 'Tobias Victory',
+        initials: 'TV',
+        password: 'tobias123',
+        isAdmin: true
+      },
+      {
+        id: 'usr-anabella',
+        username: 'anabella.manini',
+        aliases: ['anabella manini', 'anabella', 'anabellamanini@'],
+        fullName: 'Anabella Manini',
+        initials: 'AM',
+        password: 'anabella123',
+        isAdmin: false
+      },
+      {
+        id: 'usr-laura',
+        username: 'marialaura.santamaria',
+        aliases: ['maria laura santamaria', 'laura', 'maria laura', 'laura.santamaria'],
+        fullName: 'Maria Laura Santamaria',
+        initials: 'ML',
+        password: 'laura123',
+        isAdmin: false
+      }
+    ];
+
+    // Empresas por defecto en Punto 3
+    const DEFAULT_COMPANIES = [
+      {
+        id: 'gpnet',
+        name: 'GPNET',
+        subtitle: 'Growth Partner Network',
+        description: 'Plan Anual 2027 · Hoja de Ruta, Eventos, Campañas B2B, Calendario Mensual y Pendientes.',
+        markets: 'Chile (CH) · México (MX)',
+        domain: 'gpnet.cloud',
+        tagline: 'AS FAR AS IT TAKES',
+        primaryColor: '#86dd30',
+        darkColor: '#2d2a26',
+        isGpnetOfficial: true
+      }
+    ];
+
+    // Actividades Iniciales 2027 para GPNET (Sin Meta ni WhatsApp)
+    const INITIAL_GPNET_ACTIVITIES = [
+      {
+        id: 'act-1',
+        title: 'Campaña Gemini Enterprise · Toque 1',
+        country: 'CH',
+        partner: 'Google',
+        kind: 'Campaña',
+        industry: 'Cross / Multi-industria',
+        channel: 'Multi-canal (LinkedIn + Emailing)',
+        paid: 'Con Pauta',
+        axis: 'GD',
+        date: '2027-01-19',
+        owner: 'Anabella Manini',
+        status: 'Listo',
+        notes: 'Secuencia outbound B2B + pauta segmentada en LinkedIn para cuentas enterprise Chile.'
+      },
+      {
+        id: 'act-2',
+        title: 'Google Day México Q1',
+        country: 'MX',
+        partner: 'Google',
+        kind: 'Evento',
+        industry: 'Cross / Multi-industria',
+        channel: 'Evento Presencial',
+        paid: 'Orgánico',
+        axis: 'GD',
+        date: '2027-01-27',
+        owner: 'Maria Laura Santamaria',
+        status: 'En Proceso',
+        notes: 'Encuentro con cuentas clave y equipo comercial México.'
+      },
+      {
+        id: 'act-3',
+        title: 'Campaña Observabilidad 5 Toques',
+        country: 'CH',
+        partner: 'Datadog',
+        kind: 'Campaña',
+        industry: 'Servicios Financieros y Seguros',
+        channel: 'LinkedIn',
+        paid: 'Con Pauta',
+        axis: 'GD',
+        date: '2027-02-11',
+        owner: 'Tobias Victory',
+        status: 'En Proceso',
+        notes: 'Foco en APM, resiliencia operativa y FinOps para banca y seguros.'
+      },
+      {
+        id: 'act-4',
+        title: 'Newsletter Institucional Bimestral #1',
+        country: 'AMBOS',
+        partner: 'Interno',
+        kind: 'Campaña',
+        industry: 'Cross / Multi-industria',
+        channel: 'Emailing / Outbound',
+        paid: 'Orgánico',
+        axis: 'TRANSV',
+        date: '2027-02-23',
+        owner: 'Anabella Manini',
+        status: 'Pendiente',
+        notes: 'Casos de éxito regionales Chile y México.'
+      },
+      {
+        id: 'act-5',
+        title: 'Meet-Up Vertical: Servicios Financieros & Seguros',
+        country: 'CH',
+        partner: 'Google',
+        kind: 'Evento',
+        industry: 'Servicios Financieros y Seguros',
+        channel: 'Evento Presencial',
+        paid: 'Con Pauta',
+        axis: 'GD',
+        date: '2027-03-16',
+        owner: 'Anabella Manini',
+        status: 'Pendiente',
+        notes: 'Desayuno ejecutivo para CIOs y líderes de arquitectura en Santiago.'
+      },
+      {
+        id: 'act-6',
+        title: 'Webinar Modernización Cloud & Base de Datos Crítica',
+        country: 'MX',
+        partner: 'Oracle',
+        kind: 'Evento',
+        industry: 'Retail & eCommerce',
+        channel: 'Webinar Online',
+        paid: 'Con Pauta',
+        axis: 'GD',
+        date: '2027-03-24',
+        owner: 'Tobias Victory',
+        status: 'Pendiente',
+        notes: 'Convocatoria vía LinkedIn Ads + base Pipedrive México.'
+      },
+      {
+        id: 'act-7',
+        title: 'Tech Talk Observabilidad Full-Stack',
+        country: 'CH',
+        partner: 'Datadog',
+        kind: 'Evento',
+        industry: 'Digital Natives',
+        channel: 'Evento Presencial',
+        paid: 'Con Pauta',
+        axis: 'POS',
+        date: '2027-04-15',
+        owner: 'Maria Laura Santamaria',
+        status: 'Pendiente',
+        notes: 'Sesión técnica junto a ingenieros preventa.'
+      },
+      {
+        id: 'act-8',
+        title: 'Meet-Up Vertical: Transporte y Logística',
+        country: 'MX',
+        partner: 'Oracle',
+        kind: 'Evento',
+        industry: 'Transporte y Logística',
+        channel: 'Evento Presencial',
+        paid: 'Orgánico',
+        axis: 'RELAC',
+        date: '2027-04-22',
+        owner: 'Maria Laura Santamaria',
+        status: 'Pendiente',
+        notes: 'Mesa redonda C-Level en CDMX.'
+      },
+      {
+        id: 'act-9',
+        title: 'Workshop / Lab: Digital Natives & IA Agéntica',
+        country: 'AMBOS',
+        partner: 'Google',
+        kind: 'Evento',
+        industry: 'Digital Natives',
+        channel: 'Webinar Online',
+        paid: 'Con Pauta',
+        axis: 'GD',
+        date: '2027-05-19',
+        owner: 'Tobias Victory',
+        status: 'Pendiente',
+        notes: 'Laboratorio práctico regional para arquitectos Cloud.'
+      },
+      {
+        id: 'act-10',
+        title: 'Exponor · Desayuno Ejecutivo Minería',
+        country: 'CH',
+        partner: 'GPNET Cross',
+        kind: 'Evento',
+        industry: 'Minería & Energía',
+        channel: 'Evento Presencial',
+        paid: 'Orgánico',
+        axis: 'POS',
+        date: '2027-06-10',
+        owner: 'Anabella Manini',
+        status: 'Pendiente',
+        notes: 'Relacionamiento con líderes TI del sector minero.'
+      },
+      {
+        id: 'act-11',
+        title: 'Campaña Migración & Seguridad Cloud Q3',
+        country: 'MX',
+        partner: 'Oracle',
+        kind: 'Campaña',
+        industry: 'Sector Público',
+        channel: 'Multi-canal (LinkedIn + Emailing)',
+        paid: 'Con Pauta',
+        axis: 'GD',
+        date: '2027-07-14',
+        owner: 'Tobias Victory',
+        status: 'Pendiente',
+        notes: 'Prospección direccionada a organismos e instituciones.'
+      },
+      {
+        id: 'act-12',
+        title: 'Evento Vertical Retail & eCommerce Peak Season',
+        country: 'AMBOS',
+        partner: 'Datadog',
+        kind: 'Evento',
+        industry: 'Retail & eCommerce',
+        channel: 'Webinar Online',
+        paid: 'Con Pauta',
+        axis: 'GD',
+        date: '2027-08-19',
+        owner: 'Maria Laura Santamaria',
+        status: 'Pendiente',
+        notes: 'Preparación de infraestructura para Cyber y Buen Fin.'
+      },
+      {
+        id: 'act-13',
+        title: 'Congreso América Digital Chile',
+        country: 'CH',
+        partner: 'Google',
+        kind: 'Evento',
+        industry: 'Telecom & TIC',
+        channel: 'Evento Presencial',
+        paid: 'Con Pauta',
+        axis: 'POS',
+        date: '2027-09-09',
+        owner: 'Anabella Manini',
+        status: 'Pendiente',
+        notes: 'Stand y charla sobre IA empresarial.'
+      },
+      {
+        id: 'act-14',
+        title: 'Google Cloud Summit & Follow-Up Ejecutivo',
+        country: 'AMBOS',
+        partner: 'Google',
+        kind: 'Evento',
+        industry: 'Cross / Multi-industria',
+        channel: 'Evento Presencial',
+        paid: 'Con Pauta',
+        axis: 'POS',
+        date: '2027-10-21',
+        owner: 'Maria Laura Santamaria',
+        status: 'Pendiente',
+        notes: 'Cobertura en redes corporativas y cena con clientes invitados.'
+      },
+      {
+        id: 'act-15',
+        title: 'Cena Ejecutiva CIOs · Cierre Anual & Plan 2028',
+        country: 'CH',
+        partner: 'GPNET Cross',
+        kind: 'Evento',
+        industry: 'Cross / Multi-industria',
+        channel: 'Evento Presencial',
+        paid: 'Orgánico',
+        axis: 'RELAC',
+        date: '2027-11-18',
+        owner: 'Anabella Manini',
+        status: 'Pendiente',
+        notes: 'Evento exclusivo de fidelización con cuentas top.'
+      },
+      {
+        id: 'act-16',
+        title: 'Acción Fidelización & Regalos Fin de Año',
+        country: 'AMBOS',
+        partner: 'GPNET Cross',
+        kind: 'Acción Interna',
+        industry: 'Cross / Multi-industria',
+        channel: 'Evento Presencial',
+        paid: 'Orgánico',
+        axis: 'RELAC',
+        date: '2027-12-15',
+        owner: 'Maria Laura Santamaria',
+        status: 'Pendiente',
+        notes: 'Envío de presentes corporativos a clientes estratégicos CH y MX.'
+      }
+    ];
+
+    // Pendientes iniciales de ejemplo
+    const INITIAL_GPNET_TASKS = [
+      {
+        id: 'tsk-1',
+        title: 'Definir segmentación de pauta LinkedIn para campaña Q1',
+        owner: 'Tobias Victory',
+        country: 'CH',
+        dueDate: '2027-01-15',
+        status: 'En Proceso',
+        comments: [
+          {
+            author: 'Anabella Manini',
+            date: '10/12 10:30',
+            text: 'Priorizar cargos CTO, Gerente de Infraestructura y Líder Cloud.'
+          }
+        ]
+      },
+      {
+        id: 'tsk-2',
+        title: 'Confirmar restaurante y menú para Cena Ejecutiva CIOs',
+        owner: 'Anabella Manini',
+        country: 'CH',
+        dueDate: '',
+        status: 'Pendiente',
+        comments: []
+      },
+      {
+        id: 'tsk-3',
+        title: 'Actualizar base de cuentas Retail México en Pipedrive',
+        owner: 'Maria Laura Santamaria',
+        country: 'MX',
+        dueDate: '2027-02-05',
+        status: 'Listo',
+        comments: [
+          {
+            author: 'Maria Laura Santamaria',
+            date: '09/12 16:15',
+            text: 'Base cargada y etiquetada por vertical.'
+          }
+        ]
+      }
+    ];
+
+    // Radar de Eventos de la Industria
+    const INDUSTRY_RADAR_2027 = [
+      {
+        country: 'CH',
+        title: 'Nerdearla Chile 2027',
+        approxDate: '2027-04-16',
+        industry: 'Digital Natives',
+        partner: 'Google',
+        notes: 'Perfil técnico, desarrolladores, IA, Big Data y Seguridad Informática.'
+      },
+      {
+        country: 'MX',
+        title: 'Infosecurity México 2027',
+        approxDate: '2027-06-17',
+        industry: 'Telecom & TIC',
+        partner: 'Datadog',
+        notes: 'Ideal para demos de monitoreo, seguridad y observabilidad en tiempo real.'
+      },
+      {
+        country: 'CH',
+        title: 'ERP Summit Chile 2027',
+        approxDate: '2027-08-25',
+        industry: 'Retail & eCommerce',
+        partner: 'Oracle',
+        notes: 'Software de gestión, modernización de procesos e integración ERP Cloud.'
+      },
+      {
+        country: 'MX',
+        title: 'Mexico AI, Cloud & Data Summit',
+        approxDate: '2027-10-14',
+        industry: 'Cross / Multi-industria',
+        partner: 'Google',
+        notes: 'Evento clave para líderes de IA, arquitectos Cloud y C-Level en México.'
+      }
+    ];
+
+    // Estado en memoria
+    let state = {
+      currentUser: null,
+      companies: [],
+      activeCompanyId: 'gpnet',
+      activities: [],
+      tasks: [],
+      roadmapMode: 'quarters', // 'quarters' | 'matrix'
+      calendarMonth: 0,        // 0 = Enero ... 11 = Diciembre
+      calendarCountry: 'ALL',
+      taskOwnerFilter: 'ALL'
+    };
+
+    // ========================================================================
+    // UTILIDADES GENERALES Y PERSISTENCIA
+    // ========================================================================
+    function refreshIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (err) {
+        console.warn('Lucide icons warning:', err);
+      }
+    }
+
+    function showToast(message) {
+      const box = document.getElementById('toast-box');
+      const txt = document.getElementById('toast-text');
+      if (!box || !txt) return;
+      txt.textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getUsers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.USERS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length >= 1) return parsed;
+        }
+      } catch (e) {}
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(DEFAULT_USERS));
+      return JSON.parse(JSON.stringify(DEFAULT_USERS));
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+      syncUserSelectsAndFilters();
+    }
+
+    function syncUserSelectsAndFilters() {
+      const users = getUsers();
+
+      // Actualizar selector de recuperación de contraseña
+      const recSel = document.getElementById('rec-user');
+      if (recSel) {
+        const prev = recSel.value;
+        recSel.innerHTML = users.map(u =>
+          `<option value="${escapeHtml(u.id)}">${escapeHtml(u.fullName)} (${escapeHtml(u.username)})</option>`
+        ).join('');
+        if (users.some(u => u.id === prev)) recSel.value = prev;
+      }
+
+      // Actualizar selectores de Responsable en Pendientes y Actividades
+      ['task-owner', 'act-owner'].forEach(selId => {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = users.map(u =>
+          `<option value="${escapeHtml(u.fullName)}">${escapeHtml(u.fullName)}</option>`
+        ).join('');
+        if (users.some(u => u.fullName === prev)) {
+          sel.value = prev;
+        } else if (state.currentUser && users.some(u => u.fullName === state.currentUser.fullName)) {
+          sel.value = state.currentUser.fullName;
+        }
+      });
+
+      // Actualizar píldoras de filtro por responsable en Pendientes
+      const filterWrap = document.getElementById('task-owner-filters');
+      if (filterWrap) {
+        const buttons = [
+          { label: 'Todos', val: 'ALL' },
+          ...users.map(u => ({ label: u.fullName, val: u.fullName }))
+        ];
+        if (state.taskOwnerFilter !== 'ALL' && !users.some(u => u.fullName === state.taskOwnerFilter)) {
+          state.taskOwnerFilter = 'ALL';
+        }
+        filterWrap.innerHTML = `
+          <span class="text-xs font-gp-title font-bold text-slate-500">Filtrar por responsable:</span>
+          ${buttons.map(b => {
+            const active = state.taskOwnerFilter === b.val;
+            return `
+              <button
+                type="button"
+                data-owner-filter="${escapeHtml(b.val)}"
+                onclick="setTaskOwnerFilter('${escapeHtml(b.val)}')"
+                class="task-owner-btn px-3 py-1.5 rounded-full text-xs ${
+                  active
+                    ? 'font-bold bg-[#2d2a26] text-white'
+                    : 'font-semibold bg-white border border-slate-200 text-slate-700 hover:border-[#86dd30]'
+                }"
+              >
+                ${escapeHtml(b.label)}
+              </button>
+            `;
+          }).join('')}
+        `;
+      }
+    }
+
+    function updateAdminButtonsVisibility() {
+      const isAdmin = Boolean(state.currentUser && state.currentUser.isAdmin);
+      const btnPortal = document.getElementById('btn-portal-users-admin');
+      const btnGpnet = document.getElementById('btn-gpnet-users-admin');
+      const badgePortal = document.getElementById('portal-admin-badge');
+
+      if (btnPortal) {
+        btnPortal.classList.toggle('hidden', !isAdmin);
+        btnPortal.classList.toggle('flex', isAdmin);
+      }
+      if (btnGpnet) {
+        btnGpnet.classList.toggle('hidden', !isAdmin);
+        btnGpnet.classList.toggle('flex', isAdmin);
+      }
+      if (badgePortal) {
+        badgePortal.classList.toggle('hidden', !isAdmin);
+      }
+    }
+
+    // ========================================================================
+    // PANEL DE ADMINISTRACIÓN DE USUARIOS Y CONTRASEÑAS (TOBIAS VICTORY)
+    // ========================================================================
+    let tempAdminUsers = [];
+
+    function openUsersAdminModal() {
+      if (!state.currentUser || !state.currentUser.isAdmin) {
+        showToast('Solo el administrador puede gestionar usuarios y contraseñas');
+        return;
+      }
+      tempAdminUsers = JSON.parse(JSON.stringify(getUsers()));
+      renderUsersAdminList();
+      const modal = document.getElementById('modal-users-admin');
+      if (modal) modal.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeUsersAdminModal() {
+      const modal = document.getElementById('modal-users-admin');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function syncTempUsersFromInputs() {
+      tempAdminUsers.forEach((u, idx) => {
+        const nameEl = document.getElementById(`adm-name-${idx}`);
+        const userEl = document.getElementById(`adm-user-${idx}`);
+        const passEl = document.getElementById(`adm-pass-${idx}`);
+        const roleEl = document.getElementById(`adm-role-${idx}`);
+        if (nameEl) u.fullName = nameEl.value;
+        if (userEl) u.username = userEl.value;
+        if (passEl) u.password = passEl.value;
+        if (roleEl) u.isAdmin = roleEl.value === 'admin';
+      });
+    }
+
+    function addNewUserRow() {
+      syncTempUsersFromInputs();
+      tempAdminUsers.push({
+        id: 'usr-' + Date.now(),
+        username: '',
+        aliases: [],
+        fullName: '',
+        initials: 'JP',
+        password: '',
+        isAdmin: false
+      });
+      renderUsersAdminList();
+    }
+
+    function removeAdminUserRow(idx) {
+      syncTempUsersFromInputs();
+      const target = tempAdminUsers[idx];
+      if (!target) return;
+
+      const remainingAdmins = tempAdminUsers.filter((u, i) => i !== idx && u.isAdmin);
+      if (target.isAdmin && remainingAdmins.length === 0) {
+        showToast('Debe existir al menos un usuario Administrador');
+        return;
+      }
+      tempAdminUsers.splice(idx, 1);
+      renderUsersAdminList();
+    }
+
+    function renderUsersAdminList() {
+      const container = document.getElementById('users-admin-list');
+      if (!container) return;
+
+      container.innerHTML = tempAdminUsers.map((u, idx) => `
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full ${u.isAdmin ? 'bg-[#195150] text-[#00C5BB]' : 'bg-slate-100 text-[#195150]'} font-bold text-xs flex items-center justify-center">
+                ${escapeHtml(getInitialsFromName(u.fullName || 'JP'))}
+              </div>
+              <div>
+                <span class="text-xs font-bold text-[#195150]">${escapeHtml(u.fullName || 'Nuevo Usuario')}</span>
+                ${u.isAdmin ? `<span class="ml-1.5 px-2 py-0.5 rounded-full bg-[#00C5BB]/20 text-[#195150] text-[10px] font-extrabold uppercase">Admin</span>` : ''}
+              </div>
+            </div>
+            ${tempAdminUsers.length > 1 ? `
+              <button
+                type="button"
+                onclick="removeAdminUserRow(${idx})"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition"
+                title="Eliminar usuario"
+              >
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Nombre y Apellido *</label>
+              <input
+                id="adm-name-${idx}"
+                type="text"
+                value="${escapeHtml(u.fullName)}"
+                placeholder="Ej: Juan Perez"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold outline-none focus:border-[#00C5BB]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Usuario de Acceso *</label>
+              <input
+                id="adm-user-${idx}"
+                type="text"
+                value="${escapeHtml(u.username)}"
+                placeholder="Ej: juan.perez"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#00C5BB]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Contraseña *</label>
+              <div class="relative">
+                <input
+                  id="adm-pass-${idx}"
+                  type="password"
+                  value="${escapeHtml(u.password)}"
+                  placeholder="Contraseña"
+                  class="w-full pl-3 pr-9 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#00C5BB]"
+                />
+                <button
+                  type="button"
+                  onclick="togglePasswordVisibility('adm-pass-${idx}', 'adm-eye-${idx}')"
+                  class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-[#195150]"
+                  title="Ver u ocultar contraseña"
+                >
+                  <i id="adm-eye-${idx}" data-lucide="eye" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Rol</label>
+              <select
+                id="adm-role-${idx}"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#00C5BB]"
+              >
+                <option value="member" ${!u.isAdmin ? 'selected' : ''}>Equipo</option>
+                <option value="admin" ${u.isAdmin ? 'selected' : ''}>Administrador</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      refreshIcons();
+    }
+
+    function saveUsersFromAdminModal() {
+      syncTempUsersFromInputs();
+      const previousUsers = getUsers();
+
+      for (let i = 0; i < tempAdminUsers.length; i++) {
+        const u = tempAdminUsers[i];
+        u.fullName = (u.fullName || '').trim();
+        u.username = (u.username || '').trim();
+        u.password = (u.password || '').trim();
+
+        if (!u.fullName || !u.username || !u.password) {
+          showToast('Completá nombre, usuario y contraseña en todas las filas');
+          return;
+        }
+        if (u.password.length < 3) {
+          showToast('Las contraseñas deben tener al menos 3 caracteres');
+          return;
+        }
+        u.initials = getInitialsFromName(u.fullName);
+
+        // Mantener el nombre en minúsculas como alias automático de ingreso
+        const baseAliases = Array.isArray(u.aliases) ? u.aliases : [];
+        const lowerName = u.fullName.toLowerCase();
+        if (!baseAliases.includes(lowerName)) baseAliases.push(lowerName);
+        u.aliases = baseAliases;
+      }
+
+      if (!tempAdminUsers.some(u => u.isAdmin)) {
+        showToast('Debe quedar al menos un usuario con rol Administrador');
+        return;
+      }
+
+      // Si cambió el nombre de un usuario existente, actualizar sus asignaciones en actividades y pendientes
+      let planChanged = false;
+      previousUsers.forEach(oldU => {
+        const updatedU = tempAdminUsers.find(nu => nu.id === oldU.id);
+        if (updatedU && oldU.fullName !== updatedU.fullName) {
+          state.activities.forEach(a => {
+            if (a.owner === oldU.fullName) {
+              a.owner = updatedU.fullName;
+              planChanged = true;
+            }
+          });
+          state.tasks.forEach(t => {
+            if (t.owner === oldU.fullName) {
+              t.owner = updatedU.fullName;
+              planChanged = true;
+            }
+          });
+        }
+      });
+
+      saveUsers(tempAdminUsers);
+      if (planChanged) persistData();
+
+      // Actualizar sesión activa si el admin editó su propio usuario
+      if (state.currentUser) {
+        const me = tempAdminUsers.find(u => u.id === state.currentUser.id || u.username === state.currentUser.username);
+        if (me) {
+          state.currentUser = {
+            id: me.id,
+            username: me.username,
+            fullName: me.fullName,
+            initials: me.initials,
+            isAdmin: Boolean(me.isAdmin)
+          };
+          localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.currentUser));
+          const pName = document.getElementById('portal-user-name');
+          const pAv = document.getElementById('portal-user-avatar');
+          const gName = document.getElementById('gpnet-user-label');
+          if (pName) pName.textContent = me.fullName;
+          if (pAv) pAv.textContent = me.initials;
+          if (gName) gName.textContent = me.fullName;
+          updateAdminButtonsVisibility();
+        }
+      }
+
+      closeUsersAdminModal();
+      if (!document.getElementById('stage-gpnet').classList.contains('hidden')) {
+        renderAllGPNET();
+      }
+      showToast('Usuarios y contraseñas actualizados correctamente');
+    }
+
+    function loadCompanies() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.COMPANIES);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.companies = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      state.companies = JSON.parse(JSON.stringify(DEFAULT_COMPANIES));
+      saveCompanies();
+    }
+
+    function saveCompanies() {
+      localStorage.setItem(STORAGE_KEYS.COMPANIES, JSON.stringify(state.companies));
+    }
+
+    function loadPlanData(companyId) {
+      const cid = companyId || state.activeCompanyId || 'gpnet';
+      try {
+        const rawAct = localStorage.getItem(STORAGE_KEYS.PLAN_PREFIX + cid);
+        if (rawAct) {
+          state.activities = JSON.parse(rawAct);
+        } else {
+          state.activities = cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_ACTIVITIES)) : [];
+        }
+      } catch (e) {
+        state.activities = cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_ACTIVITIES)) : [];
+      }
+
+      try {
+        const rawTsk = localStorage.getItem(STORAGE_KEYS.TASKS_PREFIX + cid);
+        if (rawTsk) {
+          state.tasks = JSON.parse(rawTsk);
+        } else {
+          state.tasks = cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_TASKS)) : [];
+        }
+      } catch (e) {
+        state.tasks = cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_TASKS)) : [];
+      }
+
+      persistData();
+    }
+
+    function persistData() {
+      const cid = state.activeCompanyId || 'gpnet';
+      localStorage.setItem(STORAGE_KEYS.PLAN_PREFIX + cid, JSON.stringify(state.activities));
+      localStorage.setItem(STORAGE_KEYS.TASKS_PREFIX + cid, JSON.stringify(state.tasks));
+    }
+
+    // ========================================================================
+    // AUTENTICACIÓN Y RECUPERACIÓN DE CONTRASEÑA (PUNTO 3)
+    // ========================================================================
+    function togglePasswordVisibility(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (!input) return;
+      const isPass = input.type === 'password';
+      input.type = isPass ? 'text' : 'password';
+      if (icon) {
+        icon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
+        refreshIcons();
+      }
+    }
+
+    function toggleRecoveryView(showRecovery) {
+      const loginForm = document.getElementById('login-view-form');
+      const recView = document.getElementById('login-view-recovery');
+      const recFeedback = document.getElementById('rec-feedback');
+      if (!loginForm || !recView) return;
+
+      if (recFeedback) recFeedback.classList.add('hidden');
+      if (showRecovery) {
+        loginForm.classList.add('hidden');
+        recView.classList.remove('hidden');
+      } else {
+        recView.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+      }
+      refreshIcons();
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const userField = document.getElementById('login-username');
+      const passField = document.getElementById('login-password');
+      const errBox = document.getElementById('login-error');
+      if (!userField || !passField || !errBox) return;
+
+      const enteredUser = userField.value.trim().toLowerCase();
+      const enteredPass = passField.value;
+
+      const users = getUsers();
+      const matched = users.find(u =>
+        u.username.toLowerCase() === enteredUser ||
+        u.fullName.toLowerCase() === enteredUser ||
+        (Array.isArray(u.aliases) && u.aliases.includes(enteredUser))
+      );
+
+      if (!matched || matched.password !== enteredPass) {
+        errBox.textContent = 'Usuario o contraseña incorrectos. Verificá tus datos e intentá nuevamente.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      state.currentUser = {
+        id: matched.id,
+        username: matched.username,
+        fullName: matched.fullName,
+        initials: matched.initials,
+        isAdmin: Boolean(matched.isAdmin)
+      };
+      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.currentUser));
+      passField.value = '';
+      showPortalStage();
+      showToast('Bienvenida/o, ' + matched.fullName);
+    }
+
+    function handleRecoverySubmit(e) {
+      e.preventDefault();
+      const recUserEl = document.getElementById('rec-user');
+      const recEmailEl = document.getElementById('rec-email');
+      const recPassEl = document.getElementById('rec-newpass');
+      const feedback = document.getElementById('rec-feedback');
+      if (!recUserEl || !recEmailEl || !recPassEl || !feedback) return;
+
+      const targetUser = recUserEl.value;
+      const emailInput = recEmailEl.value.trim().toLowerCase();
+      const newPass = recPassEl.value;
+
+      if (!emailInput || !AUTHORIZED_RECOVERY_EMAILS.includes(emailInput)) {
+        feedback.className = 'rounded-xl bg-red-50 border border-red-200 text-red-700 px-3.5 py-2.5 text-xs font-medium';
+        feedback.textContent = 'El correo electrónico ingresado no coincide con el email autorizado para restablecer contraseñas.';
+        feedback.classList.remove('hidden');
+        return;
+      }
+
+      if (!newPass || newPass.trim().length < 4) {
+        feedback.className = 'rounded-xl bg-red-50 border border-red-200 text-red-700 px-3.5 py-2.5 text-xs font-medium';
+        feedback.textContent = 'Ingresá una nueva contraseña de al menos 4 caracteres.';
+        feedback.classList.remove('hidden');
+        return;
+      }
+
+      const users = getUsers();
+      const idx = users.findIndex(u =>
+        u.id === targetUser ||
+        u.username === targetUser ||
+        (Array.isArray(u.aliases) && u.aliases.includes(targetUser))
+      );
+      if (idx === -1) return;
+
+      users[idx].password = newPass.trim();
+      saveUsers(users);
+
+      const subject = encodeURIComponent('Punto 3 Marketing - Cambio de contraseña (' + users[idx].fullName + ')');
+      const body = encodeURIComponent(
+        'Hola Tobías,\n\nSe actualizó la contraseña de acceso en el Portal Punto 3 Marketing para el usuario: ' +
+        users[idx].fullName + ' (' + users[idx].username + ').\n'
+      );
+
+      feedback.className = 'rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-3.5 py-3 text-xs font-medium space-y-2';
+      feedback.innerHTML = `
+        <p><strong>¡Contraseña actualizada!</strong> Ya podés iniciar sesión con la nueva clave de <strong>${escapeHtml(users[idx].fullName)}</strong>.</p>
+        <p><a href="mailto:${escapeHtml(emailInput)}?subject=${subject}&body=${body}" class="underline font-bold text-[#195150]">Enviar comprobante por correo</a></p>
+      `;
+      feedback.classList.remove('hidden');
+      recEmailEl.value = '';
+      recPassEl.value = '';
+      showToast('Contraseña actualizada correctamente');
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      state.currentUser = null;
+      toggleShareMode(false);
+      showLoginStage();
+    }
+
+    // ========================================================================
+    // NAVEGACIÓN ENTRE ETAPAS (LOGIN -> PORTAL PUNTO 3 -> CLIENTE GPNET)
+    // ========================================================================
+    function showLoginStage() {
+      const sLogin = document.getElementById('stage-login');
+      const sPortal = document.getElementById('stage-portal');
+      const sGpnet = document.getElementById('stage-gpnet');
+      if (sLogin) sLogin.classList.remove('hidden');
+      if (sPortal) sPortal.classList.add('hidden');
+      if (sGpnet) sGpnet.classList.add('hidden');
+      toggleRecoveryView(false);
+      refreshIcons();
+    }
+
+    function showPortalStage() {
+      if (!state.currentUser) {
+        showLoginStage();
+        return;
+      }
+      toggleShareMode(false);
+      document.body.classList.remove('custom-brand-active');
+      const sLogin = document.getElementById('stage-login');
+      const sPortal = document.getElementById('stage-portal');
+      const sGpnet = document.getElementById('stage-gpnet');
+      if (sLogin) sLogin.classList.add('hidden');
+      if (sGpnet) sGpnet.classList.add('hidden');
+      if (sPortal) sPortal.classList.remove('hidden');
+
+      const nameEl = document.getElementById('portal-user-name');
+      const avEl = document.getElementById('portal-user-avatar');
+      if (nameEl) nameEl.textContent = state.currentUser.fullName;
+      if (avEl) avEl.textContent = state.currentUser.initials;
+
+      updateAdminButtonsVisibility();
+      syncUserSelectsAndFilters();
+      loadCompanies();
+      renderCompaniesGrid();
+      refreshIcons();
+    }
+
+    // ========================================================================
+    // MOTOR DE BRANDING DINÁMICO POR EMPRESA (GPNET / MANUAL CARGADO / PUNTO 3)
+    // ========================================================================
+    function hexToRgbObj(hex) {
+      const clean = (hex || '#00C5BB').replace('#', '').trim();
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const num = parseInt(full, 16);
+      if (isNaN(num)) return { r: 0, g: 197, b: 187 };
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
+    }
+
+    function darkenHexColor(hex, factor = 0.8) {
+      const { r, g, b } = hexToRgbObj(hex);
+      const toHex = v => Math.max(0, Math.min(255, Math.round(v * factor))).toString(16).padStart(2, '0');
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    }
+
+    function getContrastTextColor(hex, darkFallback = '#195150') {
+      const { r, g, b } = hexToRgbObj(hex);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.54 ? darkFallback : '#FFFFFF';
+    }
+
+    function getInitialsFromName(name) {
+      const parts = (name || 'EM').trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function applyCompanyBranding(company) {
+      const isGp = Boolean(company.isGpnetOfficial || company.id === 'gpnet');
+      const primary = isGp ? '#86dd30' : (company.primaryColor || '#00C5BB');
+      const dark = isGp ? '#2d2a26' : (company.darkColor || '#195150');
+      const darkSub = isGp ? '#23201d' : darkenHexColor(dark, 0.82);
+      const onPrimary = isGp ? '#2d2a26' : getContrastTextColor(primary, dark);
+      const { r, g, b } = hexToRgbObj(primary);
+
+      const root = document.documentElement;
+      root.style.setProperty('--brand-primary', primary);
+      root.style.setProperty('--brand-dark', dark);
+      root.style.setProperty('--brand-dark-sub', darkSub);
+      root.style.setProperty('--brand-on-primary', onPrimary);
+      root.style.setProperty('--brand-primary-15', `rgba(${r}, ${g}, ${b}, 0.16)`);
+      root.style.setProperty('--brand-primary-25', `rgba(${r}, ${g}, ${b}, 0.25)`);
+      root.style.setProperty('--brand-primary-35', `rgba(${r}, ${g}, ${b}, 0.35)`);
+
+      document.body.classList.toggle('custom-brand-active', !isGp);
+
+      // Header superior
+      const gpSvg = document.getElementById('gpnet-header-svg');
+      const customBox = document.getElementById('custom-brand-header-box');
+      const logoImg = document.getElementById('custom-brand-logo-img');
+      const monogram = document.getElementById('custom-brand-monogram');
+      const badge = document.getElementById('active-company-badge');
+      const sub = document.getElementById('active-company-sub');
+      const gpTagline = document.getElementById('gpnet-tagline-box');
+      const customTagline = document.getElementById('custom-tagline-box');
+      const customTaglineTxt = document.getElementById('custom-tagline-text');
+      const customMarketsTxt = document.getElementById('custom-markets-text');
+      const manualBtn = document.getElementById('btn-open-brand-manual');
+      const manualBtnLbl = document.getElementById('btn-open-brand-manual-label');
+
+      if (isGp) {
+        if (gpSvg) gpSvg.classList.remove('hidden');
+        if (customBox) {
+          customBox.classList.add('hidden');
+          customBox.classList.remove('flex');
+        }
+        if (gpTagline) gpTagline.classList.remove('!hidden');
+        if (customTagline) customTagline.classList.add('!hidden');
+        if (manualBtn) {
+          manualBtn.classList.add('hidden');
+          manualBtn.classList.remove('flex');
+        }
+      } else {
+        if (gpSvg) gpSvg.classList.add('hidden');
+        if (customBox) {
+          customBox.classList.remove('hidden');
+          customBox.classList.add('flex');
+        }
+        if (badge) badge.textContent = company.name;
+        if (sub) sub.textContent = company.subtitle || 'Planificación Anual 2027';
+
+        if (company.logoDataUrl) {
+          if (logoImg) {
+            logoImg.src = company.logoDataUrl;
+            logoImg.classList.remove('hidden');
+          }
+          if (monogram) monogram.classList.add('hidden');
+        } else {
+          if (logoImg) logoImg.classList.add('hidden');
+          if (monogram) {
+            monogram.textContent = getInitialsFromName(company.name);
+            monogram.classList.remove('hidden');
+          }
+        }
+
+        if (gpTagline) gpTagline.classList.add('!hidden');
+        if (customTagline) {
+          customTagline.classList.remove('!hidden');
+          if (customTaglineTxt) customTaglineTxt.textContent = company.tagline || 'Marketing con propósito.';
+          if (customMarketsTxt) customMarketsTxt.textContent = company.markets || 'Plan 2027';
+        }
+
+        const hasManual = Boolean(company.manualName || company.manualDataUrl || window.__sessionManualUrls[company.id]);
+        if (manualBtn) {
+          if (hasManual) {
+            manualBtn.classList.remove('hidden');
+            manualBtn.classList.add('flex');
+            if (manualBtnLbl) manualBtnLbl.textContent = company.manualName ? 'Manual de Marca' : 'Ver Manual';
+          } else {
+            manualBtn.classList.add('hidden');
+            manualBtn.classList.remove('flex');
+          }
+        }
+      }
+
+      // Calendario Mensual (Header y Pie de Marca)
+      const calGpSvg = document.getElementById('cal-gpnet-svg');
+      const calCustomBox = document.getElementById('cal-custom-brand');
+      const calCustomLogo = document.getElementById('cal-custom-logo');
+      const calCustomName = document.getElementById('cal-custom-name');
+      const calDomain = document.getElementById('cal-domain-pill');
+      const calFooterLeft = document.getElementById('cal-footer-left');
+      const calFooterRight = document.getElementById('cal-footer-right');
+
+      if (isGp) {
+        if (calGpSvg) calGpSvg.classList.remove('hidden');
+        if (calCustomBox) {
+          calCustomBox.classList.add('hidden');
+          calCustomBox.classList.remove('flex');
+        }
+        if (calDomain) calDomain.textContent = 'gpnet.cloud';
+        if (calFooterLeft) calFooterLeft.innerHTML = 'Iniciemos este ascenso <strong class="text-white">juntos.</strong>';
+        if (calFooterRight) calFooterRight.innerHTML = 'AS FAR <span class="text-[#86dd30]">AS IT TAKES</span>';
+      } else {
+        if (calGpSvg) calGpSvg.classList.add('hidden');
+        if (calCustomBox) {
+          calCustomBox.classList.remove('hidden');
+          calCustomBox.classList.add('flex');
+        }
+        if (calCustomName) calCustomName.textContent = company.name;
+        if (company.logoDataUrl && calCustomLogo) {
+          calCustomLogo.src = company.logoDataUrl;
+          calCustomLogo.classList.remove('hidden');
+        } else if (calCustomLogo) {
+          calCustomLogo.classList.add('hidden');
+        }
+        if (calDomain) calDomain.textContent = company.domain || 'Punto 3 Marketing';
+        if (calFooterLeft) calFooterLeft.textContent = `${company.name} · ${company.markets || 'Plan Anual 2027'}`;
+        if (calFooterRight) calFooterRight.innerHTML = `<span class="text-[#86dd30]">${escapeHtml(company.tagline || 'Marketing con propósito.')}</span>`;
+      }
+
+      // Footer general del espacio
+      const fName = document.getElementById('footer-brand-name');
+      const fSub = document.getElementById('footer-brand-sub');
+      const fDomain = document.getElementById('footer-domain-pill');
+      const fTag = document.getElementById('footer-tagline-text');
+
+      if (isGp) {
+        if (fName) fName.textContent = 'GPNET';
+        if (fSub) fSub.textContent = '· Planificación Anual 2027 (Chile & México)';
+        if (fDomain) fDomain.textContent = 'gpnet.cloud';
+        if (fTag) fTag.innerHTML = 'AS FAR <span class="text-[#86dd30]">AS IT TAKES</span>';
+      } else {
+        if (fName) fName.textContent = company.name;
+        if (fSub) fSub.textContent = `· Planificación Anual 2027 (${company.markets || 'Regional'})`;
+        if (fDomain) fDomain.textContent = company.domain || 'Punto 3';
+        if (fTag) fTag.innerHTML = `<span class="text-[#86dd30]">${escapeHtml(company.tagline || 'Marketing con propósito.')}</span>`;
+      }
+    }
+
+    function openActiveCompanyManual() {
+      const company = state.companies.find(c => c.id === state.activeCompanyId);
+      if (!company) return;
+      const url = window.__sessionManualUrls[company.id] || company.manualDataUrl;
+      if (url) {
+        const win = window.open(url, '_blank');
+        if (!win) {
+          showToast('Manual adjunto: ' + (company.manualName || 'Manual de Marca'));
+        }
+      } else if (company.manualName) {
+        showToast('Manual registrado: ' + company.manualName + ' (Colores aplicados)');
+      }
+    }
+
+    function enterClient(companyId) {
+      if (!state.currentUser) {
+        showLoginStage();
+        return;
+      }
+      state.activeCompanyId = companyId || 'gpnet';
+      const company = state.companies.find(c => c.id === state.activeCompanyId) || DEFAULT_COMPANIES[0];
+
+      const sLogin = document.getElementById('stage-login');
+      const sPortal = document.getElementById('stage-portal');
+      const sGpnet = document.getElementById('stage-gpnet');
+      if (sLogin) sLogin.classList.add('hidden');
+      if (sPortal) sPortal.classList.add('hidden');
+      if (sGpnet) sGpnet.classList.remove('hidden');
+
+      applyCompanyBranding(company);
+
+      const userLbl = document.getElementById('gpnet-user-label');
+      if (userLbl) userLbl.textContent = state.currentUser.fullName;
+
+      updateAdminButtonsVisibility();
+      syncUserSelectsAndFilters();
+      loadPlanData(state.activeCompanyId);
+      initMonthSelector();
+      renderAllGPNET();
+      refreshIcons();
+    }
+
+    // ========================================================================
+    // GESTIÓN DE EMPRESAS Y CARGA DE MANUAL DE MARCA EN PORTAL PUNTO 3
+    // ========================================================================
+    function renderCompaniesGrid() {
+      const grid = document.getElementById('companies-grid');
+      if (!grid) return;
+
+      grid.innerHTML = state.companies.map(comp => {
+        const isGp = comp.id === 'gpnet' || comp.isGpnetOfficial;
+        const cDark = isGp ? '#2d2a26' : (comp.darkColor || '#195150');
+        const cPrim = isGp ? '#86dd30' : (comp.primaryColor || '#00C5BB');
+        const cOnPrim = isGp ? '#2d2a26' : getContrastTextColor(cPrim, cDark);
+        const brandingTag = isGp
+          ? 'Manual GPNET'
+          : (comp.manualName ? 'Manual Adjunto' : (comp.hasCustomBranding ? 'Branding Propio' : 'Branding Punto 3'));
+
+        return `
+          <div
+            onclick="enterClient('${escapeHtml(comp.id)}')"
+            class="group cursor-pointer bg-white rounded-3xl border-2 border-slate-200 hover:shadow-xl transition-all duration-200 overflow-hidden flex flex-col justify-between"
+            style="border-color: rgba(25, 81, 80, 0.16);"
+          >
+            <div>
+              <div class="px-6 py-6 flex items-center justify-between gap-3" style="background-color: ${escapeHtml(cDark)};">
+                ${isGp ? `
+                  <svg class="h-9" viewBox="0 0 250 68" fill="none">
+                    <path d="M36 14C29.5 9.5 20.5 10.5 15 16.5C9.5 22.5 9.5 32.5 15 38.5C20.5 44.5 30.5 45 36.5 39C39 36.5 40.5 33 41 29.5" stroke="#FFFFFF" stroke-width="7.2" stroke-linecap="round"/>
+                    <path d="M25.5 27.5H36.5L31 35.5L25.5 27.5Z" fill="#86dd30" stroke="#86dd30" stroke-width="2" stroke-linejoin="round"/>
+                    <text x="48" y="42" fill="#FFFFFF" font-family="'Poppins', sans-serif" font-weight="700" font-size="38" letter-spacing="1.5">PNET</text>
+                    <text x="12" y="60" fill="#FFFFFF" font-family="'Teachers', sans-serif" font-weight="400" font-size="10.5" letter-spacing="4.3">growth partner network</text>
+                  </svg>
+                ` : `
+                  <div class="flex items-center gap-3 min-w-0">
+                    ${comp.logoDataUrl
+                      ? `<img src="${comp.logoDataUrl}" alt="${escapeHtml(comp.name)}" class="h-9 w-auto max-w-[110px] object-contain rounded-lg bg-white/10 p-1" />`
+                      : `<div class="w-9 h-9 rounded-xl font-bold text-xs flex items-center justify-center shrink-0" style="background-color: ${escapeHtml(cPrim)}; color: ${escapeHtml(cOnPrim)};">${escapeHtml(getInitialsFromName(comp.name))}</div>`
+                    }
+                    <div class="min-w-0">
+                      <span class="text-[10px] uppercase tracking-widest font-bold block truncate" style="color: ${escapeHtml(cPrim)};">${escapeHtml(brandingTag)}</span>
+                      <h3 class="font-p3-title text-base font-bold text-white truncate">${escapeHtml(comp.name)}</h3>
+                    </div>
+                  </div>
+                `}
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase shrink-0" style="background-color: ${escapeHtml(cPrim)}; color: ${escapeHtml(cOnPrim)};">Plan 2027</span>
+              </div>
+
+              <div class="p-6">
+                <div class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 mb-2">
+                  <span class="inline-flex items-center gap-1.5">
+                    <i data-lucide="globe-2" class="w-3.5 h-3.5 text-[#195150]"></i>
+                    <span>${escapeHtml(comp.markets || 'Regional')}</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1" title="Paleta del espacio">
+                    <span class="w-3 h-3 rounded-full border border-slate-300" style="background-color: ${escapeHtml(cDark)};"></span>
+                    <span class="w-3 h-3 rounded-full border border-slate-300" style="background-color: ${escapeHtml(cPrim)};"></span>
+                  </span>
+                </div>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  ${escapeHtml(comp.description || 'Espacio de planificación anual 2027, calendario y pendientes.')}
+                </p>
+                ${comp.manualName ? `
+                  <div class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-semibold text-slate-600 max-w-full">
+                    <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-[#195150] shrink-0"></i>
+                    <span class="truncate">${escapeHtml(comp.manualName)}</span>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs font-bold text-[#195150] group-hover:underline">Abrir espacio de marca</span>
+              <div class="flex items-center gap-2">
+                ${!isGp ? `
+                  <button
+                    type="button"
+                    onclick="event.stopPropagation(); removeCustomCompany('${escapeHtml(comp.id)}')"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition"
+                    title="Eliminar empresa"
+                  >
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                ` : ''}
+                <span class="w-8 h-8 rounded-full flex items-center justify-center transition group-hover:translate-x-0.5" style="background-color: ${escapeHtml(cPrim)}; color: ${escapeHtml(cOnPrim)};">
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      refreshIcons();
+    }
+
+    function resetCompanyColorsToP3() {
+      tempNewCompanyAssets.hasCustomColors = false;
+      const pPicker = document.getElementById('comp-color-primary');
+      const dPicker = document.getElementById('comp-color-dark');
+      const pHex = document.getElementById('comp-color-primary-hex');
+      const dHex = document.getElementById('comp-color-dark-hex');
+      const lbl = document.getElementById('comp-color-mode-label');
+
+      if (pPicker) pPicker.value = '#00c5bb';
+      if (dPicker) dPicker.value = '#195150';
+      if (pHex) pHex.value = '#00C5BB';
+      if (dHex) dHex.value = '#195150';
+      if (lbl) lbl.textContent = 'Colores activos: Branding Punto 3 por defecto';
+      updateBrandModalPreview();
+    }
+
+    function onCustomColorPickerChange() {
+      tempNewCompanyAssets.hasCustomColors = true;
+      const pVal = document.getElementById('comp-color-primary').value.toUpperCase();
+      const dVal = document.getElementById('comp-color-dark').value.toUpperCase();
+      document.getElementById('comp-color-primary-hex').value = pVal;
+      document.getElementById('comp-color-dark-hex').value = dVal;
+      const lbl = document.getElementById('comp-color-mode-label');
+      if (lbl) lbl.textContent = 'Colores activos: Personalizados del Manual de Marca';
+      updateBrandModalPreview();
+    }
+
+    function onCustomHexInputChange(which) {
+      const hexRegex = /^#[0-9A-Fa-f]{6}$/;
+      if (which === 'primary') {
+        let val = document.getElementById('comp-color-primary-hex').value.trim();
+        if (val && !val.startsWith('#')) val = '#' + val;
+        if (hexRegex.test(val)) {
+          document.getElementById('comp-color-primary').value = val;
+          tempNewCompanyAssets.hasCustomColors = true;
+        }
+      } else {
+        let val = document.getElementById('comp-color-dark-hex').value.trim();
+        if (val && !val.startsWith('#')) val = '#' + val;
+        if (hexRegex.test(val)) {
+          document.getElementById('comp-color-dark').value = val;
+          tempNewCompanyAssets.hasCustomColors = true;
+        }
+      }
+      const lbl = document.getElementById('comp-color-mode-label');
+      if (lbl && tempNewCompanyAssets.hasCustomColors) {
+        lbl.textContent = 'Colores activos: Personalizados del Manual de Marca';
+      }
+      updateBrandModalPreview();
+    }
+
+    function updateBrandModalPreview() {
+      const name = document.getElementById('comp-name')?.value.trim() || 'Vista previa del espacio';
+      const tagline = document.getElementById('comp-tagline')?.value.trim() || 'Planificación Anual 2027';
+      const primary = document.getElementById('comp-color-primary')?.value || '#00C5BB';
+      const dark = document.getElementById('comp-color-dark')?.value || '#195150';
+      const onPrim = getContrastTextColor(primary, dark);
+
+      const box = document.getElementById('comp-brand-preview');
+      const mono = document.getElementById('preview-comp-monogram');
+      const logo = document.getElementById('preview-comp-logo');
+      const title = document.getElementById('preview-comp-title');
+      const sub = document.getElementById('preview-comp-sub');
+      const cta = document.getElementById('preview-comp-cta');
+
+      if (box) box.style.backgroundColor = dark;
+      if (title) title.textContent = name;
+      if (sub) sub.textContent = tagline;
+      if (cta) {
+        cta.style.backgroundColor = primary;
+        cta.style.color = onPrim;
+      }
+
+      if (tempNewCompanyAssets.logoDataUrl) {
+        if (logo) {
+          logo.src = tempNewCompanyAssets.logoDataUrl;
+          logo.classList.remove('hidden');
+        }
+        if (mono) mono.classList.add('hidden');
+      } else {
+        if (logo) logo.classList.add('hidden');
+        if (mono) {
+          mono.classList.remove('hidden');
+          mono.textContent = getInitialsFromName(name === 'Vista previa del espacio' ? 'Punto 3' : name);
+          mono.style.backgroundColor = primary;
+          mono.style.color = onPrim;
+        }
+      }
+    }
+
+    function extractDominantColorsFromImage(imgElement) {
+      try {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const size = 48;
+        canvas.width = size;
+        canvas.height = size;
+        ctx.drawImage(imgElement, 0, 0, size, size);
+        const data = ctx.getImageData(0, 0, size, size).data;
+
+        let bestVibrant = null;
+        let maxSat = -1;
+        let bestDark = null;
+        let minLum = 999;
+
+        const rgbToHex = (r, g, b) => '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+          if (a < 180) continue;
+          const max = Math.max(r, g, b), min = Math.min(r, g, b);
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          const sat = max === 0 ? 0 : (max - min) / max;
+
+          // Ignorar blancos casi puros
+          if (lum > 0.93) continue;
+
+          if (sat > 0.25 && lum > 0.18 && lum < 0.88 && sat > maxSat) {
+            maxSat = sat;
+            bestVibrant = rgbToHex(r, g, b);
+          }
+          if (lum < 0.42 && lum < minLum) {
+            minLum = lum;
+            bestDark = rgbToHex(r, g, b);
+          }
+        }
+
+        return {
+          primary: bestVibrant || '#00C5BB',
+          dark: bestDark || '#195150'
+        };
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function handleManualFileSelect(input) {
+      const file = input.files && input.files[0];
+      const lbl = document.getElementById('comp-manual-filename');
+      if (!file) return;
+
+      tempNewCompanyAssets.manualName = file.name;
+      if (lbl) lbl.textContent = file.name;
+
+      // Guardar ObjectURL para visualización inmediata en sesión
+      tempNewCompanyAssets.sessionBlobUrl = URL.createObjectURL(file);
+
+      // Si pesa menos de 1.8 MB guardar DataURL para persistencia entre recargas
+      if (file.size <= 1850000) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          tempNewCompanyAssets.manualDataUrl = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        tempNewCompanyAssets.manualDataUrl = '';
+      }
+
+      // Si el manual adjunto es una imagen, detectar automáticamente sus colores corporativos
+      if (file.type.startsWith('image/')) {
+        const imgReader = new FileReader();
+        imgReader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const detected = extractDominantColorsFromImage(img);
+            if (detected) {
+              document.getElementById('comp-color-primary').value = detected.primary;
+              document.getElementById('comp-color-primary-hex').value = detected.primary;
+              document.getElementById('comp-color-dark').value = detected.dark;
+              document.getElementById('comp-color-dark-hex').value = detected.dark;
+              tempNewCompanyAssets.hasCustomColors = true;
+              const modeLbl = document.getElementById('comp-color-mode-label');
+              if (modeLbl) modeLbl.textContent = 'Colores extraídos automáticamente del Manual';
+              updateBrandModalPreview();
+            }
+          };
+          img.src = ev.target.result;
+        };
+        imgReader.readAsDataURL(file);
+      } else {
+        const modeLbl = document.getElementById('comp-color-mode-label');
+        if (modeLbl) modeLbl.textContent = 'Manual PDF adjunto · Definí o confirmá los colores abajo';
+      }
+    }
+
+    function handleLogoFileSelect(input) {
+      const file = input.files && input.files[0];
+      const lbl = document.getElementById('comp-logo-filename');
+      if (!file) return;
+      if (lbl) lbl.textContent = file.name;
+
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          // Redimensionar logo de forma ligera para persistir siempre en localStorage
+          const canvas = document.createElement('canvas');
+          const maxH = 110;
+          const maxW = 320;
+          let w = img.width;
+          let h = img.height;
+          if (h > maxH) {
+            w = Math.round((w * maxH) / h);
+            h = maxH;
+          }
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          tempNewCompanyAssets.logoDataUrl = canvas.toDataURL('image/png');
+
+          // Si aún no personalizó colores, sugerir colores desde el logo subido
+          if (!tempNewCompanyAssets.hasCustomColors) {
+            const detected = extractDominantColorsFromImage(img);
+            if (detected) {
+              document.getElementById('comp-color-primary').value = detected.primary;
+              document.getElementById('comp-color-primary-hex').value = detected.primary;
+              document.getElementById('comp-color-dark').value = detected.dark;
+              document.getElementById('comp-color-dark-hex').value = detected.dark;
+              tempNewCompanyAssets.hasCustomColors = true;
+              const modeLbl = document.getElementById('comp-color-mode-label');
+              if (modeLbl) modeLbl.textContent = 'Colores detectados desde el Logo cargado';
+            }
+          }
+          updateBrandModalPreview();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openNewCompanyModal() {
+      tempNewCompanyAssets = {
+        manualName: '',
+        manualDataUrl: '',
+        sessionBlobUrl: '',
+        logoDataUrl: '',
+        hasCustomColors: false
+      };
+      const f = document.getElementById('form-new-company');
+      if (f) f.reset();
+      const manLbl = document.getElementById('comp-manual-filename');
+      const logLbl = document.getElementById('comp-logo-filename');
+      if (manLbl) manLbl.textContent = 'Adjuntar archivo opcional...';
+      if (logLbl) logLbl.textContent = 'Subir logo opcional...';
+      resetCompanyColorsToP3();
+
+      const m = document.getElementById('modal-company');
+      if (m) m.classList.remove('hidden');
+      const inp = document.getElementById('comp-name');
+      if (inp) inp.focus();
+      refreshIcons();
+    }
+
+    function closeNewCompanyModal() {
+      const m = document.getElementById('modal-company');
+      if (m) m.classList.add('hidden');
+    }
+
+    function handleNewCompanySubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('comp-name').value.trim();
+      const desc = document.getElementById('comp-desc').value.trim();
+      const markets = document.getElementById('comp-markets').value.trim();
+      const domain = document.getElementById('comp-domain').value.trim();
+      const tagline = document.getElementById('comp-tagline').value.trim();
+      const primaryColor = (document.getElementById('comp-color-primary').value || '#00C5BB').toUpperCase();
+      const darkColor = (document.getElementById('comp-color-dark').value || '#195150').toUpperCase();
+      if (!name) return;
+
+      const compId = 'comp-' + Date.now();
+      const isCustom = Boolean(
+        tempNewCompanyAssets.hasCustomColors ||
+        tempNewCompanyAssets.manualName ||
+        primaryColor !== '#00C5BB' ||
+        darkColor !== '#195150'
+      );
+
+      const newComp = {
+        id: compId,
+        name,
+        subtitle: desc || 'Cuenta Gestionada',
+        description: desc || 'Plan Anual 2027 · Hoja de Ruta, Eventos, Calendario y Pendientes.',
+        markets: markets || 'Chile · México',
+        domain: domain || 'Punto 3 Marketing',
+        tagline: tagline || 'Marketing con propósito.',
+        primaryColor,
+        darkColor,
+        manualName: tempNewCompanyAssets.manualName || '',
+        manualDataUrl: tempNewCompanyAssets.manualDataUrl || '',
+        logoDataUrl: tempNewCompanyAssets.logoDataUrl || '',
+        hasCustomBranding: isCustom,
+        isGpnetOfficial: false
+      };
+
+      if (tempNewCompanyAssets.sessionBlobUrl) {
+        window.__sessionManualUrls[compId] = tempNewCompanyAssets.sessionBlobUrl;
+      }
+
+      state.companies.push(newComp);
+      try {
+        saveCompanies();
+      } catch (quotaErr) {
+        // Si el PDF embebido excede la cuota de localStorage, conservar colores, logo y nombre del manual
+        newComp.manualDataUrl = '';
+        saveCompanies();
+      }
+
+      closeNewCompanyModal();
+      renderCompaniesGrid();
+      enterClient(compId);
+      showToast('Espacio creado con el branding de "' + name + '"');
+    }
+
+    function removeCustomCompany(compId) {
+      state.companies = state.companies.filter(c => c.id !== compId);
+      saveCompanies();
+      renderCompaniesGrid();
+      showToast('Empresa eliminada del portal');
+    }
+
+    // ========================================================================
+    // LÓGICA OPERATIVA GPNET 2027 (TABS, ESTILOS Y HELPERS)
+    // ========================================================================
+    function switchGpnetTab(tabName) {
+      toggleShareMode(false);
+      document.querySelectorAll('.gp-tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.gp-tab-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === tabName;
+        btn.classList.toggle('border-[#86dd30]', isActive);
+        btn.classList.toggle('text-[#86dd30]', isActive);
+        btn.classList.toggle('border-transparent', !isActive);
+        btn.classList.toggle('text-white/70', !isActive);
+      });
+
+      refreshIcons();
+    }
+
+    function getPartnerBadgeClasses(partner) {
+      switch (partner) {
+        case 'Google':
+          return 'bg-amber-100 text-amber-950 border-amber-300';
+        case 'Datadog':
+          return 'bg-purple-100 text-purple-950 border-purple-300';
+        case 'Oracle':
+          return 'bg-red-100 text-red-950 border-red-300';
+        case 'GPNET Cross':
+          return 'bg-[#86dd30]/30 text-[#2d2a26] border-[#86dd30]';
+        default:
+          return 'bg-slate-200 text-slate-800 border-slate-300';
+      }
+    }
+
+    function getStatusBadgeClasses(status) {
+      switch (status) {
+        case 'Listo':
+          return 'bg-emerald-100 text-emerald-800';
+        case 'En Proceso':
+          return 'bg-sky-100 text-sky-800';
+        default:
+          return 'bg-amber-100 text-amber-800';
+      }
+    }
+
+    function getCountryFlag(country) {
+      if (country === 'CH') return '🇨🇱 CH';
+      if (country === 'MX') return '🇲🇽 MX';
+      return '🌎 CH & MX';
+    }
+
+    function getMonthFromDate(dateStr) {
+      if (!dateStr) return 0;
+      const parts = dateStr.split('-');
+      if (parts.length < 2) return 0;
+      const m = parseInt(parts[1], 10) - 1;
+      return isNaN(m) ? 0 : Math.max(0, Math.min(11, m));
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return 'Sin fecha';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function matchesCountryFilter(itemCountry, filterValue) {
+      if (filterValue === 'ALL') return true;
+      return itemCountry === filterValue || itemCountry === 'AMBOS';
+    }
+
+    function renderAllGPNET() {
+      updateKpis();
+      renderRoadmap();
+      renderEventsTab();
+      renderCalendar();
+      renderTasksBoard();
+      refreshIcons();
+    }
+
+    function updateKpis() {
+      const total = state.activities.length;
+      const chCount = state.activities.filter(a => a.country === 'CH' || a.country === 'AMBOS').length;
+      const mxCount = state.activities.filter(a => a.country === 'MX' || a.country === 'AMBOS').length;
+      const pendingTasks = state.tasks.filter(t => t.status !== 'Listo').length;
+
+      const elTotal = document.getElementById('kpi-total');
+      const elCh = document.getElementById('kpi-ch');
+      const elMx = document.getElementById('kpi-mx');
+      const elTasks = document.getElementById('kpi-pending-tasks');
+      const pill = document.getElementById('tasks-counter-pill');
+
+      if (elTotal) elTotal.textContent = total;
+      if (elCh) elCh.textContent = chCount;
+      if (elMx) elMx.textContent = mxCount;
+      if (elTasks) elTasks.textContent = pendingTasks;
+      if (pill) pill.textContent = pendingTasks;
+    }
+
+    // ========================================================================
+    // TAB 1: HOJA DE RUTA ANUAL 2027 (TRIMESTRES Y MATRIZ 12 MESES)
+    // ========================================================================
+    function setRoadmapMode(mode) {
+      state.roadmapMode = mode;
+      const bQ = document.getElementById('btn-view-quarters');
+      const bM = document.getElementById('btn-view-matrix');
+      if (bQ && bM) {
+        if (mode === 'quarters') {
+          bQ.className = 'px-3 py-1.5 rounded-lg text-xs font-gp-title font-bold bg-[#2d2a26] text-white transition';
+          bM.className = 'px-3 py-1.5 rounded-lg text-xs font-gp-title font-bold text-slate-600 hover:text-[#2d2a26] transition';
+        } else {
+          bM.className = 'px-3 py-1.5 rounded-lg text-xs font-gp-title font-bold bg-[#2d2a26] text-white transition';
+          bQ.className = 'px-3 py-1.5 rounded-lg text-xs font-gp-title font-bold text-slate-600 hover:text-[#2d2a26] transition';
+        }
+      }
+      renderRoadmap();
+    }
+
+    function getFilteredRoadmapActivities() {
+      const country = document.getElementById('filter-country')?.value || 'ALL';
+      const partner = document.getElementById('filter-partner')?.value || 'ALL';
+      const axis = document.getElementById('filter-axis')?.value || 'ALL';
+      const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+
+      return state.activities
+        .filter(a => matchesCountryFilter(a.country, country))
+        .filter(a => partner === 'ALL' || a.partner === partner)
+        .filter(a => axis === 'ALL' || a.axis === axis)
+        .filter(a => {
+          if (!search) return true;
+          const haystack = `${a.title} ${a.industry} ${a.partner} ${a.channel} ${a.owner} ${a.notes || ''}`.toLowerCase();
+          return haystack.includes(search);
+        })
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    }
+
+    function renderRoadmap() {
+      const container = document.getElementById('roadmap-container');
+      if (!container) return;
+      const list = getFilteredRoadmapActivities();
+
+      if (state.roadmapMode === 'quarters') {
+        const quarters = [
+          { label: 'Q1 · Primer Trimestre', months: [0, 1, 2] },
+          { label: 'Q2 · Segundo Trimestre', months: [3, 4, 5] },
+          { label: 'Q3 · Tercer Trimestre', months: [6, 7, 8] },
+          { label: 'Q4 · Cuarto Trimestre', months: [9, 10, 11] }
+        ];
+
+        container.innerHTML = quarters.map(q => `
+          <div class="mb-6 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="bg-[#2d2a26] text-white px-5 py-3 flex items-center justify-between">
+              <h3 class="font-gp-title text-xs font-extrabold text-[#86dd30]">${q.label}</h3>
+              <span class="text-[11px] text-white/60">2027</span>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+              ${q.months.map(mIdx => {
+                const mActs = list.filter(a => getMonthFromDate(a.date) === mIdx);
+                return `
+                  <div class="p-4 flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between mb-3">
+                        <button
+                          type="button"
+                          onclick="jumpToCalendarMonth(${mIdx})"
+                          class="font-gp-title text-sm font-extrabold text-[#2d2a26] hover:text-[#5ea31d] flex items-center gap-1.5 transition"
+                          title="Ver ${MONTHS_ES[mIdx]} en el Calendario Mensual"
+                        >
+                          <span>${MONTHS_ES[mIdx]}</span>
+                          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400"></i>
+                        </button>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[11px] font-bold text-slate-600">${mActs.length}</span>
+                      </div>
+
+                      <div class="space-y-2.5">
+                        ${mActs.length === 0 ? `
+                          <p class="text-xs text-slate-400 italic py-3">Sin acciones con los filtros actuales.</p>
+                        ` : mActs.map(a => `
+                          <div
+                            onclick="openActivityModal('${escapeHtml(a.id)}')"
+                            class="cursor-pointer p-3 rounded-2xl border ${getPartnerBadgeClasses(a.partner)} hover:shadow-md transition"
+                          >
+                            <div class="flex items-center justify-between gap-1 text-[10px] font-bold mb-1">
+                              <span>${getCountryFlag(a.country)} · ${escapeHtml(a.partner)}</span>
+                              <span class="px-1.5 py-0.5 rounded bg-white/70 text-[#2d2a26]">${escapeHtml(a.axis)}</span>
+                            </div>
+                            <p class="text-xs font-bold leading-snug text-[#2d2a26]">${escapeHtml(a.title)}</p>
+                            <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[10px] opacity-85">
+                              <span>${escapeHtml(a.industry)}</span>
+                              <span>${formatShortDate(a.date)}</span>
+                            </div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onclick="openActivityModal(null, '2027-${String(mIdx + 1).padStart(2, '0')}-15')"
+                      class="mt-3 w-full py-1.5 rounded-xl border border-dashed border-slate-300 hover:border-[#86dd30] hover:bg-[#86dd30]/10 text-[11px] font-semibold text-slate-500 hover:text-[#2d2a26] transition"
+                    >
+                      + Agregar en ${MONTHS_ES[mIdx]}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+      } else {
+        // Vista Matriz Horizontal 12 Meses (Estilo Planificación GPNET CH / MX / Transversal)
+        const rows = [
+          { label: '🇨🇱 CHILE (CH)', filterFn: a => (a.country === 'CH' || a.country === 'AMBOS') && a.axis !== 'TRANSV' },
+          { label: '🇲🇽 MÉXICO (MX)', filterFn: a => (a.country === 'MX' || a.country === 'AMBOS') && a.axis !== 'TRANSV' },
+          { label: '⚙️ TRANSVERSAL / COMMS', filterFn: a => a.axis === 'TRANSV' }
+        ];
+
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+            <table class="min-w-[1400px] w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#2d2a26] text-white">
+                  <th class="sticky left-0 z-10 bg-[#2d2a26] px-4 py-3 text-xs font-gp-title font-extrabold w-44 border-r border-white/10">Eje / Región</th>
+                  ${MONTHS_ES.map((m, i) => `
+                    <th class="px-3 py-3 text-xs font-gp-title font-extrabold text-center border-r border-white/10 min-w-[155px]">
+                      <button type="button" onclick="jumpToCalendarMonth(${i})" class="hover:text-[#86dd30] transition">${m}</button>
+                    </th>
+                  `).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${rows.map(row => `
+                  <tr>
+                    <td class="sticky left-0 z-10 bg-slate-50 px-4 py-4 font-gp-title text-xs font-extrabold text-[#2d2a26] border-r border-slate-200 align-top">
+                      ${row.label}
+                    </td>
+                    ${MONTHS_ES.map((_, mIdx) => {
+                      const cellActs = list.filter(a => getMonthFromDate(a.date) === mIdx && row.filterFn(a));
+                      return `
+                        <td class="p-2 align-top border-r border-slate-100 bg-white">
+                          <div class="space-y-1.5">
+                            ${cellActs.map(a => `
+                              <div
+                                onclick="openActivityModal('${escapeHtml(a.id)}')"
+                                class="cursor-pointer p-2 rounded-xl border text-[11px] ${getPartnerBadgeClasses(a.partner)} hover:shadow-xs transition"
+                              >
+                                <div class="flex items-center justify-between text-[9px] font-bold opacity-80">
+                                  <span>${escapeHtml(a.partner)}</span>
+                                  <span>${escapeHtml(a.axis)}</span>
+                                </div>
+                                <p class="font-bold leading-tight mt-0.5">${escapeHtml(a.title)}</p>
+                              </div>
+                            `).join('')}
+                          </div>
+                        </td>
+                      `;
+                    }).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      refreshIcons();
+    }
+
+    function jumpToCalendarMonth(monthIdx) {
+      state.calendarMonth = monthIdx;
+      const sel = document.getElementById('cal-month-select');
+      if (sel) sel.value = String(monthIdx);
+      renderCalendar();
+      switchGpnetTab('calendar');
+    }
+
+    // ========================================================================
+    // TAB 2: GESTOR DE EVENTOS & CAMPAÑAS + RADAR DE LA INDUSTRIA
+    // ========================================================================
+    function renderEventsTab() {
+      const grid = document.getElementById('events-cards-grid');
+      const radarGrid = document.getElementById('industry-radar-grid');
+      if (!grid || !radarGrid) return;
+
+      const fCountry = document.getElementById('ev-filter-country')?.value || 'ALL';
+      const fPartner = document.getElementById('ev-filter-partner')?.value || 'ALL';
+      const fKind = document.getElementById('ev-filter-kind')?.value || 'ALL';
+      const fPaid = document.getElementById('ev-filter-paid')?.value || 'ALL';
+      const fStatus = document.getElementById('ev-filter-status')?.value || 'ALL';
+
+      const filtered = state.activities
+        .filter(a => matchesCountryFilter(a.country, fCountry))
+        .filter(a => fPartner === 'ALL' || a.partner === fPartner)
+        .filter(a => fKind === 'ALL' || a.kind === fKind)
+        .filter(a => fPaid === 'ALL' || a.paid === fPaid)
+        .filter(a => fStatus === 'ALL' || a.status === fStatus)
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300">
+            <p class="text-sm text-slate-500">No hay eventos o campañas que coincidan con esos filtros.</p>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = filtered.map(a => `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${getPartnerBadgeClasses(a.partner)}">
+                  ${escapeHtml(a.partner)}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${getStatusBadgeClasses(a.status)}">
+                  ${escapeHtml(a.status)}
+                </span>
+              </div>
+
+              <h4 class="font-gp-title text-sm font-extrabold text-[#2d2a26] leading-snug">${escapeHtml(a.title)}</h4>
+
+              <div class="mt-3 space-y-1.5 text-xs text-slate-600">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400">País &amp; Fecha:</span>
+                  <span class="font-semibold text-[#2d2a26]">${getCountryFlag(a.country)} · ${formatShortDate(a.date)}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400">Industria:</span>
+                  <span class="font-semibold text-[#2d2a26]">${escapeHtml(a.industry)}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400">Formato / Canal:</span>
+                  <span class="font-semibold text-[#2d2a26]">${escapeHtml(a.kind)} · ${escapeHtml(a.channel)}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400">Pauta:</span>
+                  <span class="font-semibold ${a.paid === 'Con Pauta' ? 'text-emerald-700' : 'text-slate-600'}">${escapeHtml(a.paid)}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400">Responsable:</span>
+                  <span class="font-semibold text-[#2d2a26]">${escapeHtml(a.owner)}</span>
+                </div>
+              </div>
+
+              ${a.notes ? `<p class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-500 line-clamp-2">${escapeHtml(a.notes)}</p>` : ''}
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+              <button
+                type="button"
+                onclick="jumpToCalendarMonth(${getMonthFromDate(a.date)})"
+                class="text-xs font-semibold text-slate-500 hover:text-[#2d2a26] flex items-center gap-1"
+              >
+                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                <span>Ver en mes</span>
+              </button>
+              <button
+                type="button"
+                onclick="openActivityModal('${escapeHtml(a.id)}')"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#86dd30] text-[#2d2a26] text-xs font-bold transition"
+              >
+                Editar
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Renderizar Radar de la Industria
+      radarGrid.innerHTML = INDUSTRY_RADAR_2027.map((ev, idx) => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-bold text-[#2d2a26]">
+              <span>${getCountryFlag(ev.country)}</span>
+              <span>·</span>
+              <span class="text-slate-500">${formatShortDate(ev.approxDate)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] border ${getPartnerBadgeClasses(ev.partner)}">${escapeHtml(ev.partner)}</span>
+            </div>
+            <h4 class="font-gp-title text-xs font-extrabold text-[#2d2a26] mt-1">${escapeHtml(ev.title)}</h4>
+            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(ev.notes)}</p>
+          </div>
+          <button
+            type="button"
+            onclick="scheduleRadarEvent(${idx})"
+            class="shrink-0 px-3.5 py-2 rounded-full bg-[#2d2a26] hover:bg-[#86dd30] text-white hover:text-[#2d2a26] font-gp-title text-[11px] font-bold transition"
+          >
+            + Agendar en 2027
+          </button>
+        </div>
+      `).join('');
+
+      refreshIcons();
+    }
+
+    function scheduleRadarEvent(index) {
+      const ev = INDUSTRY_RADAR_2027[index];
+      if (!ev) return;
+      const newAct = {
+        id: 'act-' + Date.now(),
+        title: ev.title,
+        country: ev.country,
+        partner: ev.partner,
+        kind: 'Evento',
+        industry: ev.industry,
+        channel: 'Evento Presencial',
+        paid: 'Con Pauta',
+        axis: 'POS',
+        date: ev.approxDate,
+        owner: state.currentUser ? state.currentUser.fullName : 'Anabella Manini',
+        status: 'Pendiente',
+        notes: ev.notes
+      };
+      state.activities.push(newAct);
+      persistData();
+      renderAllGPNET();
+      showToast('"' + ev.title + '" sumado al Plan 2027');
+    }
+
+    // ========================================================================
+    // CREAR / EDITAR / ELIMINAR ACTIVIDAD (MODAL)
+    // ========================================================================
+    function openActivityModal(activityId = null, presetDate = null) {
+      const modal = document.getElementById('modal-activity');
+      const heading = document.getElementById('modal-activity-heading');
+      const delBtn = document.getElementById('btn-delete-activity');
+      const form = document.getElementById('form-activity');
+      if (!modal || !form) return;
+
+      form.reset();
+      document.getElementById('act-id').value = '';
+
+      if (activityId) {
+        const existing = state.activities.find(a => a.id === activityId);
+        if (existing) {
+          heading.textContent = 'Editar Evento / Campaña';
+          document.getElementById('act-id').value = existing.id;
+          document.getElementById('act-title').value = existing.title || '';
+          document.getElementById('act-country').value = existing.country || 'CH';
+          document.getElementById('act-partner').value = existing.partner || 'Google';
+          document.getElementById('act-kind').value = existing.kind || 'Evento';
+          document.getElementById('act-industry').value = existing.industry || 'Cross / Multi-industria';
+          document.getElementById('act-channel').value = existing.channel || 'LinkedIn';
+          document.getElementById('act-paid').value = existing.paid || 'Con Pauta';
+          document.getElementById('act-axis').value = existing.axis || 'GD';
+          document.getElementById('act-date').value = existing.date || '2027-03-15';
+          document.getElementById('act-owner').value = existing.owner || 'Anabella Manini';
+          document.getElementById('act-status').value = existing.status || 'Pendiente';
+          document.getElementById('act-notes').value = existing.notes || '';
+          if (delBtn) delBtn.classList.remove('hidden');
+        }
+      } else {
+        heading.textContent = 'Crear Evento / Campaña';
+        if (delBtn) delBtn.classList.add('hidden');
+        const defaultDate = presetDate || `2027-${String(state.calendarMonth + 1).padStart(2, '0')}-15`;
+        document.getElementById('act-date').value = defaultDate;
+        if (state.currentUser) {
+          document.getElementById('act-owner').value = state.currentUser.fullName;
+        }
+      }
+
+      modal.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeActivityModal() {
+      const modal = document.getElementById('modal-activity');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function handleActivitySubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('act-id').value;
+      const title = document.getElementById('act-title').value.trim();
+      if (!title) return;
+
+      const payload = {
+        id: id || ('act-' + Date.now()),
+        title,
+        country: document.getElementById('act-country').value,
+        partner: document.getElementById('act-partner').value,
+        kind: document.getElementById('act-kind').value,
+        industry: document.getElementById('act-industry').value,
+        channel: document.getElementById('act-channel').value,
+        paid: document.getElementById('act-paid').value,
+        axis: document.getElementById('act-axis').value,
+        date: document.getElementById('act-date').value,
+        owner: document.getElementById('act-owner').value,
+        status: document.getElementById('act-status').value,
+        notes: document.getElementById('act-notes').value.trim()
+      };
+
+      if (id) {
+        const idx = state.activities.findIndex(a => a.id === id);
+        if (idx !== -1) state.activities[idx] = payload;
+      } else {
+        state.activities.push(payload);
+      }
+
+      // Sincronizar mes del calendario con la fecha elegida
+      state.calendarMonth = getMonthFromDate(payload.date);
+      const sel = document.getElementById('cal-month-select');
+      if (sel) sel.value = String(state.calendarMonth);
+
+      persistData();
+      closeActivityModal();
+      renderAllGPNET();
+      showToast(id ? 'Actividad actualizada' : 'Actividad guardada en Hoja de Ruta y Calendario');
+    }
+
+    function deleteCurrentActivity() {
+      const id = document.getElementById('act-id').value;
+      if (!id) return;
+      state.activities = state.activities.filter(a => a.id !== id);
+      persistData();
+      closeActivityModal();
+      renderAllGPNET();
+      showToast('Actividad eliminada del plan');
+    }
+
+    // ========================================================================
+    // TAB 3: CALENDARIO MENSUAL COMPARTIBLE (2027)
+    // ========================================================================
+    function initMonthSelector() {
+      const sel = document.getElementById('cal-month-select');
+      if (!sel) return;
+      sel.innerHTML = MONTHS_ES.map((m, idx) => `<option value="${idx}">${m.toUpperCase()} 2027</option>`).join('');
+      sel.value = String(state.calendarMonth);
+    }
+
+    function onSelectCalendarMonth(val) {
+      const m = parseInt(val, 10);
+      if (!isNaN(m)) {
+        state.calendarMonth = m;
+        renderCalendar();
+      }
+    }
+
+    function changeCalendarMonth(delta) {
+      state.calendarMonth = (state.calendarMonth + delta + 12) % 12;
+      const sel = document.getElementById('cal-month-select');
+      if (sel) sel.value = String(state.calendarMonth);
+      renderCalendar();
+    }
+
+    function setCalendarCountry(country) {
+      state.calendarCountry = country;
+      document.querySelectorAll('.cal-country-btn').forEach(btn => {
+        const active = btn.getAttribute('data-cal-country') === country;
+        btn.className = active
+          ? 'cal-country-btn px-3 py-1 rounded-lg text-xs font-bold bg-[#2d2a26] text-white'
+          : 'cal-country-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-[#2d2a26]';
+      });
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendar-grid');
+      const titleEl = document.getElementById('cal-header-title');
+      const regionEl = document.getElementById('cal-region-badge');
+      if (!grid) return;
+
+      const year = 2027;
+      const month = state.calendarMonth;
+
+      if (titleEl) titleEl.textContent = `${MONTHS_ES[month].toUpperCase()} ${year}`;
+      if (regionEl) {
+        regionEl.textContent =
+          state.calendarCountry === 'CH' ? '🇨🇱 Chile (CH)' :
+          state.calendarCountry === 'MX' ? '🇲🇽 México (MX)' :
+          '🌎 Chile & México';
+      }
+
+      // Calcular primer día de la semana (Lunes = 0 ... Domingo = 6)
+      const firstDayJs = new Date(year, month, 1).getDay();
+      const startOffset = (firstDayJs + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      const monthActivities = state.activities
+        .filter(a => getMonthFromDate(a.date) === month)
+        .filter(a => matchesCountryFilter(a.country, state.calendarCountry));
+
+      const cells = [];
+
+      // Celdas previas vacías
+      for (let i = 0; i < startOffset; i++) {
+        cells.push(`<div class="min-h-[115px] bg-slate-50/70 p-2"></div>`);
+      }
+
+      // Días del mes
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateIso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayActs = monthActivities.filter(a => a.date === dateIso);
+
+        cells.push(`
+          <div
+            onclick="openActivityModal(null, '${dateIso}')"
+            class="group min-h-[115px] p-2 hover:bg-slate-50/80 transition cursor-pointer flex flex-col justify-between"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-gp-title font-bold text-slate-700">${day}</span>
+                <span class="hide-on-share opacity-0 group-hover:opacity-100 text-[10px] font-bold text-[#5ea31d] transition">+ Crear</span>
+              </div>
+              <div class="space-y-1">
+                ${dayActs.map(a => `
+                  <div
+                    onclick="event.stopPropagation(); openActivityModal('${escapeHtml(a.id)}')"
+                    class="px-2 py-1 rounded-lg border text-[10px] leading-tight font-semibold ${getPartnerBadgeClasses(a.partner)} hover:shadow-xs transition"
+                    title="${escapeHtml(a.title)} (${escapeHtml(a.partner)} - ${escapeHtml(a.owner)})"
+                  >
+                    <div class="flex items-center justify-between gap-1 font-bold text-[9px] opacity-80">
+                      <span>${a.country === 'CH' ? '🇨🇱' : a.country === 'MX' ? '🇲🇽' : '🌎'} ${escapeHtml(a.partner)}</span>
+                    </div>
+                    <p class="truncate mt-0.5">${escapeHtml(a.title)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `);
+      }
+
+      // Completar fila final para mantener cuadrícula limpia
+      const remainder = cells.length % 7;
+      if (remainder !== 0) {
+        for (let k = 0; k < 7 - remainder; k++) {
+          cells.push(`<div class="min-h-[115px] bg-slate-50/70 p-2"></div>`);
+        }
+      }
+
+      grid.innerHTML = cells.join('');
+    }
+
+    function toggleShareMode(enable) {
+      if (enable) {
+        document.body.classList.add('share-clean-mode');
+      } else {
+        document.body.classList.remove('share-clean-mode');
+      }
+    }
+
+    function copyMonthlyAgenda() {
+      const month = state.calendarMonth;
+      const monthActs = state.activities
+        .filter(a => getMonthFromDate(a.date) === month)
+        .filter(a => matchesCountryFilter(a.country, state.calendarCountry))
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      const lines = [
+        `GPNET · AGENDA ${MONTHS_ES[month].toUpperCase()} 2027 (${state.calendarCountry === 'ALL' ? 'CH & MX' : state.calendarCountry})`,
+        '--------------------------------------------------'
+      ];
+
+      if (monthActs.length === 0) {
+        lines.push('Sin actividades registradas para este mes.');
+      } else {
+        monthActs.forEach(a => {
+          lines.push(`• ${formatShortDate(a.date)} | [${a.country}] [${a.partner}] ${a.title} — ${a.industry} (${a.channel} · ${a.paid}) · Resp: ${a.owner}`);
+        });
+      }
+      lines.push('--------------------------------------------------');
+      lines.push('GPNET · AS FAR AS IT TAKES · gpnet.cloud');
+
+      const temp = document.createElement('textarea');
+      temp.value = lines.join('\n');
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('Agenda mensual copiada al portapapeles');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente');
+      }
+      document.body.removeChild(temp);
+    }
+
+    // ========================================================================
+    // TAB 4: PENDIENTES & RESPONSABLES + COMENTARIOS EN TARJETAS
+    // ========================================================================
+    function setTaskOwnerFilter(owner) {
+      state.taskOwnerFilter = owner;
+      document.querySelectorAll('.task-owner-btn').forEach(btn => {
+        const active = btn.getAttribute('data-owner-filter') === owner;
+        btn.className = active
+          ? 'task-owner-btn px-3 py-1.5 rounded-full text-xs font-bold bg-[#2d2a26] text-white'
+          : 'task-owner-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-[#86dd30]';
+      });
+      renderTasksBoard();
+    }
+
+    function handleNewTaskSubmit(e) {
+      e.preventDefault();
+      const titleInput = document.getElementById('task-title');
+      const ownerInput = document.getElementById('task-owner');
+      const countryInput = document.getElementById('task-country');
+      const dueInput = document.getElementById('task-due');
+
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      const newTask = {
+        id: 'tsk-' + Date.now(),
+        title,
+        owner: ownerInput.value,
+        country: countryInput.value,
+        dueDate: dueInput.value || '', // Opcional
+        status: 'Pendiente',
+        comments: []
+      };
+
+      state.tasks.unshift(newTask);
+      titleInput.value = '';
+      dueInput.value = '';
+
+      persistData();
+      updateKpis();
+      renderTasksBoard();
+      showToast('Pendiente asignado a ' + newTask.owner);
+    }
+
+    function changeTaskStatus(taskId, newStatus) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.status = newStatus;
+      persistData();
+      updateKpis();
+      renderTasksBoard();
+    }
+
+    function deleteTask(taskId) {
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      persistData();
+      updateKpis();
+      renderTasksBoard();
+      showToast('Pendiente eliminado');
+    }
+
+    function addTaskComment(e, taskId) {
+      e.preventDefault();
+      const input = document.getElementById('comment-input-' + taskId);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      if (!Array.isArray(task.comments)) task.comments = [];
+
+      const now = new Date();
+      const stamp = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      task.comments.push({
+        author: state.currentUser ? state.currentUser.fullName : task.owner,
+        date: stamp,
+        text
+      });
+
+      input.value = '';
+      persistData();
+      renderTasksBoard();
+      showToast('Comentario agregado');
+    }
+
+    function renderTasksBoard() {
+      const colPendiente = document.getElementById('col-pendiente');
+      const colProceso = document.getElementById('col-proceso');
+      const colListo = document.getElementById('col-listo');
+      if (!colPendiente || !colProceso || !colListo) return;
+
+      const filtered = state.tasks.filter(t =>
+        state.taskOwnerFilter === 'ALL' || t.owner === state.taskOwnerFilter
+      );
+
+      const groups = {
+        'Pendiente': filtered.filter(t => t.status === 'Pendiente'),
+        'En Proceso': filtered.filter(t => t.status === 'En Proceso'),
+        'Listo': filtered.filter(t => t.status === 'Listo')
+      };
+
+      document.getElementById('count-col-pendiente').textContent = groups['Pendiente'].length;
+      document.getElementById('count-col-proceso').textContent = groups['En Proceso'].length;
+      document.getElementById('count-col-listo').textContent = groups['Listo'].length;
+
+      const renderCard = t => {
+        const comments = Array.isArray(t.comments) ? t.comments : [];
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-slate-700">
+                ${getCountryFlag(t.country)}
+              </span>
+              <button
+                type="button"
+                onclick="deleteTask('${escapeHtml(t.id)}')"
+                class="text-slate-300 hover:text-red-500 transition"
+                title="Eliminar pendiente"
+              >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <p class="text-sm font-bold text-[#2d2a26] leading-snug">${escapeHtml(t.title)}</p>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span class="inline-flex items-center gap-1 font-semibold text-[#2d2a26]">
+                <i data-lucide="user" class="w-3.5 h-3.5 text-[#5ea31d]"></i>
+                ${escapeHtml(t.owner)}
+              </span>
+              ${t.dueDate ? `
+                <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-medium">
+                  Vence: ${formatShortDate(t.dueDate)}
+                </span>
+              ` : `
+                <span class="text-[11px] text-slate-400">Sin fecha límite</span>
+              `}
+            </div>
+
+            <!-- Selector rápido de estado -->
+            <div class="pt-2 border-t border-slate-100 flex items-center gap-1">
+              ${['Pendiente', 'En Proceso', 'Listo'].map(st => `
+                <button
+                  type="button"
+                  onclick="changeTaskStatus('${escapeHtml(t.id)}', '${st}')"
+                  class="flex-1 py-1 rounded-lg text-[10px] font-bold transition ${
+                    t.status === st
+                      ? 'bg-[#2d2a26] text-[#86dd30]'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }"
+                >
+                  ${st}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Sección de Comentarios -->
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <div class="flex items-center gap-1 text-[11px] font-bold text-slate-500">
+                <i data-lucide="message-square" class="w-3 h-3"></i>
+                <span>Comentarios (${comments.length})</span>
+              </div>
+
+              ${comments.length > 0 ? `
+                <div class="space-y-1.5 max-h-32 overflow-y-auto pr-1">
+                  ${comments.map(c => `
+                    <div class="bg-slate-50 rounded-xl px-2.5 py-1.5 text-[11px]">
+                      <div class="flex items-center justify-between text-[10px] text-slate-400">
+                        <strong class="text-slate-700">${escapeHtml(c.author)}</strong>
+                        <span>${escapeHtml(c.date)}</span>
+                      </div>
+                      <p class="text-slate-700 mt-0.5 leading-snug">${escapeHtml(c.text)}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              <form onsubmit="addTaskComment(event, '${escapeHtml(t.id)}')" class="flex items-center gap-1.5">
+                <input
+                  id="comment-input-${escapeHtml(t.id)}"
+                  type="text"
+                  placeholder="Escribir comentario..."
+                  class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#86dd30]"
+                />
+                <button
+                  type="submit"
+                  class="px-2.5 py-1.5 rounded-xl bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] text-[11px] font-bold transition"
+                >
+                  Enviar
+                </button>
+              </form>
+            </div>
+          </div>
+        `;
+      };
+
+      const emptyMsg = `<p class="text-xs text-slate-400 italic text-center py-6">Sin tareas en esta columna.</p>`;
+      colPendiente.innerHTML = groups['Pendiente'].length ? groups['Pendiente'].map(renderCard).join('') : emptyMsg;
+      colProceso.innerHTML = groups['En Proceso'].length ? groups['En Proceso'].map(renderCard).join('') : emptyMsg;
+      colListo.innerHTML = groups['Listo'].length ? groups['Listo'].map(renderCard).join('') : emptyMsg;
+
+      refreshIcons();
+    }
+
+    // ========================================================================
+    // INICIALIZACIÓN SEGURA AL CARGAR EL DOM
+    // ========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // Asegurar inicialización de usuarios, selectores y empresas
+      getUsers();
+      syncUserSelectsAndFilters();
+      loadCompanies();
+
+      // Conectar eventos de formularios
+      const fLogin = document.getElementById('form-login');
+      if (fLogin) fLogin.addEventListener('submit', handleLoginSubmit);
+
+      const fRec = document.getElementById('form-recovery');
+      if (fRec) fRec.addEventListener('submit', handleRecoverySubmit);
+
+      const fComp = document.getElementById('form-new-company');
+      if (fComp) fComp.addEventListener('submit', handleNewCompanySubmit);
+
+      const fAct = document.getElementById('form-activity');
+      if (fAct) fAct.addEventListener('submit', handleActivitySubmit);
+
+      const fTask = document.getElementById('form-new-task');
+      if (fTask) fTask.addEventListener('submit', handleNewTaskSubmit);
+
+      // Restaurar sesión activa si existe
+      try {
+        const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
+        if (savedSession) {
+          const parsed = JSON.parse(savedSession);
+          if (parsed && parsed.username && parsed.fullName) {
+            const latest = getUsers().find(u => u.id === parsed.id || u.username === parsed.username);
+            state.currentUser = latest ? {
+              id: latest.id,
+              username: latest.username,
+              fullName: latest.fullName,
+              initials: latest.initials,
+              isAdmin: Boolean(latest.isAdmin)
+            } : parsed;
+            showPortalStage();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      showLoginStage();
+    });
+  </script>
+</body>
+</html>
+<!-- Fin del documento -->
