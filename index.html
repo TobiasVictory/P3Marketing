@@ -1046,11 +1046,21 @@
           </form>
         </div>
 
-        <!-- Filtro por Responsable en Tablero -->
+        <!-- Filtro por Responsable + Botón Historial de Completadas -->
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div id="task-owner-filters" class="flex flex-wrap items-center gap-2">
             <!-- Se renderiza dinámicamente según los usuarios activos -->
           </div>
+
+          <button
+            type="button"
+            id="btn-toggle-completed-tasks"
+            onclick="toggleCompletedTasksView()"
+            class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 hover:border-[#86dd30] text-[#2d2a26] inline-flex items-center gap-1.5 shadow-2xs transition"
+          >
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#5ea31d]"></i>
+            <span id="btn-toggle-completed-label">Ver completadas (0)</span>
+          </button>
         </div>
 
         <!-- Tablero Activo: Solo Pendiente y En Proceso (las marcadas como Listo se archivan/ocultan) -->
@@ -1078,6 +1088,25 @@
             </div>
             <div id="col-proceso" class="space-y-3 flex-1"></div>
           </div>
+        </div>
+
+        <!-- Panel Historial de Tareas Completadas (Quién la completó y cuándo) -->
+        <div id="completed-tasks-panel" class="hidden bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#86dd30]"></span>
+              <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Historial de Tareas Completadas</h3>
+              <span id="count-col-listo" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold">0</span>
+            </div>
+            <button
+              type="button"
+              onclick="toggleCompletedTasksView(false)"
+              class="text-xs font-semibold text-slate-400 hover:text-slate-700"
+            >
+              Ocultar historial
+            </button>
+          </div>
+          <div id="col-listo" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
         </div>
       </div>
 
@@ -1927,6 +1956,8 @@
         country: 'MX',
         dueDate: '2027-02-05',
         status: 'Listo',
+        completedBy: 'Anabella Manini',
+        completedAt: '09/12/2026 16:15',
         comments: [
           {
             author: 'Anabella Manini',
@@ -1986,6 +2017,7 @@
       calendarMonth: 0,           // 0 = Enero ... 11 = Diciembre
       calendarCountry: 'ALL',
       taskOwnerFilter: 'ALL',
+      showCompletedTasks: false,
       dismissedRemindersKey: '',
       pendingPostEventQueue: [],
       currentPostEventActivityId: null
@@ -3832,6 +3864,12 @@ function jumpToCalendarMonth(monthIdx) {
                   <span class="text-slate-400">Responsable:</span>
                   <span class="font-semibold text-[#2d2a26]">${escapeHtml(a.owner)}</span>
                 </div>
+                ${a.status === 'Listo' && a.completedBy ? `
+                  <div class="flex items-center justify-between text-emerald-800 bg-emerald-50/80 px-2 py-1 rounded-lg">
+                    <span>Completado por:</span>
+                    <span class="font-bold">${escapeHtml(a.completedBy)} (${escapeHtml(a.completedAt || '')})</span>
+                  </div>
+                ` : ''}
               </div>
 
               ${a.notes ? `<p class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-500 line-clamp-2">${escapeHtml(a.notes)}</p>` : ''}
@@ -3990,6 +4028,17 @@ function jumpToCalendarMonth(monthIdx) {
         status: document.getElementById('act-status').value,
         notes: document.getElementById('act-notes').value.trim()
       };
+
+      const existingAct = id ? state.activities.find(a => a.id === id) : null;
+      if (payload.status === 'Listo') {
+        if (existingAct && existingAct.status === 'Listo' && existingAct.completedBy) {
+          payload.completedBy = existingAct.completedBy;
+          payload.completedAt = existingAct.completedAt;
+        } else {
+          payload.completedBy = state.currentUser ? state.currentUser.fullName : (payload.owner || 'Equipo');
+          payload.completedAt = formatCurrentTimestamp();
+        }
+      }
 
       if (id) {
         const idx = state.activities.findIndex(a => a.id === id);
@@ -4239,16 +4288,40 @@ function jumpToCalendarMonth(monthIdx) {
       showToast('Pendiente asignado a ' + newTask.owner);
     }
 
+    function formatCurrentTimestamp() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+    }
+
+    function toggleCompletedTasksView(forceState = null) {
+      state.showCompletedTasks = typeof forceState === 'boolean' ? forceState : !state.showCompletedTasks;
+      renderTasksBoard();
+    }
+
     function changeTaskStatus(taskId, newStatus) {
       const task = state.tasks.find(t => t.id === taskId);
       if (!task) return;
       task.status = newStatus;
+      if (newStatus === 'Listo') {
+        task.completedBy = state.currentUser ? state.currentUser.fullName : (task.owner || 'Equipo');
+        task.completedAt = formatCurrentTimestamp();
+      } else {
+        delete task.completedBy;
+        delete task.completedAt;
+      }
       persistData();
       updateKpis();
       renderWorkspaceRemindersBanner();
       renderTasksBoard();
       if (newStatus === 'Listo') {
-        showToast('Tarea marcada como Listo y quitada de pendientes activos');
+        showToast(`Completada por ${task.completedBy} (${task.completedAt})`);
+      } else {
+        showToast(`Tarea movida a ${newStatus}`);
       }
     }
 
@@ -4289,19 +4362,40 @@ function jumpToCalendarMonth(monthIdx) {
     function renderTasksBoard() {
       const colPendiente = document.getElementById('col-pendiente');
       const colProceso = document.getElementById('col-proceso');
+      const colListo = document.getElementById('col-listo');
+      const completedPanel = document.getElementById('completed-tasks-panel');
+      const toggleBtn = document.getElementById('btn-toggle-completed-tasks');
+      const toggleLbl = document.getElementById('btn-toggle-completed-label');
       if (!colPendiente || !colProceso) return;
 
-      const filtered = state.tasks
-        .filter(t => t.status !== 'Listo')
-        .filter(t => state.taskOwnerFilter === 'ALL' || t.owner === state.taskOwnerFilter);
+      const byOwner = state.tasks.filter(t =>
+        state.taskOwnerFilter === 'ALL' || t.owner === state.taskOwnerFilter
+      );
 
       const groups = {
-        'Pendiente': filtered.filter(t => t.status === 'Pendiente'),
-        'En Proceso': filtered.filter(t => t.status === 'En Proceso')
+        'Pendiente': byOwner.filter(t => t.status === 'Pendiente'),
+        'En Proceso': byOwner.filter(t => t.status === 'En Proceso'),
+        'Listo': byOwner.filter(t => t.status === 'Listo')
       };
 
       document.getElementById('count-col-pendiente').textContent = groups['Pendiente'].length;
       document.getElementById('count-col-proceso').textContent = groups['En Proceso'].length;
+      const countListoEl = document.getElementById('count-col-listo');
+      if (countListoEl) countListoEl.textContent = groups['Listo'].length;
+
+      if (toggleLbl) {
+        toggleLbl.textContent = state.showCompletedTasks
+          ? `Ocultar completadas (${groups['Listo'].length})`
+          : `Ver completadas (${groups['Listo'].length})`;
+      }
+      if (toggleBtn) {
+        toggleBtn.className = state.showCompletedTasks
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#2d2a26] text-[#86dd30] inline-flex items-center gap-1.5 shadow-2xs transition'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 hover:border-[#86dd30] text-[#2d2a26] inline-flex items-center gap-1.5 shadow-2xs transition';
+      }
+      if (completedPanel) {
+        completedPanel.classList.toggle('hidden', !state.showCompletedTasks);
+      }
 
       const renderCard = t => {
         const comments = Array.isArray(t.comments) ? t.comments : [];
@@ -4394,9 +4488,71 @@ function jumpToCalendarMonth(monthIdx) {
         `;
       };
 
+      const renderCompletedCard = t => {
+        const who = t.completedBy || t.owner || 'Equipo';
+        const when = t.completedAt || (t.dueDate ? formatShortDate(t.dueDate) : 'Fecha no registrada');
+        const comments = Array.isArray(t.comments) ? t.comments : [];
+        return `
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-bold text-slate-700">
+                ${getCountryFlag(t.country)}
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
+                ✓ Listo
+              </span>
+            </div>
+
+            <p class="text-sm font-bold text-slate-800 leading-snug">${escapeHtml(t.title)}</p>
+
+            <div class="rounded-xl bg-white border border-emerald-200/80 p-2.5 text-[11px] space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400">Completado por:</span>
+                <strong class="text-[#2d2a26]">${escapeHtml(who)}</strong>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400">Fecha y hora:</span>
+                <strong class="text-emerald-800">${escapeHtml(when)}</strong>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400">Asignado a:</span>
+                <span class="text-slate-600 font-medium">${escapeHtml(t.owner)}</span>
+              </div>
+            </div>
+
+            ${comments.length > 0 ? `
+              <p class="text-[11px] text-slate-500">Último comentario: <em>"${escapeHtml(comments[comments.length - 1].text)}"</em></p>
+            ` : ''}
+
+            <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onclick="changeTaskStatus('${escapeHtml(t.id)}', 'Pendiente')"
+                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-[#86dd30] text-[10px] font-bold text-slate-700 transition"
+              >
+                Reabrir tarea
+              </button>
+              <button
+                type="button"
+                onclick="deleteTask('${escapeHtml(t.id)}')"
+                class="text-slate-400 hover:text-red-500 transition p-1"
+                title="Eliminar del historial"
+              >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      };
+
       const emptyMsg = `<p class="text-xs text-slate-400 italic text-center py-6">Sin tareas en esta columna.</p>`;
       colPendiente.innerHTML = groups['Pendiente'].length ? groups['Pendiente'].map(renderCard).join('') : emptyMsg;
       colProceso.innerHTML = groups['En Proceso'].length ? groups['En Proceso'].map(renderCard).join('') : emptyMsg;
+      if (colListo) {
+        colListo.innerHTML = groups['Listo'].length
+          ? groups['Listo'].map(renderCompletedCard).join('')
+          : `<p class="col-span-full text-xs text-slate-400 italic text-center py-6">Todavía no hay tareas marcadas como Listo.</p>`;
+      }
 
       refreshIcons();
     }
