@@ -190,6 +190,49 @@
         page-break-inside: avoid;
       }
     }
+
+    /* Colores exactos de Partners solicitados */
+    .partner-gpnet-cross {
+      background-color: #00FF00 !important;
+      color: #0f172a !important;
+      border-color: #00cc00 !important;
+    }
+    .partner-cloud {
+      background-color: #FFFF00 !important;
+      color: #0f172a !important;
+      border-color: #d4d400 !important;
+    }
+    .partner-gws {
+      background-color: #0000FF !important;
+      color: #FFFFFF !important;
+      border-color: #0000cc !important;
+    }
+    .partner-datadog {
+      background-color: #9900FF !important;
+      color: #FFFFFF !important;
+      border-color: #7a00cc !important;
+    }
+    .partner-oracle {
+      background-color: #FF0000 !important;
+      color: #FFFFFF !important;
+      border-color: #cc0000 !important;
+    }
+    .partner-interno {
+      background-color: #e2e8f0 !important;
+      color: #1e293b !important;
+      border-color: #cbd5e1 !important;
+    }
+    .partner-gws .text-\[\#2d2a26\],
+    .partner-datadog .text-\[\#2d2a26\],
+    .partner-oracle .text-\[\#2d2a26\] {
+      color: #FFFFFF !important;
+    }
+    .partner-gws .bg-white\/70,
+    .partner-datadog .bg-white\/70,
+    .partner-oracle .bg-white\/70 {
+      background-color: rgba(255, 255, 255, 0.22) !important;
+      color: #FFFFFF !important;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-[#00C5BB]/20">
@@ -456,14 +499,75 @@
           <p class="text-sm text-slate-600 mt-1">Elegí una cuenta para abrir su planificación anual, eventos, calendario mensual y pendientes.</p>
         </div>
 
-        <button
-          type="button"
-          onclick="openNewCompanyModal()"
-          class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#195150] hover:bg-[#123d3c] text-white text-sm font-semibold shadow-md transition"
-        >
-          <i data-lucide="plus-circle" class="w-4 h-4 text-[#00C5BB]"></i>
-          <span>Nueva Empresa</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            id="btn-toggle-p3-consolidated"
+            onclick="togglePunto3ConsolidatedReport()"
+            class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#00C5BB] hover:bg-[#00b0a7] text-[#195150] text-sm font-extrabold shadow-md transition"
+          >
+            <i data-lucide="pie-chart" class="w-4 h-4"></i>
+            <span id="btn-p3-consolidated-label">Reporte Consolidado Punto3</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openNewCompanyModal()"
+            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#195150] hover:bg-[#123d3c] text-white text-sm font-semibold shadow-md transition"
+          >
+            <i data-lucide="plus-circle" class="w-4 h-4 text-[#00C5BB]"></i>
+            <span>Nueva Empresa</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel Reporte Consolidado Global Punto3 (Todas las Empresas Juntas) -->
+      <div id="p3-consolidated-panel" class="hidden mb-10 space-y-5">
+        <div class="bg-[#195150] text-white rounded-3xl p-6 border-b-4 border-[#00C5BB] shadow-lg space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] uppercase tracking-widest text-[#00C5BB] font-bold">Consolidado Agencia · Todos los Clientes</span>
+              <h2 class="font-p3-title text-lg sm:text-xl font-bold mt-0.5">Reporte General Punto3 Marketing</h2>
+              <p class="text-xs text-white/75 mt-0.5">Sumatoria unificada de actividades realizadas vs. planificadas, leads, prospectos, asistentes y ratios de todas las cuentas.</p>
+            </div>
+            <button
+              type="button"
+              onclick="togglePunto3ConsolidatedReport(false)"
+              class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white inline-flex items-center gap-1.5"
+            >
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              <span>Cerrar Reporte</span>
+            </button>
+          </div>
+
+          <!-- Filtros Consolidado Punto3 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-white/15 text-slate-900">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-[#00C5BB] mb-1">Empresa / Cliente</label>
+              <select id="p3-rep-company" onchange="renderPunto3ConsolidatedReport()" class="w-full px-3 py-2 rounded-xl bg-white text-xs font-bold outline-none">
+                <option value="ALL">Todas las Empresas</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-[#00C5BB] mb-1">País</label>
+              <select id="p3-rep-country" onchange="renderPunto3ConsolidatedReport()" class="w-full px-3 py-2 rounded-xl bg-white text-xs font-bold outline-none">
+                <option value="ALL">Todos los Países</option>
+                <option value="CH">🇨🇱 Chile (CL)</option>
+                <option value="MX">🇲🇽 México (MX)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-[#00C5BB] mb-1">Desde Mes</label>
+              <select id="p3-rep-month-from" onchange="renderPunto3ConsolidatedReport()" class="w-full px-3 py-2 rounded-xl bg-white text-xs font-bold outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-[#00C5BB] mb-1">Hasta Mes</label>
+              <select id="p3-rep-month-to" onchange="renderPunto3ConsolidatedReport()" class="w-full px-3 py-2 rounded-xl bg-white text-xs font-bold outline-none"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="p3-consolidated-body" class="space-y-5"></div>
       </div>
 
       <!-- Grilla de Empresas -->
@@ -628,6 +732,15 @@
             <span>Pendientes &amp; Responsables</span>
             <span id="tasks-counter-pill" class="ml-1 px-1.5 py-0.5 rounded-full bg-[#86dd30] text-[#2d2a26] text-[10px] font-extrabold">0</span>
           </button>
+          <button
+            type="button"
+            data-tab="stats"
+            onclick="switchGpnetTab('stats')"
+            class="gp-tab-btn px-4 py-3 text-xs font-gp-title font-bold border-b-2 border-transparent text-white/70 hover:text-white whitespace-nowrap flex items-center gap-1.5 transition"
+          >
+            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+            <span>Reporte</span>
+          </button>
         </div>
       </nav>
     </header>
@@ -704,10 +817,11 @@
             <!-- Filtro Partner -->
             <select id="filter-partner" onchange="renderRoadmap()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 font-medium outline-none focus:border-[#86dd30]">
               <option value="ALL">🤝 Todos los Partners</option>
-              <option value="Google">Google</option>
+              <option value="GPNET Cross">GPNET Cross</option>
+              <option value="Cloud">Cloud</option>
+              <option value="GWS">GWS</option>
               <option value="Datadog">Datadog</option>
               <option value="Oracle">Oracle</option>
-              <option value="GPNET Cross">GPNET Cross</option>
               <option value="Interno">Interno / Comms</option>
             </select>
 
@@ -791,28 +905,50 @@
           </div>
         </div>
 
-        <!-- Leyenda de Partners -->
-        <div class="flex flex-wrap items-center gap-3 text-xs px-1">
+        <!-- Leyenda de Partners (Colores exactos) -->
+        <div class="flex flex-wrap items-center gap-2.5 text-xs px-1">
           <span class="font-gp-title font-bold text-slate-500">Referencias:</span>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-semibold border border-amber-300">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Google
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-extrabold border partner-gpnet-cross shadow-2xs">
+            GPNET Cross
           </span>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-100 text-purple-900 font-semibold border border-purple-300">
-            <span class="w-2 h-2 rounded-full bg-purple-600"></span> Datadog
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-extrabold border partner-cloud shadow-2xs">
+            Cloud
           </span>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-100 text-red-900 font-semibold border border-red-300">
-            <span class="w-2 h-2 rounded-full bg-red-600"></span> Oracle
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-extrabold border partner-gws shadow-2xs">
+            GWS
           </span>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#86dd30]/25 text-[#2d2a26] font-semibold border border-[#86dd30]">
-            <span class="w-2 h-2 rounded-full bg-[#86dd30]"></span> GPNET Cross
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-extrabold border partner-datadog shadow-2xs">
+            Datadog
           </span>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 font-semibold border border-slate-300">
-            <span class="w-2 h-2 rounded-full bg-slate-600"></span> Interno / Comms
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-extrabold border partner-oracle shadow-2xs">
+            Oracle
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold border partner-interno">
+            Interno / Comms
           </span>
         </div>
 
         <!-- Contenedor Dinámico Hoja de Ruta -->
         <div id="roadmap-container"></div>
+
+        <!-- Sección OTROS (Iniciativas transversales / continuas debajo de la Hoja de Ruta) -->
+        <div id="roadmap-otros-section" class="bg-white rounded-3xl border-2 border-slate-900 shadow-sm overflow-hidden">
+          <div class="bg-black text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-0.5 rounded-md bg-white text-black font-gp-title text-xs font-extrabold">OTROS</span>
+              <span class="text-xs text-white/80">Iniciativas transversales, stock, programas continuos e hitos no asociados a un evento puntual</span>
+            </div>
+            <button
+              type="button"
+              onclick="openOtroModal()"
+              class="px-3.5 py-1.5 rounded-full bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-extrabold inline-flex items-center gap-1.5 transition"
+            >
+              <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+              <span>Agregar en Otros</span>
+            </button>
+          </div>
+          <div id="roadmap-otros-list" class="p-4 space-y-2.5 bg-slate-50/60"></div>
+        </div>
       </div>
 
       <!-- ====================================================================
@@ -845,10 +981,11 @@
 
           <select id="ev-filter-partner" onchange="renderEventsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
             <option value="ALL">Partner: Todos</option>
-            <option value="Google">Google</option>
+            <option value="GPNET Cross">GPNET Cross</option>
+            <option value="Cloud">Cloud</option>
+            <option value="GWS">GWS</option>
             <option value="Datadog">Datadog</option>
             <option value="Oracle">Oracle</option>
-            <option value="GPNET Cross">GPNET Cross</option>
             <option value="Interno">Interno</option>
           </select>
 
@@ -856,12 +993,14 @@
             <option value="ALL">Formato: Todos</option>
             <option value="Evento">Evento</option>
             <option value="Campaña">Campaña</option>
+            <option value="Acción Interna">Acción Interna</option>
           </select>
 
           <select id="ev-filter-paid" onchange="renderEventsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
             <option value="ALL">Pauta: Todas</option>
             <option value="Con Pauta">Con Pauta</option>
             <option value="Orgánico">Orgánico / Sin Pauta</option>
+            <option value="No especificado">No especificado</option>
           </select>
 
           <select id="ev-filter-status" onchange="renderEventsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
@@ -1000,8 +1139,8 @@
 
           <!-- Pie de Marca del Calendario -->
           <div class="bg-[#2d2a26] px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-white">
-            <span id="cal-footer-left" class="text-xs text-white/80">Iniciemos este ascenso <strong class="text-white">juntos.</strong></span>
-            <div class="flex items-center gap-2">
+            <span id="cal-footer-left" class="text-xs text-white/80"></span>
+            <div class="flex items-center gap-2 ml-auto">
               <span id="cal-footer-right" class="font-gp-title text-xs font-extrabold">AS FAR <span class="text-[#86dd30]">AS IT TAKES</span></span>
             </div>
           </div>
@@ -1010,61 +1149,80 @@
       </div>
 
       <!-- ====================================================================
-           TAB 4: PENDIENTES & RESPONSABLES (CON COMENTARIOS Y FECHA OPCIONAL)
+           TAB 4: PENDIENTES & RESPONSABLES (MULTI-PROPIETARIO + SUBTAREAS POR PERSONA)
            ==================================================================== -->
       <div id="tab-tasks" class="gp-tab-panel hidden space-y-6">
-        <!-- Formulario Rápido de Nuevo Pendiente -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-          <h2 class="font-gp-title text-base font-extrabold text-[#2d2a26] mb-1">Cargar Nuevo Pendiente</h2>
-          <p class="text-xs text-slate-500 mb-4">Asigná tareas operativas al responsable del equipo. La fecha límite es opcional.</p>
+        <!-- Formulario de Nuevo Pendiente con Múltiples Responsables y Subtareas por Usuario -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-gp-title text-base font-extrabold text-[#2d2a26]">Cargar Nuevo Pendiente</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Podés asignar uno, varios o todos los responsables, y dividir qué hace cada persona dentro de la misma tarea.</p>
+            </div>
+          </div>
 
-          <form id="form-new-task" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-            <div class="lg:col-span-4">
-              <label class="block text-[11px] font-gp-title font-bold text-slate-600 mb-1">Tarea / Pendiente *</label>
-              <input
-                id="task-title"
-                type="text"
-                placeholder="Ej: Armar piezas LinkedIn para Tech Talk..."
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
-                required
-              />
+          <form id="form-new-task" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+              <div class="lg:col-span-6">
+                <label class="block text-[11px] font-gp-title font-bold text-slate-600 mb-1">Tarea General / Pendiente *</label>
+                <input
+                  id="task-title"
+                  type="text"
+                  placeholder="Ej: Lanzamiento Webinar Cloud México (Diseño + Pauta)..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
+                  required
+                />
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-[11px] font-gp-title font-bold text-slate-600 mb-1">País</label>
+                <select id="task-country" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+                  <option value="CH">🇨🇱 Chile</option>
+                  <option value="MX">🇲🇽 México</option>
+                  <option value="AMBOS">🌎 Ambos</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-[11px] font-gp-title font-bold text-slate-600 mb-1">Fecha límite <span class="text-slate-400 font-normal">(Opcional)</span></label>
+                <input
+                  id="task-due"
+                  type="date"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
+                />
+              </div>
+
+              <div class="lg:col-span-2">
+                <button
+                  type="submit"
+                  class="w-full py-2.5 px-4 rounded-xl bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition"
+                >
+                  <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                  <span>Crear Tarea</span>
+                </button>
+              </div>
             </div>
 
-            <div class="lg:col-span-3">
-              <label class="block text-[11px] font-gp-title font-bold text-slate-600 mb-1">Responsable *</label>
-              <select id="task-owner" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
-                <option value="Tobias Victory">Tobias Victory</option>
-                <option value="Anabella Manini">Anabella Manini</option>
-              </select>
+            <!-- Selección múltiple de propietarios -->
+            <div class="pt-2 border-t border-slate-100">
+              <label class="block text-[11px] font-gp-title font-bold text-slate-600 mb-2">Responsables de la Tarea (podés elegir varios o Todos) *</label>
+              <div id="task-owners-checkboxes" class="flex flex-wrap items-center gap-2"></div>
             </div>
 
-            <div class="lg:col-span-2">
-              <label class="block text-[11px] font-gp-title font-bold text-slate-600 mb-1">País</label>
-              <select id="task-country" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
-                <option value="CH">🇨🇱 Chile</option>
-                <option value="MX">🇲🇽 México</option>
-                <option value="AMBOS">🌎 Ambos</option>
-              </select>
-            </div>
-
-            <div class="lg:col-span-2">
-              <label class="block text-[11px] font-gp-title font-bold text-slate-600 mb-1">Fecha límite <span class="text-slate-400 font-normal">(Opcional)</span></label>
-              <input
-                id="task-due"
-                type="date"
-                class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
-              />
-            </div>
-
-            <div class="lg:col-span-1">
-              <button
-                type="submit"
-                class="w-full py-2.5 px-4 rounded-xl bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-extrabold flex items-center justify-center gap-1 shadow-sm transition"
-                title="Agregar pendiente"
-              >
-                <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
-                <span class="lg:hidden">Agregar</span>
-              </button>
+            <!-- División opcional por usuario dentro de la misma tarea -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-gp-title font-bold text-[#2d2a26]">Acciones por Usuario dentro de esta tarea <span class="text-slate-400 font-normal">(Opcional · ej: qué hace cada uno)</span></span>
+                <button
+                  type="button"
+                  onclick="addNewTaskSubitemRow()"
+                  class="px-3 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#86dd30] text-xs font-bold text-[#2d2a26] inline-flex items-center gap-1 transition"
+                >
+                  <i data-lucide="list-plus" class="w-3.5 h-3.5 text-[#5ea31d]"></i>
+                  <span>+ Asignar acción a usuario</span>
+                </button>
+              </div>
+              <div id="new-task-subitems-list" class="space-y-2"></div>
             </div>
           </form>
         </div>
@@ -1133,6 +1291,105 @@
         </div>
       </div>
 
+      <!-- ====================================================================
+           TAB 5: REPORTE DE CRONOGRAMA, ACTIVIDADES, PROMEDIOS Y GRÁFICOS
+           ==================================================================== -->
+      <div id="tab-stats" class="gp-tab-panel hidden space-y-6">
+        <!-- Cabecera + Filtros por Mes (Desde/Hasta), País y Partner -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-gp-title font-bold text-[#2d2a26] bg-[#86dd30]/30 px-2.5 py-0.5 rounded-full">Tracking &amp; Cierre Anual</span>
+              <h2 class="font-gp-title text-lg font-extrabold text-[#2d2a26] mt-1">Reporte de Gestión y Resultados</h2>
+              <p class="text-xs text-slate-500">Basado en el cronograma: hacé clic en cualquier bloque para abrir el desglose evento por evento, leads, prospectos, asistentes y promedios.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs">
+                <span class="font-bold text-slate-500">Desde:</span>
+                <select id="stats-month-from" onchange="renderStatsTab()" class="bg-transparent font-extrabold text-[#2d2a26] outline-none"></select>
+              </div>
+              <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs">
+                <span class="font-bold text-slate-500">Hasta:</span>
+                <select id="stats-month-to" onchange="renderStatsTab()" class="bg-transparent font-extrabold text-[#2d2a26] outline-none"></select>
+              </div>
+              <select id="stats-filter-country" onchange="renderStatsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 outline-none focus:border-[#86dd30]">
+                <option value="ALL">🌎 Todos los Países</option>
+                <option value="CH">🇨🇱 Chile (CL)</option>
+                <option value="MX">🇲🇽 México (MX)</option>
+              </select>
+              <select id="stats-filter-partner" onchange="renderStatsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 outline-none focus:border-[#86dd30]">
+                <option value="ALL">🤝 Todos los Partners</option>
+                <option value="GPNET Cross">GPNET Cross</option>
+                <option value="Cloud">Cloud</option>
+                <option value="GWS">GWS</option>
+                <option value="Datadog">Datadog</option>
+                <option value="Oracle">Oracle</option>
+                <option value="Interno">Interno</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Tarjetas Desplegables: Actividades Realizadas vs Planificadas por Tipo/Eje -->
+          <div id="report-axis-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+          <!-- Panel Desplegable al hacer clic en una categoría (Actividades, GD, POS, RELAC, Leads, etc.) -->
+          <div id="report-drilldown-panel" class="hidden rounded-2xl bg-slate-50 border-2 border-[#2d2a26] p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
+              <h3 id="report-drilldown-title" class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Desglose detallado</h3>
+              <button type="button" onclick="closeReportDrilldown()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:text-black">
+                Cerrar desglose
+              </button>
+            </div>
+            <div id="report-drilldown-content" class="overflow-x-auto"></div>
+          </div>
+        </div>
+
+        <!-- Bloque de Totales y Promedios (Leads semanales, Leads/actividad, Invitados/Confirmados/Asistentes, Envíos vs Leads, Ratio Apertura) -->
+        <div id="stats-kpis-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
+
+        <!-- Gráficos Visuales -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Gráfico 1: Acciones y Leads por Partner -->
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Actividades y Leads por Partner</h3>
+              <span class="text-[11px] text-slate-400">Realizadas / Total · Leads</span>
+            </div>
+            <div id="chart-by-partner" class="space-y-3"></div>
+          </div>
+
+          <!-- Gráfico 2: Evolución Mensual en el Rango Seleccionado -->
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Evolución Mensual (Actividades y Leads)</h3>
+              <span id="chart-month-range-lbl" class="text-[11px] text-slate-400">Ene – Dic</span>
+            </div>
+            <div id="chart-by-month" class="h-48 flex items-end gap-1.5 pt-6 pb-1 px-1 border-b border-slate-200"></div>
+          </div>
+
+          <!-- Gráfico 3: Embudo de Eventos (Invitados -> Confirmados -> Asistentes -> Prospectos -> Leads) -->
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Embudo Eventos &amp; Campañas (Ratios y Conversión)</h3>
+            <div id="chart-status-country" class="space-y-3"></div>
+          </div>
+
+          <!-- Gráfico 4: Distribución por Eje y País -->
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Participación por Eje y Mercado</h3>
+            <div id="chart-channels-paid" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Tabla Trazable Actividad por Actividad con Sumatoria Final -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-[#2d2a26] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-gp-title text-xs font-extrabold text-[#86dd30]">Tracking Actividad por Actividad (Cronograma)</h3>
+            <span class="text-[11px] text-white/70">Tocá "Cargar / Editar Métricas" en cualquier fila para actualizar sus números</span>
+          </div>
+          <div id="stats-events-table" class="overflow-x-auto"></div>
+        </div>
+      </div>
+
       <!-- Hoja Imprimible / PDF dedicada para Planning (3M / 6M / 9M / 12M) -->
       <div id="printable-planning-sheet" class="bg-white text-slate-900"></div>
     </main>
@@ -1168,7 +1425,7 @@
         </button>
       </div>
 
-      <form id="form-activity" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+      <form id="form-activity" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
         <input type="hidden" id="act-id" />
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1193,14 +1450,15 @@
             </select>
           </div>
 
-          <!-- Partner (Google, Datadog, Oracle, GPNET Cross, Interno) -->
+          <!-- Partner (Colores oficiales: GPNET Cross, Cloud, GWS, Datadog, Oracle) -->
           <div>
             <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Partner / Marca *</label>
             <select id="act-partner" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
-              <option value="Google">Google</option>
-              <option value="Datadog">Datadog</option>
-              <option value="Oracle">Oracle</option>
-              <option value="GPNET Cross">GPNET Cross</option>
+              <option value="GPNET Cross">GPNET Cross (Verde)</option>
+              <option value="Cloud">Cloud (Amarillo)</option>
+              <option value="GWS">GWS (Azul)</option>
+              <option value="Datadog">Datadog (Violeta)</option>
+              <option value="Oracle">Oracle (Rojo)</option>
               <option value="Interno">Interno / Comms</option>
             </select>
           </div>
@@ -1231,23 +1489,38 @@
             </select>
           </div>
 
-          <!-- Canal B2B (Sin Meta ni WhatsApp) -->
-          <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Canal Principal *</label>
-            <select id="act-channel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
-              <option value="LinkedIn">LinkedIn</option>
-              <option value="Evento Presencial">Evento Presencial</option>
-              <option value="Webinar Online">Webinar Online</option>
-              <option value="Emailing / Outbound">Emailing / Outbound</option>
-              <option value="Telemarketing">Telemarketing</option>
-              <option value="Multi-canal (LinkedIn + Emailing)">Multi-canal (LinkedIn + Emailing)</option>
-            </select>
+          <!-- Canal Principal (Selección múltiple) -->
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Canal Principal <span class="text-slate-400 font-normal">(Podés seleccionar más de uno)</span> *</label>
+            <div id="act-channels-group" class="flex flex-wrap gap-2">
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-[#86dd30] text-xs font-semibold cursor-pointer">
+                <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="LinkedIn" />
+                <span>LinkedIn</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-[#86dd30] text-xs font-semibold cursor-pointer">
+                <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="Emailing / Outbound" />
+                <span>Emailing / Outbound</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-[#86dd30] text-xs font-semibold cursor-pointer">
+                <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="Evento Presencial" />
+                <span>Evento Presencial</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-[#86dd30] text-xs font-semibold cursor-pointer">
+                <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="Webinar Online" />
+                <span>Webinar Online</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-[#86dd30] text-xs font-semibold cursor-pointer">
+                <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="Telemarketing" />
+                <span>Telemarketing</span>
+              </label>
+            </div>
           </div>
 
-          <!-- Pauta -->
+          <!-- Inversión en Pauta (Opcional) -->
           <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Inversión en Pauta *</label>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Inversión en Pauta <span class="text-slate-400 font-normal">(Opcional)</span></label>
             <select id="act-paid" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+              <option value="No especificado">No especificado / Opcional</option>
               <option value="Con Pauta">Con Pauta Publicitaria</option>
               <option value="Orgánico">Orgánico / Sin Pauta</option>
             </select>
@@ -1264,9 +1537,9 @@
             </select>
           </div>
 
-          <!-- Fecha en 2027 -->
+          <!-- Fecha Principal / Toque 1 en 2027 -->
           <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Fecha en Calendario 2027 *</label>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Fecha Principal / Toque 1 *</label>
             <input
               id="act-date"
               type="date"
@@ -1278,15 +1551,6 @@
             />
           </div>
 
-          <!-- Responsable -->
-          <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Responsable *</label>
-            <select id="act-owner" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
-              <option value="Tobias Victory">Tobias Victory</option>
-              <option value="Anabella Manini">Anabella Manini</option>
-            </select>
-          </div>
-
           <!-- Estado -->
           <div>
             <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Estado</label>
@@ -1295,6 +1559,31 @@
               <option value="En Proceso">En Proceso</option>
               <option value="Listo">Listo</option>
             </select>
+          </div>
+
+          <!-- Responsables (Múltiples o Todos) -->
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Responsables <span class="text-slate-400 font-normal">(Elegí "Todos" o marcá los responsables)</span> *</label>
+            <div id="act-owners-checkboxes" class="flex flex-wrap items-center gap-2"></div>
+          </div>
+
+          <!-- Secuencia de Toques / Envíos en Distintos Días (3 toques o más) -->
+          <div class="sm:col-span-2 rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-gp-title font-bold text-[#2d2a26]">Secuencia de Toques / Repeticiones en otros días <span class="text-slate-400 font-normal">(Opcional · ej: Toque 2 email, Toque 3 LinkedIn)</span></p>
+                <p class="text-[11px] text-slate-500">Cada toque adicional que agregues también se mostrará en su fecha correspondiente del Calendario Mensual.</p>
+              </div>
+              <button
+                type="button"
+                onclick="addActivityTouchRow()"
+                class="px-3 py-1.5 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] font-gp-title text-[11px] font-bold inline-flex items-center gap-1 transition"
+              >
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>+ Agregar Toque</span>
+              </button>
+            </div>
+            <div id="act-touches-list" class="space-y-2"></div>
           </div>
 
           <!-- Notas / Comentarios -->
@@ -1352,26 +1641,67 @@
           <p id="post-event-banner-text" class="mt-0.5 leading-relaxed"></p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Asistentes / Alcance</label>
-            <input id="stat-asistentes" type="text" placeholder="Ej: 120 asistentes / 14.500 imp." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
+        <div class="space-y-3.5">
+          <!-- Métricas de Evento (Invitados, Confirmados, Asistentes) -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+            <p class="text-[11px] font-gp-title font-extrabold text-[#2d2a26]">Métricas de Evento (Asistencia)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Invitados</label>
+                <input id="stat-invitados" type="number" min="0" placeholder="Ej: 200" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Confirmados</label>
+                <input id="stat-confirmados" type="number" min="0" placeholder="Ej: 140" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Asistentes Reales</label>
+                <input id="stat-asistentes" type="text" placeholder="Ej: 115" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]" />
+              </div>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Leads Generados</label>
-            <input id="stat-leads" type="text" placeholder="Ej: 35 leads" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
+
+          <!-- Métricas de Campaña / Emailing / Outbound -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+            <p class="text-[11px] font-gp-title font-extrabold text-[#2d2a26]">Métricas de Campaña / Envíos</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Envíos / Impactos</label>
+                <input id="stat-envios" type="number" min="0" placeholder="Ej: 1500" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Ratio Apertura (%)</label>
+                <input id="stat-apertura" type="number" step="0.1" min="0" max="100" placeholder="Ej: 34.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Respuestas / Clics</label>
+                <input id="stat-respuestas" type="number" min="0" placeholder="Ej: 85" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]" />
+              </div>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">MQLs / SQLs / Reuniones</label>
-            <input id="stat-mqls" type="text" placeholder="Ej: 12 MQLs · 6 reuniones" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
-          </div>
-          <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Pipeline / Conversión</label>
-            <input id="stat-pipeline" type="text" placeholder="Ej: USD 85.000 / 24% conv." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Resumen de Resultados &amp; Aprendizajes *</label>
-            <textarea id="stat-resumen" rows="3" placeholder="Anotá métricas clave, feedback de asistentes, cuentas destacadas o próximos pasos..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" required></textarea>
+
+          <!-- Resultados Comerciales (Prospectos, Leads, MQLs, Pipeline) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Prospectos Generados</label>
+              <input id="stat-prospectos" type="number" min="0" placeholder="Ej: 60" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
+            </div>
+            <div>
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Leads Generados</label>
+              <input id="stat-leads" type="text" placeholder="Ej: 35" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
+            </div>
+            <div>
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">MQLs / SQLs / Reuniones</label>
+              <input id="stat-mqls" type="text" placeholder="Ej: 12" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
+            </div>
+            <div>
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Pipeline / Conversión</label>
+              <input id="stat-pipeline" type="text" placeholder="Ej: USD 85.000" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Resumen de Resultados &amp; Aprendizajes *</label>
+              <textarea id="stat-resumen" rows="2" placeholder="Anotá métricas clave, feedback de asistentes, cuentas destacadas o próximos pasos..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" required></textarea>
+            </div>
           </div>
         </div>
 
@@ -1715,6 +2045,94 @@
     </div>
   </div>
 
+  <!-- ========================================================================
+       MODAL: CREAR / EDITAR INICIATIVA EN "OTROS" (HOJA DE RUTA)
+       ======================================================================== -->
+  <div id="modal-otro" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-8 font-gp-body">
+      <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-gp-title text-[#86dd30] font-bold">Hoja de Ruta · Bloque Inferior</span>
+          <h3 id="modal-otro-heading" class="font-gp-title text-base font-extrabold">Iniciativa en "OTROS"</h3>
+        </div>
+        <button type="button" onclick="closeOtroModal()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="form-otro" class="p-6 space-y-4">
+        <input type="hidden" id="otro-id" />
+
+        <div>
+          <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Nombre de la Iniciativa *</label>
+          <input
+            id="otro-title"
+            type="text"
+            placeholder="Ej: Stock Merch 1H / Puente de Compromiso Social"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
+            required
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Mes Inicio</label>
+            <select id="otro-start-month" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Mes Fin</label>
+            <select id="otro-end-month" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">País / Mercado</label>
+            <select id="otro-country" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+              <option value="AMBOS">🌎 CL &amp; MX</option>
+              <option value="CH">🇨🇱 Chile (CL)</option>
+              <option value="MX">🇲🇽 México (MX)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Estado</label>
+            <select id="otro-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+              <option value="En Proceso">En Proceso</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Listo">Listo</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Detalle / Notas <span class="text-slate-400 font-normal">(Opcional)</span></label>
+          <input
+            id="otro-notes"
+            type="text"
+            placeholder="Ej: Producción y entrega primer semestre"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
+          />
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            id="btn-delete-otro"
+            onclick="deleteCurrentOtro()"
+            class="hidden px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition"
+          >
+            Eliminar
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeOtroModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
+              Cancelar
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-full bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-extrabold shadow-md transition">
+              Guardar en Otros
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Notificación Toast -->
   <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#2d2a26] text-white px-4 py-3 rounded-2xl shadow-2xl border border-[#86dd30]/50 flex items-center gap-2.5 text-xs font-medium">
     <span class="w-2.5 h-2.5 rounded-full bg-[#86dd30] shrink-0"></span>
@@ -1738,6 +2156,7 @@
       COMPANIES: 'p3_companies_v3',
       PLAN_PREFIX: 'p3_plan2027_v4_',
       TASKS_PREFIX: 'p3_tasks2027_v4_',
+      OTROS_PREFIX: 'p3_otros2027_v1_',
       CLOUD_URL: 'p3_cloud_sync_url_v1',
       CLOUD_KEY: 'p3_cloud_sync_key_v1'
     };
@@ -2138,6 +2557,27 @@
       }
     ];
 
+    const INITIAL_GPNET_OTROS = [
+      {
+        id: 'otro-1',
+        title: 'Stock Merch 1H',
+        startMonth: 0,
+        endMonth: 5,
+        country: 'AMBOS',
+        status: 'En Proceso',
+        notes: 'Gestión y disponibilidad de merchandising corporativo primer semestre'
+      },
+      {
+        id: 'otro-2',
+        title: 'Puente de Compromiso Social',
+        startMonth: 0,
+        endMonth: 11,
+        country: 'AMBOS',
+        status: 'En Proceso',
+        notes: 'Iniciativa transversal anual de impacto social'
+      }
+    ];
+
     // Estado en memoria
     let state = {
       currentUser: null,
@@ -2145,6 +2585,7 @@
       activeCompanyId: 'gpnet',
       activities: [],
       tasks: [],
+      otros: [],
       roadmapMode: 'quarters',    // 'quarters' | 'matrix'
       roadmapHorizon: 12,         // 3 | 6 | 9 | 12 meses
       roadmapStartMonth: 0,       // 0..11 mes de inicio del horizonte
@@ -2223,20 +2664,9 @@
         if (users.some(u => u.id === prev)) recSel.value = prev;
       }
 
-      // Actualizar selectores de Responsable en Pendientes y Actividades
-      ['task-owner', 'act-owner'].forEach(selId => {
-        const sel = document.getElementById(selId);
-        if (!sel) return;
-        const prev = sel.value;
-        sel.innerHTML = users.map(u =>
-          `<option value="${escapeHtml(u.fullName)}">${escapeHtml(u.fullName)}</option>`
-        ).join('');
-        if (users.some(u => u.fullName === prev)) {
-          sel.value = prev;
-        } else if (state.currentUser && users.some(u => u.fullName === state.currentUser.fullName)) {
-          sel.value = state.currentUser.fullName;
-        }
-      });
+      // Renderizar checkboxes de responsables en Pendientes y Eventos (con opción "Todos")
+      renderMultiOwnerCheckboxes('task-owners-checkboxes', 'task-owner-cb', ['Todos']);
+      renderMultiOwnerCheckboxes('act-owners-checkboxes', 'act-owner-cb', ['Todos']);
 
       // Actualizar píldoras de filtro por responsable en Pendientes
       const filterWrap = document.getElementById('task-owner-filters');
@@ -2683,6 +3113,17 @@
         state.tasks = cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_TASKS)) : [];
       }
 
+      try {
+        const rawOtros = localStorage.getItem(STORAGE_KEYS.OTROS_PREFIX + cid);
+        if (rawOtros) {
+          state.otros = JSON.parse(rawOtros);
+        } else {
+          state.otros = cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_OTROS)) : [];
+        }
+      } catch (e) {
+        state.otros = cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_OTROS)) : [];
+      }
+
       persistData();
     }
 
@@ -2690,6 +3131,7 @@
       const cid = state.activeCompanyId || 'gpnet';
       localStorage.setItem(STORAGE_KEYS.PLAN_PREFIX + cid, JSON.stringify(state.activities));
       localStorage.setItem(STORAGE_KEYS.TASKS_PREFIX + cid, JSON.stringify(state.tasks));
+      localStorage.setItem(STORAGE_KEYS.OTROS_PREFIX + cid, JSON.stringify(state.otros));
       scheduleCloudPush();
     }
 
@@ -3542,17 +3984,144 @@
 
     function getPartnerBadgeClasses(partner) {
       switch (partner) {
-        case 'Google':
-          return 'bg-amber-100 text-amber-950 border-amber-300';
-        case 'Datadog':
-          return 'bg-purple-100 text-purple-950 border-purple-300';
-        case 'Oracle':
-          return 'bg-red-100 text-red-950 border-red-300';
         case 'GPNET Cross':
-          return 'bg-[#86dd30]/30 text-[#2d2a26] border-[#86dd30]';
+          return 'partner-gpnet-cross';
+        case 'Cloud':
+          return 'partner-cloud';
+        case 'GWS':
+        case 'Google':
+          return 'partner-gws';
+        case 'Datadog':
+          return 'partner-datadog';
+        case 'Oracle':
+          return 'partner-oracle';
         default:
-          return 'bg-slate-200 text-slate-800 border-slate-300';
+          return 'partner-interno';
       }
+    }
+
+    function getPartnerHexColor(partner) {
+      switch (partner) {
+        case 'GPNET Cross': return '#00FF00';
+        case 'Cloud': return '#FFFF00';
+        case 'GWS':
+        case 'Google': return '#0000FF';
+        case 'Datadog': return '#9900FF';
+        case 'Oracle': return '#FF0000';
+        default: return '#64748b';
+      }
+    }
+
+    // Helpers de Multi-Responsables (compatibles con owner string o owners array)
+    function getItemOwnersList(item) {
+      if (!item) return [];
+      if (Array.isArray(item.owners) && item.owners.length > 0) return item.owners;
+      if (item.owner && String(item.owner).trim()) {
+        return String(item.owner).split(',').map(x => x.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
+    function formatItemOwnersLabel(item) {
+      const list = getItemOwnersList(item);
+      if (list.length === 0) return 'Sin asignar';
+      if (list.includes('Todos')) return 'Todos';
+      return list.join(' · ');
+    }
+
+    function itemInvolvesUser(item, userFullName) {
+      if (!userFullName) return true;
+      const target = userFullName.trim().toLowerCase();
+      const owners = getItemOwnersList(item).map(o => o.toLowerCase());
+      if (owners.includes('todos') || owners.includes(target)) return true;
+      if (Array.isArray(item.subtasks)) {
+        return item.subtasks.some(st => (st.owner || '').trim().toLowerCase() === target);
+      }
+      return false;
+    }
+
+    // Helpers de Canales Múltiples
+    function getActivityChannelsList(act) {
+      if (!act) return [];
+      if (Array.isArray(act.channels) && act.channels.length > 0) return act.channels;
+      if (act.channel && String(act.channel).trim()) return [String(act.channel).trim()];
+      return [];
+    }
+
+    function formatActivityChannelsLabel(act) {
+      const list = getActivityChannelsList(act);
+      return list.length > 0 ? list.join(' + ') : 'Sin canal';
+    }
+
+    // Helpers de Toques (Repeticiones multicanal en distintos días)
+    function getActivityTouchesList(act) {
+      return Array.isArray(act && act.touches) ? act.touches.filter(t => t && t.date) : [];
+    }
+
+    function getAllActivityOccurrences(act) {
+      const base = [{
+        date: act.date,
+        touchIndex: 1,
+        totalTouches: 1 + getActivityTouchesList(act).length,
+        channelLabel: formatActivityChannelsLabel(act),
+        isExtraTouch: false
+      }];
+      const extras = getActivityTouchesList(act);
+      extras.forEach((t, idx) => {
+        base.push({
+          date: t.date,
+          touchIndex: idx + 2,
+          totalTouches: 1 + extras.length,
+          channelLabel: t.channel || formatActivityChannelsLabel(act),
+          note: t.note || '',
+          isExtraTouch: true
+        });
+      });
+      return base;
+    }
+
+    function renderMultiOwnerCheckboxes(containerId, checkboxClass, selectedList = ['Todos']) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      const users = getUsers();
+      const selSet = new Set(selectedList && selectedList.length ? selectedList : ['Todos']);
+      const isAll = selSet.has('Todos');
+
+      wrap.innerHTML = `
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border ${isAll ? 'border-[#2d2a26] bg-[#2d2a26] text-[#86dd30]' : 'border-slate-200 bg-slate-50 text-slate-700'} text-xs font-extrabold cursor-pointer transition">
+          <input type="checkbox" class="${checkboxClass}" value="Todos" ${isAll ? 'checked' : ''} onchange="onMultiOwnerCheckboxChange('${containerId}', '${checkboxClass}', 'Todos', this.checked)" />
+          <span>Todos</span>
+        </label>
+        ${users.map(u => {
+          const checked = !isAll && selSet.has(u.fullName);
+          return `
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border ${checked ? 'border-[#86dd30] bg-[#86dd30]/20 text-[#2d2a26]' : 'border-slate-200 bg-white text-slate-700'} text-xs font-semibold cursor-pointer transition">
+              <input type="checkbox" class="${checkboxClass}" value="${escapeHtml(u.fullName)}" ${checked ? 'checked' : ''} onchange="onMultiOwnerCheckboxChange('${containerId}', '${checkboxClass}', '${escapeHtml(u.fullName)}', this.checked)" />
+              <span>${escapeHtml(u.fullName)}</span>
+            </label>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function onMultiOwnerCheckboxChange(containerId, checkboxClass, value, isChecked) {
+      const boxes = Array.from(document.querySelectorAll(`#${containerId} .${checkboxClass}`));
+      let selected = [];
+      if (value === 'Todos' && isChecked) {
+        selected = ['Todos'];
+      } else {
+        selected = boxes
+          .filter(cb => cb.value !== 'Todos' && cb.checked)
+          .map(cb => cb.value);
+        if (selected.length === 0) selected = ['Todos'];
+      }
+      renderMultiOwnerCheckboxes(containerId, checkboxClass, selected);
+    }
+
+    function getSelectedMultiOwners(containerId, checkboxClass) {
+      const boxes = Array.from(document.querySelectorAll(`#${containerId} .${checkboxClass}`));
+      const checked = boxes.filter(cb => cb.checked).map(cb => cb.value);
+      return checked.length > 0 ? checked : ['Todos'];
     }
 
     function getStatusBadgeClasses(status) {
@@ -3596,9 +4165,11 @@
       updateKpis();
       renderWorkspaceRemindersBanner();
       renderRoadmap();
+      renderRoadmapOtros();
       renderEventsTab();
       renderCalendar();
       renderTasksBoard();
+      renderStatsTab();
       refreshIcons();
     }
 
@@ -3709,7 +4280,7 @@
 
       return state.activities
         .filter(a => matchesCountryFilter(a.country, country))
-        .filter(a => partner === 'ALL' || a.partner === partner)
+        .filter(a => partner === 'ALL' || a.partner === partner || (partner === 'GWS' && a.partner === 'Google'))
         .filter(a => axis === 'ALL' || a.axis === axis)
         .filter(a => {
           if (!search) return true;
@@ -3779,11 +4350,11 @@
                             class="cursor-pointer p-3 rounded-2xl border ${getPartnerBadgeClasses(a.partner)} hover:shadow-md transition"
                           >
                             <div class="flex items-center justify-between gap-1 text-[10px] font-bold mb-1">
-                              <span>${getCountryFlag(a.country)} (${escapeHtml(getCountryCodeLabel(a.country))}) · ${escapeHtml(a.partner)}</span>
-                              <span class="px-1.5 py-0.5 rounded bg-white/70 text-[#2d2a26]">${escapeHtml(a.axis)}</span>
+                              <span>${getCountryFlag(a.country)} · ${escapeHtml(a.partner)}</span>
+                              <span class="px-1.5 py-0.5 rounded bg-white/70 text-[#2d2a26]">${escapeHtml(a.axis)}${getActivityTouchesList(a).length > 0 ? ` · ${1 + getActivityTouchesList(a).length} Toques` : ''}</span>
                             </div>
-                            <p class="text-xs font-bold leading-snug text-[#2d2a26]">${escapeHtml(a.title)}</p>
-                            <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[10px] opacity-85">
+                            <p class="text-xs font-extrabold leading-snug text-[#2d2a26]">${escapeHtml(a.title)}</p>
+                            <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[10px] opacity-90">
                               <span>${escapeHtml(a.industry)}</span>
                               <span>${formatShortDate(a.date)}</span>
                             </div>
@@ -3929,6 +4500,131 @@
       setTimeout(cleanup, 1200);
     }
 
+    // ========================================================================
+    // SECCIÓN "OTROS" EN HOJA DE RUTA (INICIATIVAS TRANSVERSALES)
+    // ========================================================================
+    function renderRoadmapOtros() {
+      const container = document.getElementById('roadmap-otros-list');
+      if (!container) return;
+      const list = Array.isArray(state.otros) ? state.otros : [];
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-3">Sin iniciativas cargadas en OTROS. Tocá "+ Agregar en Otros" para sumar acciones continuas (ej: Stock Merch 1H, Compromiso Social).</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const sM = MONTHS_ES[item.startMonth ?? 0] || 'Enero';
+        const eM = MONTHS_ES[item.endMonth ?? 11] || 'Diciembre';
+        const rangeTxt = sM === eM ? sM : `${sM} – ${eM}`;
+        return `
+          <div
+            onclick="openOtroModal('${escapeHtml(item.id)}')"
+            class="cursor-pointer bg-black hover:bg-neutral-900 text-white rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 border border-slate-800 shadow-xs transition"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="px-2.5 py-1 rounded-lg bg-[#86dd30] text-[#2d2a26] font-gp-title text-[10px] font-extrabold shrink-0">
+                ${escapeHtml(rangeTxt)}
+              </span>
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-white truncate">${escapeHtml(item.title)}</p>
+                ${item.notes ? `<p class="text-xs text-white/70 truncate">${escapeHtml(item.notes)}</p>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs shrink-0">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-white font-semibold">${getCountryFlag(item.country || 'AMBOS')}</span>
+              <span class="px-2.5 py-0.5 rounded-full ${getStatusBadgeClasses(item.status || 'En Proceso')} font-bold">${escapeHtml(item.status || 'En Proceso')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      refreshIcons();
+    }
+
+    function openOtroModal(otroId = null) {
+      const modal = document.getElementById('modal-otro');
+      const sSel = document.getElementById('otro-start-month');
+      const eSel = document.getElementById('otro-end-month');
+      const delBtn = document.getElementById('btn-delete-otro');
+      if (!modal || !sSel || !eSel) return;
+
+      const opts = MONTHS_ES.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
+      sSel.innerHTML = opts;
+      eSel.innerHTML = opts;
+
+      document.getElementById('otro-id').value = '';
+      document.getElementById('otro-title').value = '';
+      document.getElementById('otro-notes').value = '';
+      document.getElementById('otro-country').value = 'AMBOS';
+      document.getElementById('otro-status').value = 'En Proceso';
+      sSel.value = '0';
+      eSel.value = '5';
+      if (delBtn) delBtn.classList.add('hidden');
+
+      if (otroId) {
+        const existing = (state.otros || []).find(o => o.id === otroId);
+        if (existing) {
+          document.getElementById('otro-id').value = existing.id;
+          document.getElementById('otro-title').value = existing.title || '';
+          document.getElementById('otro-notes').value = existing.notes || '';
+          document.getElementById('otro-country').value = existing.country || 'AMBOS';
+          document.getElementById('otro-status').value = existing.status || 'En Proceso';
+          sSel.value = String(existing.startMonth ?? 0);
+          eSel.value = String(existing.endMonth ?? 11);
+          if (delBtn) delBtn.classList.remove('hidden');
+        }
+      }
+
+      modal.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeOtroModal() {
+      const modal = document.getElementById('modal-otro');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function handleOtroSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('otro-id').value;
+      const title = document.getElementById('otro-title').value.trim();
+      if (!title) return;
+      const startMonth = parseInt(document.getElementById('otro-start-month').value, 10) || 0;
+      const endMonth = Math.max(startMonth, parseInt(document.getElementById('otro-end-month').value, 10) || 0);
+
+      const payload = {
+        id: id || ('otro-' + Date.now()),
+        title,
+        startMonth,
+        endMonth,
+        country: document.getElementById('otro-country').value,
+        status: document.getElementById('otro-status').value,
+        notes: document.getElementById('otro-notes').value.trim()
+      };
+
+      if (!Array.isArray(state.otros)) state.otros = [];
+      if (id) {
+        const idx = state.otros.findIndex(o => o.id === id);
+        if (idx !== -1) state.otros[idx] = payload;
+      } else {
+        state.otros.push(payload);
+      }
+
+      persistData();
+      closeOtroModal();
+      renderRoadmapOtros();
+      showToast('Iniciativa guardada en bloque OTROS');
+    }
+
+    function deleteCurrentOtro() {
+      const id = document.getElementById('otro-id').value;
+      if (!id) return;
+      state.otros = (state.otros || []).filter(o => o.id !== id);
+      persistData();
+      closeOtroModal();
+      renderRoadmapOtros();
+      showToast('Iniciativa eliminada de OTROS');
+    }
+
 function jumpToCalendarMonth(monthIdx) {
       state.calendarMonth = monthIdx;
       const sel = document.getElementById('cal-month-select');
@@ -3953,7 +4649,7 @@ function jumpToCalendarMonth(monthIdx) {
 
       const filtered = state.activities
         .filter(a => matchesCountryFilter(a.country, fCountry))
-        .filter(a => fPartner === 'ALL' || a.partner === fPartner)
+        .filter(a => fPartner === 'ALL' || a.partner === fPartner || (fPartner === 'GWS' && a.partner === 'Google'))
         .filter(a => fKind === 'ALL' || a.kind === fKind)
         .filter(a => fPaid === 'ALL' || a.paid === fPaid)
         .filter(a => fStatus === 'ALL' || a.status === fStatus)
@@ -3983,23 +4679,34 @@ function jumpToCalendarMonth(monthIdx) {
               <div class="mt-3 space-y-1.5 text-xs text-slate-600">
                 <div class="flex items-center justify-between">
                   <span class="text-slate-400">País &amp; Fecha:</span>
-                  <span class="font-semibold text-[#2d2a26]">${getCountryFlag(a.country)} (${escapeHtml(getCountryCodeLabel(a.country))}) · ${formatShortDate(a.date)}</span>
+                  <span class="font-semibold text-[#2d2a26]">${getCountryFlag(a.country)} · ${formatShortDate(a.date)}</span>
                 </div>
                 <div class="flex items-center justify-between">
                   <span class="text-slate-400">Industria:</span>
                   <span class="font-semibold text-[#2d2a26]">${escapeHtml(a.industry)}</span>
                 </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-slate-400">Formato / Canal:</span>
-                  <span class="font-semibold text-[#2d2a26]">${escapeHtml(a.kind)} · ${escapeHtml(a.channel)}</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400 shrink-0">Formato / Canal:</span>
+                  <span class="font-semibold text-[#2d2a26] text-right">${escapeHtml(a.kind)} · ${escapeHtml(formatActivityChannelsLabel(a))}</span>
                 </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-slate-400">Pauta:</span>
-                  <span class="font-semibold ${a.paid === 'Con Pauta' ? 'text-emerald-700' : 'text-slate-600'}">${escapeHtml(a.paid)}</span>
-                </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-slate-400">Responsable:</span>
-                  <span class="font-semibold text-[#2d2a26]">${escapeHtml(a.owner)}</span>
+                ${getActivityTouchesList(a).length > 0 ? `
+                  <div class="rounded-xl bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-[11px] space-y-0.5">
+                    <span class="font-bold text-[#2d2a26] block">Secuencia (${1 + getActivityTouchesList(a).length} toques):</span>
+                    <span class="block text-slate-600">• Toque 1: ${formatShortDate(a.date)} (${escapeHtml(formatActivityChannelsLabel(a))})</span>
+                    ${getActivityTouchesList(a).map((t, idx) => `
+                      <span class="block text-slate-600">• Toque ${idx + 2}: ${formatShortDate(t.date)} (${escapeHtml(t.channel || 'Canal')})</span>
+                    `).join('')}
+                  </div>
+                ` : ''}
+                ${a.paid && a.paid !== 'No especificado' ? `
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-400">Pauta:</span>
+                    <span class="font-semibold ${a.paid === 'Con Pauta' ? 'text-emerald-700' : 'text-slate-600'}">${escapeHtml(a.paid)}</span>
+                  </div>
+                ` : ''}
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400 shrink-0">Responsables:</span>
+                  <span class="font-semibold text-[#2d2a26] text-right">${escapeHtml(formatItemOwnersLabel(a))}</span>
                 </div>
                 ${a.status === 'Listo' && a.completedBy ? `
                   <div class="flex items-center justify-between text-emerald-800 bg-emerald-50/80 px-2 py-1 rounded-lg">
@@ -4096,15 +4803,69 @@ function jumpToCalendarMonth(monthIdx) {
     // ========================================================================
     // CREAR / EDITAR / ELIMINAR ACTIVIDAD (MODAL)
     // ========================================================================
+    function addActivityTouchRow(touchData = null) {
+      const list = document.getElementById('act-touches-list');
+      if (!list) return;
+      const idx = list.children.length + 2;
+      const row = document.createElement('div');
+      row.className = 'act-touch-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200';
+      const baseDate = document.getElementById('act-date')?.value || '2027-03-18';
+      const tDate = (touchData && touchData.date) ? touchData.date : baseDate;
+      const tChan = (touchData && touchData.channel) ? touchData.channel : 'Emailing / Outbound';
+      const tNote = (touchData && touchData.note) ? touchData.note : '';
+
+      row.innerHTML = `
+        <span class="sm:col-span-2 text-[11px] font-gp-title font-extrabold text-[#2d2a26] px-1">Toque ${idx}</span>
+        <input type="date" class="act-touch-date sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" value="${escapeHtml(tDate)}" required />
+        <select class="act-touch-channel sm:col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
+          <option value="LinkedIn" ${tChan === 'LinkedIn' ? 'selected' : ''}>LinkedIn</option>
+          <option value="Emailing / Outbound" ${tChan === 'Emailing / Outbound' ? 'selected' : ''}>Emailing / Outbound</option>
+          <option value="Evento Presencial" ${tChan === 'Evento Presencial' ? 'selected' : ''}>Evento Presencial</option>
+          <option value="Webinar Online" ${tChan === 'Webinar Online' ? 'selected' : ''}>Webinar Online</option>
+          <option value="Telemarketing" ${tChan === 'Telemarketing' ? 'selected' : ''}>Telemarketing</option>
+        </select>
+        <input type="text" class="act-touch-note sm:col-span-2 px-2 py-1.5 rounded-lg border border-slate-200 text-xs" placeholder="Nota..." value="${escapeHtml(tNote)}" />
+        <button type="button" onclick="this.closest('.act-touch-row').remove(); renumberActivityTouchRows();" class="sm:col-span-1 p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 flex justify-center" title="Quitar toque">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      `;
+      list.appendChild(row);
+      refreshIcons();
+    }
+
+    function renumberActivityTouchRows() {
+      const rows = document.querySelectorAll('#act-touches-list .act-touch-row');
+      rows.forEach((r, i) => {
+        const lbl = r.querySelector('span');
+        if (lbl) lbl.textContent = `Toque ${i + 2}`;
+      });
+    }
+
+    function setSelectedActivityChannels(channelsArr) {
+      const set = new Set(channelsArr && channelsArr.length ? channelsArr : ['LinkedIn']);
+      document.querySelectorAll('#act-channels-group .act-channel-cb').forEach(cb => {
+        cb.checked = set.has(cb.value) || (cb.value === 'LinkedIn' && Array.from(set).some(x => x.includes('LinkedIn'))) || (cb.value === 'Emailing / Outbound' && Array.from(set).some(x => x.includes('Emailing')));
+      });
+    }
+
+    function getSelectedActivityChannels() {
+      const checked = Array.from(document.querySelectorAll('#act-channels-group .act-channel-cb'))
+        .filter(cb => cb.checked)
+        .map(cb => cb.value);
+      return checked.length > 0 ? checked : ['LinkedIn'];
+    }
+
     function openActivityModal(activityId = null, presetDate = null) {
       const modal = document.getElementById('modal-activity');
       const heading = document.getElementById('modal-activity-heading');
       const delBtn = document.getElementById('btn-delete-activity');
       const form = document.getElementById('form-activity');
+      const touchesList = document.getElementById('act-touches-list');
       if (!modal || !form) return;
 
       form.reset();
       document.getElementById('act-id').value = '';
+      if (touchesList) touchesList.innerHTML = '';
 
       if (activityId) {
         const existing = state.activities.find(a => a.id === activityId);
@@ -4113,16 +4874,18 @@ function jumpToCalendarMonth(monthIdx) {
           document.getElementById('act-id').value = existing.id;
           document.getElementById('act-title').value = existing.title || '';
           document.getElementById('act-country').value = existing.country || 'CH';
-          document.getElementById('act-partner').value = existing.partner || 'Google';
+          const mappedPartner = existing.partner === 'Google' ? 'GWS' : (existing.partner || 'GPNET Cross');
+          document.getElementById('act-partner').value = mappedPartner;
           document.getElementById('act-kind').value = existing.kind || 'Evento';
           document.getElementById('act-industry').value = existing.industry || 'Cross / Multi-industria';
-          document.getElementById('act-channel').value = existing.channel || 'LinkedIn';
-          document.getElementById('act-paid').value = existing.paid || 'Con Pauta';
+          setSelectedActivityChannels(getActivityChannelsList(existing));
+          document.getElementById('act-paid').value = existing.paid || 'No especificado';
           document.getElementById('act-axis').value = existing.axis || 'GD';
           document.getElementById('act-date').value = existing.date || '2027-03-15';
-          document.getElementById('act-owner').value = existing.owner || 'Anabella Manini';
+          renderMultiOwnerCheckboxes('act-owners-checkboxes', 'act-owner-cb', getItemOwnersList(existing));
           document.getElementById('act-status').value = existing.status || 'Pendiente';
           document.getElementById('act-notes').value = existing.notes || '';
+          getActivityTouchesList(existing).forEach(t => addActivityTouchRow(t));
           if (delBtn) delBtn.classList.remove('hidden');
         }
       } else {
@@ -4130,9 +4893,9 @@ function jumpToCalendarMonth(monthIdx) {
         if (delBtn) delBtn.classList.add('hidden');
         const defaultDate = presetDate || `2027-${String(state.calendarMonth + 1).padStart(2, '0')}-15`;
         document.getElementById('act-date').value = defaultDate;
-        if (state.currentUser) {
-          document.getElementById('act-owner').value = state.currentUser.fullName;
-        }
+        setSelectedActivityChannels(['LinkedIn']);
+        document.getElementById('act-paid').value = 'No especificado';
+        renderMultiOwnerCheckboxes('act-owners-checkboxes', 'act-owner-cb', ['Todos']);
       }
 
       modal.classList.remove('hidden');
@@ -4150,6 +4913,14 @@ function jumpToCalendarMonth(monthIdx) {
       const title = document.getElementById('act-title').value.trim();
       if (!title) return;
 
+      const selectedChannels = getSelectedActivityChannels();
+      const selectedOwners = getSelectedMultiOwners('act-owners-checkboxes', 'act-owner-cb');
+      const touches = Array.from(document.querySelectorAll('#act-touches-list .act-touch-row')).map(row => ({
+        date: row.querySelector('.act-touch-date')?.value || '',
+        channel: row.querySelector('.act-touch-channel')?.value || 'Emailing / Outbound',
+        note: row.querySelector('.act-touch-note')?.value.trim() || ''
+      })).filter(t => t.date);
+
       const payload = {
         id: id || ('act-' + Date.now()),
         title,
@@ -4157,11 +4928,14 @@ function jumpToCalendarMonth(monthIdx) {
         partner: document.getElementById('act-partner').value,
         kind: document.getElementById('act-kind').value,
         industry: document.getElementById('act-industry').value,
-        channel: document.getElementById('act-channel').value,
-        paid: document.getElementById('act-paid').value,
+        channels: selectedChannels,
+        channel: selectedChannels.join(' + '),
+        paid: document.getElementById('act-paid').value || 'No especificado',
         axis: document.getElementById('act-axis').value,
         date: document.getElementById('act-date').value,
-        owner: document.getElementById('act-owner').value,
+        owners: selectedOwners,
+        owner: selectedOwners.join(', '),
+        touches,
         status: document.getElementById('act-status').value,
         notes: document.getElementById('act-notes').value.trim()
       };
@@ -4280,9 +5054,18 @@ function jumpToCalendarMonth(monthIdx) {
       const startOffset = (firstDayJs + 6) % 7;
       const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-      const monthActivities = state.activities
-        .filter(a => getMonthFromDate(a.date) === month)
+      const countryActivities = state.activities
         .filter(a => matchesCountryFilter(a.country, state.calendarCountry));
+
+      // Expandir ocurrencias (fecha principal + toques adicionales en otros días)
+      const monthOccurrences = [];
+      countryActivities.forEach(a => {
+        getAllActivityOccurrences(a).forEach(occ => {
+          if (getMonthFromDate(occ.date) === month) {
+            monthOccurrences.push({ act: a, occ });
+          }
+        });
+      });
 
       const cells = [];
 
@@ -4294,7 +5077,7 @@ function jumpToCalendarMonth(monthIdx) {
       // Días del mes
       for (let day = 1; day <= daysInMonth; day++) {
         const dateIso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const dayActs = monthActivities.filter(a => a.date === dateIso);
+        const dayItems = monthOccurrences.filter(item => item.occ.date === dateIso);
 
         cells.push(`
           <div
@@ -4307,16 +5090,18 @@ function jumpToCalendarMonth(monthIdx) {
                 <span class="hide-on-share opacity-0 group-hover:opacity-100 text-[10px] font-bold text-[#5ea31d] transition">+ Crear</span>
               </div>
               <div class="space-y-1">
-                ${dayActs.map(a => `
+                ${dayItems.map(({ act: a, occ }) => `
                   <div
                     onclick="event.stopPropagation(); openActivityModal('${escapeHtml(a.id)}')"
                     class="px-2 py-1 rounded-lg border text-[10px] leading-tight font-semibold ${getPartnerBadgeClasses(a.partner)} hover:shadow-xs transition"
-                    title="${escapeHtml(a.title)} (${escapeHtml(a.partner)} - ${escapeHtml(a.owner)})"
+                    title="${escapeHtml(a.title)} (${escapeHtml(a.partner)} - ${escapeHtml(formatItemOwnersLabel(a))})"
                   >
-                    <div class="flex items-center justify-between gap-1 font-bold text-[9px] opacity-80">
+                    <div class="flex items-center justify-between gap-1 font-bold text-[9px] opacity-90">
                       <span>${a.country === 'CH' ? '🇨🇱 CL' : a.country === 'MX' ? '🇲🇽 MX' : '🌎 CL/MX'} · ${escapeHtml(a.partner)}</span>
+                      ${occ.totalTouches > 1 ? `<span>T${occ.touchIndex}/${occ.totalTouches}</span>` : ''}
                     </div>
-                    <p class="truncate mt-0.5">${escapeHtml(a.title)}</p>
+                    <p class="truncate mt-0.5 font-extrabold">${escapeHtml(a.title)}</p>
+                    ${occ.totalTouches > 1 ? `<p class="truncate text-[9px] opacity-85">↳ ${escapeHtml(occ.channelLabel)}</p>` : ''}
                   </div>
                 `).join('')}
               </div>
@@ -4395,22 +5180,54 @@ function jumpToCalendarMonth(monthIdx) {
       renderTasksBoard();
     }
 
+    function addNewTaskSubitemRow() {
+      const container = document.getElementById('new-task-subitems-list');
+      if (!container) return;
+      const users = getUsers();
+      const row = document.createElement('div');
+      row.className = 'new-task-subitem-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200';
+      row.innerHTML = `
+        <select class="subitem-owner sm:col-span-4 px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-bold bg-white">
+          ${users.map(u => `<option value="${escapeHtml(u.fullName)}">${escapeHtml(u.fullName)}</option>`).join('')}
+        </select>
+        <input type="text" class="subitem-text sm:col-span-7 px-3 py-2 rounded-lg border border-slate-200 text-xs" placeholder="¿Qué tiene que hacer esta persona? (ej: Armar piezas)" />
+        <button type="button" onclick="this.closest('.new-task-subitem-row').remove()" class="sm:col-span-1 p-1.5 rounded-lg text-slate-400 hover:text-red-600 flex justify-center" title="Quitar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      `;
+      container.appendChild(row);
+      refreshIcons();
+    }
+
     function handleNewTaskSubmit(e) {
       e.preventDefault();
       const titleInput = document.getElementById('task-title');
-      const ownerInput = document.getElementById('task-owner');
       const countryInput = document.getElementById('task-country');
       const dueInput = document.getElementById('task-due');
+      const subitemsWrap = document.getElementById('new-task-subitems-list');
 
       const title = titleInput.value.trim();
       if (!title) return;
 
+      const selectedOwners = getSelectedMultiOwners('task-owners-checkboxes', 'task-owner-cb');
+      const subtasks = Array.from(document.querySelectorAll('#new-task-subitems-list .new-task-subitem-row'))
+        .map((row, idx) => ({
+          id: 'sub-' + Date.now() + '-' + idx,
+          owner: row.querySelector('.subitem-owner')?.value || '',
+          text: row.querySelector('.subitem-text')?.value.trim() || '',
+          done: false
+        }))
+        .filter(st => st.text);
+
+      // Si hay subtareas con responsables específicos y estaba marcado "Todos", sumar esos dueños también
       const newTask = {
         id: 'tsk-' + Date.now(),
         title,
-        owner: ownerInput.value,
+        owners: selectedOwners,
+        owner: selectedOwners.join(', '),
+        subtasks,
         country: countryInput.value,
-        dueDate: dueInput.value || '', // Opcional
+        dueDate: dueInput.value || '',
         status: 'Pendiente',
         comments: []
       };
@@ -4418,11 +5235,55 @@ function jumpToCalendarMonth(monthIdx) {
       state.tasks.unshift(newTask);
       titleInput.value = '';
       dueInput.value = '';
+      if (subitemsWrap) subitemsWrap.innerHTML = '';
+      renderMultiOwnerCheckboxes('task-owners-checkboxes', 'task-owner-cb', ['Todos']);
 
       persistData();
       updateKpis();
       renderTasksBoard();
-      showToast('Pendiente asignado a ' + newTask.owner);
+      showToast('Tarea creada para ' + formatItemOwnersLabel(newTask));
+    }
+
+    function toggleTaskSubitem(taskId, subId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task || !Array.isArray(task.subtasks)) return;
+      const sub = task.subtasks.find(s => s.id === subId);
+      if (!sub) return;
+      sub.done = !sub.done;
+      persistData();
+      renderTasksBoard();
+    }
+
+    function addSubtaskToExistingTask(e, taskId) {
+      e.preventDefault();
+      const ownerSel = document.getElementById('add-sub-owner-' + taskId);
+      const textInp = document.getElementById('add-sub-text-' + taskId);
+      if (!ownerSel || !textInp) return;
+      const text = textInp.value.trim();
+      if (!text) return;
+
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      if (!Array.isArray(task.subtasks)) task.subtasks = [];
+      task.subtasks.push({
+        id: 'sub-' + Date.now(),
+        owner: ownerSel.value,
+        text,
+        done: false
+      });
+
+      // Asegurar que el responsable figure en la tarea si no estaba en "Todos"
+      const currentOwners = getItemOwnersList(task);
+      if (!currentOwners.includes('Todos') && !currentOwners.includes(ownerSel.value)) {
+        currentOwners.push(ownerSel.value);
+        task.owners = currentOwners;
+        task.owner = currentOwners.join(', ');
+      }
+
+      textInp.value = '';
+      persistData();
+      renderTasksBoard();
+      showToast('Acción agregada para ' + ownerSel.value);
     }
 
     function formatCurrentTimestamp() {
@@ -4445,7 +5306,7 @@ function jumpToCalendarMonth(monthIdx) {
       if (!task) return;
       task.status = newStatus;
       if (newStatus === 'Listo') {
-        task.completedBy = state.currentUser ? state.currentUser.fullName : (task.owner || 'Equipo');
+        task.completedBy = state.currentUser ? state.currentUser.fullName : formatItemOwnersLabel(task);
         task.completedAt = formatCurrentTimestamp();
       } else {
         delete task.completedBy;
@@ -4485,7 +5346,7 @@ function jumpToCalendarMonth(monthIdx) {
       const stamp = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
       task.comments.push({
-        author: state.currentUser ? state.currentUser.fullName : task.owner,
+        author: state.currentUser ? state.currentUser.fullName : formatItemOwnersLabel(task),
         date: stamp,
         text
       });
@@ -4505,8 +5366,9 @@ function jumpToCalendarMonth(monthIdx) {
       const toggleLbl = document.getElementById('btn-toggle-completed-label');
       if (!colPendiente || !colProceso) return;
 
+      const users = getUsers();
       const byOwner = state.tasks.filter(t =>
-        state.taskOwnerFilter === 'ALL' || t.owner === state.taskOwnerFilter
+        state.taskOwnerFilter === 'ALL' || itemInvolvesUser(t, state.taskOwnerFilter)
       );
 
       const groups = {
@@ -4536,47 +5398,104 @@ function jumpToCalendarMonth(monthIdx) {
 
       const renderCard = t => {
         const comments = Array.isArray(t.comments) ? t.comments : [];
+        const subtasks = Array.isArray(t.subtasks) ? t.subtasks : [];
+        const ownersList = getItemOwnersList(t);
+        const doneCount = subtasks.filter(s => s.done).length;
+
         return `
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+          <div class="bg-white rounded-3xl p-5 border-2 border-slate-200/90 hover:border-[#86dd30] shadow-sm transition space-y-4">
+            <!-- Cabecera tarjeta -->
             <div class="flex items-start justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-slate-700">
-                ${getCountryFlag(t.country)}
-              </span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">
+                  ${getCountryFlag(t.country)}
+                </span>
+                ${t.dueDate ? `
+                  <span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
+                    Vence: ${formatShortDate(t.dueDate)}
+                  </span>
+                ` : `
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-400 text-xs">Sin fecha límite</span>
+                `}
+              </div>
               <button
                 type="button"
                 onclick="deleteTask('${escapeHtml(t.id)}')"
-                class="text-slate-300 hover:text-red-500 transition"
+                class="p-1.5 rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50 transition"
                 title="Eliminar pendiente"
               >
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
 
-            <p class="text-sm font-bold text-[#2d2a26] leading-snug">${escapeHtml(t.title)}</p>
+            <!-- Título principal -->
+            <p class="text-base font-extrabold text-[#2d2a26] leading-snug">${escapeHtml(t.title)}</p>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-              <span class="inline-flex items-center gap-1 font-semibold text-[#2d2a26]">
-                <i data-lucide="user" class="w-3.5 h-3.5 text-[#5ea31d]"></i>
-                ${escapeHtml(t.owner)}
-              </span>
-              ${t.dueDate ? `
-                <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-medium">
-                  Vence: ${formatShortDate(t.dueDate)}
+            <!-- Propietarios / Responsables asignados -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-400 mr-1">Responsables:</span>
+              ${ownersList.map(ow => `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${ow === 'Todos' ? 'bg-[#2d2a26] text-[#86dd30]' : 'bg-[#86dd30]/25 text-[#2d2a26]'} text-xs font-extrabold">
+                  <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                  ${escapeHtml(ow)}
                 </span>
+              `).join('')}
+            </div>
+
+            <!-- División de acciones por usuario dentro de la misma tarea -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-gp-title font-extrabold text-[#2d2a26]">
+                  División por Usuario ${subtasks.length > 0 ? `(${doneCount}/${subtasks.length})` : ''}
+                </span>
+              </div>
+
+              ${subtasks.length > 0 ? `
+                <div class="space-y-2">
+                  ${subtasks.map(sub => `
+                    <label class="flex items-start gap-2.5 p-2 rounded-xl bg-white border border-slate-200/80 cursor-pointer hover:border-[#86dd30] transition">
+                      <input
+                        type="checkbox"
+                        ${sub.done ? 'checked' : ''}
+                        onchange="toggleTaskSubitem('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}')"
+                        class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#2d2a26]"
+                      />
+                      <div class="text-xs leading-snug flex-1">
+                        <span class="inline-block px-2 py-0.5 rounded-md bg-[#2d2a26] text-[#86dd30] font-bold text-[11px] mr-1.5">${escapeHtml(sub.owner)}</span>
+                        <span class="${sub.done ? 'line-through text-slate-400' : 'text-slate-800 font-semibold'}">${escapeHtml(sub.text)}</span>
+                      </div>
+                    </label>
+                  `).join('')}
+                </div>
               ` : `
-                <span class="text-[11px] text-slate-400">Sin fecha límite</span>
+                <p class="text-xs text-slate-400 italic">Podés asignar abajo qué hace cada persona dentro de esta tarea.</p>
               `}
+
+              <form onsubmit="addSubtaskToExistingTask(event, '${escapeHtml(t.id)}')" class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 pt-1">
+                <select id="add-sub-owner-${escapeHtml(t.id)}" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-white">
+                  ${users.map(u => `<option value="${escapeHtml(u.fullName)}">${escapeHtml(u.fullName)}</option>`).join('')}
+                </select>
+                <input
+                  id="add-sub-text-${escapeHtml(t.id)}"
+                  type="text"
+                  placeholder="Agregar acción para esta persona..."
+                  class="flex-1 min-w-[140px] px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#86dd30]"
+                />
+                <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#2d2a26] text-[#86dd30] text-xs font-bold shrink-0">
+                  + Sumar
+                </button>
+              </form>
             </div>
 
             <!-- Selector rápido de estado -->
-            <div class="pt-2 border-t border-slate-100 flex items-center gap-1">
+            <div class="pt-2 border-t border-slate-100 flex items-center gap-1.5">
               ${['Pendiente', 'En Proceso', 'Listo'].map(st => `
                 <button
                   type="button"
                   onclick="changeTaskStatus('${escapeHtml(t.id)}', '${st}')"
-                  class="flex-1 py-1 rounded-lg text-[10px] font-bold transition ${
+                  class="flex-1 py-2 rounded-xl text-xs font-extrabold transition ${
                     t.status === st
-                      ? 'bg-[#2d2a26] text-[#86dd30]'
+                      ? 'bg-[#2d2a26] text-[#86dd30] shadow-xs'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }"
                 >
@@ -4585,39 +5504,41 @@ function jumpToCalendarMonth(monthIdx) {
               `).join('')}
             </div>
 
-            <!-- Sección de Comentarios -->
-            <div class="pt-2 border-t border-slate-100 space-y-2">
-              <div class="flex items-center gap-1 text-[11px] font-bold text-slate-500">
-                <i data-lucide="message-square" class="w-3 h-3"></i>
-                <span>Comentarios (${comments.length})</span>
+            <!-- Sección de Comentarios Amplia y Legible -->
+            <div class="pt-3 border-t border-slate-200/80 space-y-2.5">
+              <div class="flex items-center justify-between text-xs font-extrabold text-[#2d2a26]">
+                <span class="inline-flex items-center gap-1.5">
+                  <i data-lucide="message-square" class="w-4 h-4 text-[#5ea31d]"></i>
+                  <span>Comentarios (${comments.length})</span>
+                </span>
               </div>
 
               ${comments.length > 0 ? `
-                <div class="space-y-1.5 max-h-32 overflow-y-auto pr-1">
+                <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
                   ${comments.map(c => `
-                    <div class="bg-slate-50 rounded-xl px-2.5 py-1.5 text-[11px]">
-                      <div class="flex items-center justify-between text-[10px] text-slate-400">
-                        <strong class="text-slate-700">${escapeHtml(c.author)}</strong>
+                    <div class="bg-amber-50/60 border border-amber-200/70 rounded-2xl px-3.5 py-2.5">
+                      <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                        <strong class="text-[#2d2a26] font-extrabold">${escapeHtml(c.author)}</strong>
                         <span>${escapeHtml(c.date)}</span>
                       </div>
-                      <p class="text-slate-700 mt-0.5 leading-snug">${escapeHtml(c.text)}</p>
+                      <p class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(c.text)}</p>
                     </div>
                   `).join('')}
                 </div>
               ` : ''}
 
-              <form onsubmit="addTaskComment(event, '${escapeHtml(t.id)}')" class="flex items-center gap-1.5">
-                <input
+              <form onsubmit="addTaskComment(event, '${escapeHtml(t.id)}')" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <textarea
                   id="comment-input-${escapeHtml(t.id)}"
-                  type="text"
-                  placeholder="Escribir comentario..."
-                  class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#86dd30]"
-                />
+                  rows="2"
+                  placeholder="Escribir comentario amplio y claro..."
+                  class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#86dd30]"
+                ></textarea>
                 <button
                   type="submit"
-                  class="px-2.5 py-1.5 rounded-xl bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] text-[11px] font-bold transition"
+                  class="px-4 py-2.5 rounded-xl bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] text-xs font-extrabold transition shrink-0"
                 >
-                  Enviar
+                  Comentar
                 </button>
               </form>
             </div>
@@ -4626,23 +5547,23 @@ function jumpToCalendarMonth(monthIdx) {
       };
 
       const renderCompletedCard = t => {
-        const who = t.completedBy || t.owner || 'Equipo';
+        const who = t.completedBy || formatItemOwnersLabel(t);
         const when = t.completedAt || (t.dueDate ? formatShortDate(t.dueDate) : 'Fecha no registrada');
         const comments = Array.isArray(t.comments) ? t.comments : [];
         return `
           <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-bold text-slate-700">
+              <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-xs font-bold text-slate-700">
                 ${getCountryFlag(t.country)}
               </span>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
                 ✓ Listo
               </span>
             </div>
 
             <p class="text-sm font-bold text-slate-800 leading-snug">${escapeHtml(t.title)}</p>
 
-            <div class="rounded-xl bg-white border border-emerald-200/80 p-2.5 text-[11px] space-y-1">
+            <div class="rounded-xl bg-white border border-emerald-200/80 p-3 text-xs space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-slate-400">Completado por:</span>
                 <strong class="text-[#2d2a26]">${escapeHtml(who)}</strong>
@@ -4652,20 +5573,20 @@ function jumpToCalendarMonth(monthIdx) {
                 <strong class="text-emerald-800">${escapeHtml(when)}</strong>
               </div>
               <div class="flex items-center justify-between gap-2">
-                <span class="text-slate-400">Asignado a:</span>
-                <span class="text-slate-600 font-medium">${escapeHtml(t.owner)}</span>
+                <span class="text-slate-400">Responsables:</span>
+                <span class="text-slate-700 font-semibold">${escapeHtml(formatItemOwnersLabel(t))}</span>
               </div>
             </div>
 
             ${comments.length > 0 ? `
-              <p class="text-[11px] text-slate-500">Último comentario: <em>"${escapeHtml(comments[comments.length - 1].text)}"</em></p>
+              <p class="text-xs text-slate-600 bg-white p-2.5 rounded-xl border border-slate-200">Último comentario: <em>"${escapeHtml(comments[comments.length - 1].text)}"</em></p>
             ` : ''}
 
             <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onclick="changeTaskStatus('${escapeHtml(t.id)}', 'Pendiente')"
-                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-[#86dd30] text-[10px] font-bold text-slate-700 transition"
+                class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#86dd30] text-xs font-bold text-slate-700 transition"
               >
                 Reabrir tarea
               </button>
@@ -4675,7 +5596,7 @@ function jumpToCalendarMonth(monthIdx) {
                 class="text-slate-400 hover:text-red-500 transition p-1"
                 title="Eliminar del historial"
               >
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
           </div>
@@ -4693,7 +5614,6 @@ function jumpToCalendarMonth(monthIdx) {
 
       refreshIcons();
     }
-
 
     // ========================================================================
     // RECORDATORIOS AL ENTRAR AL ESPACIO + ESTADÍSTICAS POST-EVENTO
@@ -4737,7 +5657,7 @@ function jumpToCalendarMonth(monthIdx) {
 
       state.tasks.forEach(t => {
         if (!isTaskDueSoonOrOverdue(t)) return;
-        if (currentName && (t.owner || '').trim().toLowerCase() !== currentName) return;
+        if (currentName && !itemInvolvesUser(t, currentName)) return;
         const dueDay = parseIsoDateToDayNumber(t.dueDate);
         const when = dueDay === todayDay ? 'vence HOY' : 'vence MAÑANA';
         items.push({ id: t.id, title: t.title, date: t.dueDate, when, kind: 'Tarea' });
@@ -4746,7 +5666,7 @@ function jumpToCalendarMonth(monthIdx) {
       state.activities.forEach(a => {
         if (a.status === 'Listo' || !a.date) return;
         if (!isDueTodayOrTomorrow(a.date)) return;
-        if (currentName && (a.owner || '').trim().toLowerCase() !== currentName) return;
+        if (currentName && !itemInvolvesUser(a, currentName)) return;
         const dueDay = parseIsoDateToDayNumber(a.date);
         const when = dueDay === todayDay ? 'es HOY' : 'es MAÑANA';
         items.push({ id: a.id, title: a.title, date: a.date, when, kind: a.kind || 'Actividad' });
@@ -4761,14 +5681,14 @@ function jumpToCalendarMonth(monthIdx) {
       if (todayDay === null) return [];
 
       return state.activities.filter(a => {
-        if (a.stats && (a.stats.resumen || a.stats.asistentes || a.stats.leads || a.stats.mqls || a.stats.pipeline)) {
+        if (a.stats && (a.stats.resumen || a.stats.asistentes || a.stats.leads || a.stats.prospectos || a.stats.invitados || a.stats.envios || a.stats.mqls || a.stats.pipeline)) {
           return false;
         }
         const evDay = parseIsoDateToDayNumber(a.date);
         if (evDay === null) return false;
         if (evDay > todayDay) return false;
         if (!currentName) return true;
-        return (a.owner || '').trim().toLowerCase() === currentName;
+        return itemInvolvesUser(a, currentName);
       });
     }
 
@@ -4900,7 +5820,13 @@ function jumpToCalendarMonth(monthIdx) {
       }
 
       const st = act.stats || {};
+      document.getElementById('stat-invitados').value = st.invitados || '';
+      document.getElementById('stat-confirmados').value = st.confirmados || '';
       document.getElementById('stat-asistentes').value = st.asistentes || '';
+      document.getElementById('stat-envios').value = st.envios || '';
+      document.getElementById('stat-apertura').value = st.apertura || '';
+      document.getElementById('stat-respuestas').value = st.respuestas || '';
+      document.getElementById('stat-prospectos').value = st.prospectos || '';
       document.getElementById('stat-leads').value = st.leads || '';
       document.getElementById('stat-mqls').value = st.mqls || '';
       document.getElementById('stat-pipeline').value = st.pipeline || '';
@@ -4945,7 +5871,13 @@ function jumpToCalendarMonth(monthIdx) {
       }
 
       act.stats = {
+        invitados: document.getElementById('stat-invitados').value.trim(),
+        confirmados: document.getElementById('stat-confirmados').value.trim(),
         asistentes: document.getElementById('stat-asistentes').value.trim(),
+        envios: document.getElementById('stat-envios').value.trim(),
+        apertura: document.getElementById('stat-apertura').value.trim(),
+        respuestas: document.getElementById('stat-respuestas').value.trim(),
+        prospectos: document.getElementById('stat-prospectos').value.trim(),
         leads: document.getElementById('stat-leads').value.trim(),
         mqls: document.getElementById('stat-mqls').value.trim(),
         pipeline: document.getElementById('stat-pipeline').value.trim(),
@@ -4964,6 +5896,717 @@ function jumpToCalendarMonth(monthIdx) {
       showToast('Estadísticas guardadas en "' + act.title + '"');
     }
 
+
+    // ========================================================================
+    // TAB 5: REPORTE COMPLETO (CRONOGRAMA, DESGLOSES, PROMEDIOS Y CONSOLIDADO P3)
+    // ========================================================================
+    function parseNumericMetric(raw) {
+      if (raw === null || raw === undefined || raw === '') return 0;
+      const cleaned = String(raw).replace(/\./g, '').replace(/,/g, '.');
+      const match = cleaned.match(/(\d+(\.\d+)?)/);
+      return match ? parseFloat(match[1]) : 0;
+    }
+
+    function ensureReportMonthSelectors(fromId, toId) {
+      const fSel = document.getElementById(fromId);
+      const tSel = document.getElementById(toId);
+      if (!fSel || !tSel) return { mFrom: 0, mTo: 11 };
+
+      if (fSel.options.length === 0) {
+        fSel.innerHTML = MONTHS_ES.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
+        fSel.value = '0';
+      }
+      if (tSel.options.length === 0) {
+        tSel.innerHTML = MONTHS_ES.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
+        tSel.value = '11';
+      }
+
+      let mFrom = parseInt(fSel.value, 10);
+      let mTo = parseInt(tSel.value, 10);
+      if (isNaN(mFrom)) mFrom = 0;
+      if (isNaN(mTo)) mTo = 11;
+      if (mTo < mFrom) {
+        mTo = mFrom;
+        tSel.value = String(mTo);
+      }
+      return { mFrom, mTo };
+    }
+
+    function computeReportMetrics(activitiesList, mFrom, mTo) {
+      const weeksCount = Math.max(1, ((mTo - mFrom + 1) * 4.33));
+
+      let totalPlanned = activitiesList.length;
+      let totalDone = 0;
+      let totalTouches = 0;
+
+      const byAxis = {
+        ALL: { label: 'Total Cronograma', done: 0, planned: 0, leads: 0, prospectos: 0 },
+        GD: { label: 'Generación de Demanda', done: 0, planned: 0, leads: 0, prospectos: 0 },
+        POS: { label: 'Posicionamiento / Branding', done: 0, planned: 0, leads: 0, prospectos: 0 },
+        RELAC: { label: 'Relacionamiento', done: 0, planned: 0, leads: 0, prospectos: 0 },
+        TRANSV: { label: 'Transversal / Otros', done: 0, planned: 0, leads: 0, prospectos: 0 }
+      };
+
+      let totalInvitados = 0;
+      let totalConfirmados = 0;
+      let totalAsistentes = 0;
+      let eventsWithAttendance = 0;
+
+      let totalEnvios = 0;
+      let totalRespuestas = 0;
+      let aperturaSum = 0;
+      let aperturaCount = 0;
+      let campaignsWithEnvios = 0;
+      let leadsFromCampaigns = 0;
+
+      let totalProspectos = 0;
+      let totalLeads = 0;
+      let totalMqls = 0;
+      let totalPipeline = 0;
+      let activitiesWithLeads = 0;
+
+      activitiesList.forEach(a => {
+        const isDone = a.status === 'Listo';
+        if (isDone) totalDone++;
+        totalTouches += getAllActivityOccurrences(a).length;
+
+        const st = a.stats || {};
+        const inv = parseNumericMetric(st.invitados);
+        const conf = parseNumericMetric(st.confirmados);
+        const asist = parseNumericMetric(st.asistentes);
+        const env = parseNumericMetric(st.envios);
+        const aper = parseNumericMetric(st.apertura);
+        const resp = parseNumericMetric(st.respuestas);
+        const prosp = parseNumericMetric(st.prospectos);
+        const leads = parseNumericMetric(st.leads);
+        const mqls = parseNumericMetric(st.mqls);
+        const pipe = parseNumericMetric(st.pipeline);
+
+        const axKey = byAxis[a.axis] ? a.axis : 'TRANSV';
+        byAxis.ALL.planned++;
+        if (isDone) byAxis.ALL.done++;
+        byAxis.ALL.leads += leads;
+        byAxis.ALL.prospectos += prosp;
+
+        byAxis[axKey].planned++;
+        if (isDone) byAxis[axKey].done++;
+        byAxis[axKey].leads += leads;
+        byAxis[axKey].prospectos += prosp;
+
+        if (inv > 0 || conf > 0 || asist > 0) eventsWithAttendance++;
+        totalInvitados += inv;
+        totalConfirmados += conf;
+        totalAsistentes += asist;
+
+        if (env > 0) {
+          campaignsWithEnvios++;
+          leadsFromCampaigns += leads;
+        }
+        totalEnvios += env;
+        totalRespuestas += resp;
+        if (aper > 0) {
+          aperturaSum += aper;
+          aperturaCount++;
+        }
+
+        if (leads > 0) activitiesWithLeads++;
+        totalProspectos += prosp;
+        totalLeads += leads;
+        totalMqls += mqls;
+        totalPipeline += pipe;
+      });
+
+      const avgLeadsPerWeek = totalLeads / weeksCount;
+      const avgLeadsPerActivity = totalPlanned > 0 ? (totalLeads / totalPlanned) : 0;
+      const avgLeadsPerDone = totalDone > 0 ? (totalLeads / totalDone) : 0;
+      const avgProspectosPerActivity = totalPlanned > 0 ? (totalProspectos / totalPlanned) : 0;
+
+      const evBase = Math.max(1, eventsWithAttendance);
+      const avgInvitados = eventsWithAttendance > 0 ? (totalInvitados / evBase) : 0;
+      const avgConfirmados = eventsWithAttendance > 0 ? (totalConfirmados / evBase) : 0;
+      const avgAsistentes = eventsWithAttendance > 0 ? (totalAsistentes / evBase) : 0;
+
+      const avgOpenRate = aperturaCount > 0 ? (aperturaSum / aperturaCount) : 0;
+      const responseRateEnviosVsLeads = totalEnvios > 0 ? ((leadsFromCampaigns / totalEnvios) * 100) : 0;
+      const responseRateRespVsEnvios = totalEnvios > 0 ? ((totalRespuestas / totalEnvios) * 100) : 0;
+
+      return {
+        totalPlanned,
+        totalDone,
+        totalTouches,
+        byAxis,
+        totalInvitados,
+        totalConfirmados,
+        totalAsistentes,
+        eventsWithAttendance,
+        avgInvitados,
+        avgConfirmados,
+        avgAsistentes,
+        totalEnvios,
+        totalRespuestas,
+        avgOpenRate,
+        responseRateEnviosVsLeads,
+        responseRateRespVsEnvios,
+        leadsFromCampaigns,
+        totalProspectos,
+        totalLeads,
+        totalMqls,
+        totalPipeline,
+        avgLeadsPerWeek,
+        avgLeadsPerActivity,
+        avgLeadsPerDone,
+        avgProspectosPerActivity
+      };
+    }
+
+    function openReportDrilldown(filterKey) {
+      const panel = document.getElementById('report-drilldown-panel');
+      const titleEl = document.getElementById('report-drilldown-title');
+      const contentEl = document.getElementById('report-drilldown-content');
+      if (!panel || !titleEl || !contentEl) return;
+
+      const list = window.__lastFilteredReportList || [];
+      let subset = list;
+      let heading = 'Detalle General del Cronograma';
+
+      if (filterKey === 'GD') {
+        subset = list.filter(a => a.axis === 'GD');
+        heading = 'Desglose · Generación de Demanda (Prospectos y Leads por Acción)';
+      } else if (filterKey === 'POS') {
+        subset = list.filter(a => a.axis === 'POS');
+        heading = 'Desglose · Posicionamiento / Branding';
+      } else if (filterKey === 'RELAC') {
+        subset = list.filter(a => a.axis === 'RELAC');
+        heading = 'Desglose · Relacionamiento';
+      } else if (filterKey === 'TRANSV') {
+        subset = list.filter(a => a.axis === 'TRANSV' || !['GD', 'POS', 'RELAC'].includes(a.axis));
+        heading = 'Desglose · Transversal / Interno';
+      } else if (filterKey === 'LEADS') {
+        subset = list.filter(a => parseNumericMetric(a.stats?.leads) > 0 || parseNumericMetric(a.stats?.prospectos) > 0 || a.axis === 'GD');
+        heading = 'Desglose · Leads y Prospectos por Evento / Campaña';
+      }
+
+      titleEl.textContent = `${heading} (${subset.length} acciones)`;
+
+      const sumProsp = subset.reduce((acc, a) => acc + parseNumericMetric(a.stats?.prospectos), 0);
+      const sumLeads = subset.reduce((acc, a) => acc + parseNumericMetric(a.stats?.leads), 0);
+      const sumAsist = subset.reduce((acc, a) => acc + parseNumericMetric(a.stats?.asistentes), 0);
+      const sumEnv = subset.reduce((acc, a) => acc + parseNumericMetric(a.stats?.envios), 0);
+
+      contentEl.innerHTML = subset.length === 0
+        ? `<p class="text-xs text-slate-500 italic py-2">No hay actividades registradas en esta categoría para el filtro elegido.</p>`
+        : `
+          <table class="min-w-full text-left text-xs border-collapse bg-white rounded-xl overflow-hidden">
+            <thead>
+              <tr class="bg-slate-200/80 text-slate-700 font-gp-title text-[10px]">
+                <th class="px-3 py-2">Actividad / Evento</th>
+                <th class="px-3 py-2">Estado</th>
+                <th class="px-3 py-2">País / Fecha</th>
+                <th class="px-3 py-2">Inv / Conf / Asist</th>
+                <th class="px-3 py-2">Envíos / Apert.</th>
+                <th class="px-3 py-2">Prospectos</th>
+                <th class="px-3 py-2">Leads</th>
+                <th class="px-3 py-2 text-right">Cargar</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${subset.map(a => {
+                const st = a.stats || {};
+                const invTxt = (st.invitados || st.confirmados || st.asistentes)
+                  ? `${st.invitados || 0} / ${st.confirmados || 0} / ${st.asistentes || 0}`
+                  : '—';
+                const envTxt = st.envios
+                  ? `${st.envios}${st.apertura ? ` (${st.apertura}%)` : ''}`
+                  : '—';
+                return `
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-bold text-[#2d2a26]">${escapeHtml(a.title)}</td>
+                    <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${getStatusBadgeClasses(a.status)}">${escapeHtml(a.status)}</span></td>
+                    <td class="px-3 py-2 text-slate-600">${getCountryFlag(a.country)} · ${formatShortDate(a.date)}</td>
+                    <td class="px-3 py-2 font-semibold">${escapeHtml(invTxt)}</td>
+                    <td class="px-3 py-2 font-semibold">${escapeHtml(envTxt)}</td>
+                    <td class="px-3 py-2 font-bold text-slate-800">${escapeHtml(st.prospectos || '0')}</td>
+                    <td class="px-3 py-2 font-extrabold text-emerald-700">${escapeHtml(st.leads || '0')}</td>
+                    <td class="px-3 py-2 text-right">
+                      <button type="button" onclick="openPostEventStatsModal('${escapeHtml(a.id)}', true)" class="px-2 py-1 rounded bg-[#86dd30]/30 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-[10px]">Editar</button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+            <tfoot>
+              <tr class="bg-[#2d2a26] text-white font-extrabold">
+                <td class="px-3 py-2" colspan="3">TOTAL DESGLOSE (${subset.filter(x => x.status === 'Listo').length} realizadas de ${subset.length})</td>
+                <td class="px-3 py-2">Asist: ${sumAsist.toLocaleString('es-AR')}</td>
+                <td class="px-3 py-2">Envíos: ${sumEnv.toLocaleString('es-AR')}</td>
+                <td class="px-3 py-2">${sumProsp.toLocaleString('es-AR')} prosp.</td>
+                <td class="px-3 py-2 text-[#86dd30]">${sumLeads.toLocaleString('es-AR')} leads</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        `;
+
+      panel.classList.remove('hidden');
+    }
+
+    function closeReportDrilldown() {
+      const panel = document.getElementById('report-drilldown-panel');
+      if (panel) panel.classList.add('hidden');
+    }
+
+    function renderStatsTab() {
+      const axisWrap = document.getElementById('report-axis-summary');
+      const kpisGrid = document.getElementById('stats-kpis-grid');
+      const partnerChart = document.getElementById('chart-by-partner');
+      const monthChart = document.getElementById('chart-by-month');
+      const statusCountryChart = document.getElementById('chart-status-country');
+      const channelsChart = document.getElementById('chart-channels-paid');
+      const tableWrap = document.getElementById('stats-events-table');
+      if (!axisWrap || !kpisGrid || !partnerChart || !monthChart || !statusCountryChart || !channelsChart || !tableWrap) return;
+
+      const { mFrom, mTo } = ensureReportMonthSelectors('stats-month-from', 'stats-month-to');
+      const fCountry = document.getElementById('stats-filter-country')?.value || 'ALL';
+      const fPartner = document.getElementById('stats-filter-partner')?.value || 'ALL';
+
+      const monthRangeLbl = document.getElementById('chart-month-range-lbl');
+      if (monthRangeLbl) monthRangeLbl.textContent = `${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]} 2027`;
+
+      const list = state.activities
+        .filter(a => {
+          const m = getMonthFromDate(a.date);
+          return m >= mFrom && m <= mTo;
+        })
+        .filter(a => matchesCountryFilter(a.country, fCountry))
+        .filter(a => fPartner === 'ALL' || a.partner === fPartner || (fPartner === 'GWS' && a.partner === 'Google'))
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      window.__lastFilteredReportList = list;
+      const met = computeReportMetrics(list, mFrom, mTo);
+
+      // 1. Tarjetas interactivas "tantas de tantas" por Eje / Tipo (al hacer clic abre el desglose)
+      const axisCards = [
+        { key: 'ALL', title: 'Actividades Realizadas', done: met.byAxis.ALL.done, planned: met.byAxis.ALL.planned, sub: 'Clic para abrir cronograma', dark: true },
+        { key: 'GD', title: 'Generación Demanda', done: met.byAxis.GD.done, planned: met.byAxis.GD.planned, sub: `${met.byAxis.GD.prospectos} prosp. · ${met.byAxis.GD.leads} leads` },
+        { key: 'POS', title: 'Posicionamiento / Brand.', done: met.byAxis.POS.done, planned: met.byAxis.POS.planned, sub: 'Clic para ver detalle' },
+        { key: 'RELAC', title: 'Relacionamiento', done: met.byAxis.RELAC.done, planned: met.byAxis.RELAC.planned, sub: 'Clic para ver detalle' },
+        { key: 'TRANSV', title: 'Transversal / Otros', done: met.byAxis.TRANSV.done, planned: met.byAxis.TRANSV.planned, sub: 'Clic para ver detalle' }
+      ];
+
+      axisWrap.innerHTML = axisCards.map(c => `
+        <button
+          type="button"
+          onclick="openReportDrilldown('${c.key}')"
+          class="text-left rounded-2xl p-4 border-2 transition shadow-2xs ${
+            c.dark
+              ? 'bg-[#2d2a26] border-[#2d2a26] text-white hover:border-[#86dd30]'
+              : 'bg-slate-50 border-slate-200 hover:border-[#86dd30] hover:bg-white text-[#2d2a26]'
+          }"
+        >
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-gp-title font-bold ${c.dark ? 'text-[#86dd30]' : 'text-slate-500'}">${c.title}</span>
+            <i data-lucide="chevron-down-circle" class="w-3.5 h-3.5 ${c.dark ? 'text-[#86dd30]' : 'text-slate-400'}"></i>
+          </div>
+          <p class="text-2xl font-gp-title font-extrabold mt-1">
+            ${c.done} <span class="text-sm font-semibold opacity-70">de ${c.planned}</span>
+          </p>
+          <p class="text-[11px] mt-1 ${c.dark ? 'text-white/75' : 'text-slate-600 font-semibold'}">${c.sub}</p>
+        </button>
+      `).join('');
+
+      // 2. KPIs de Totales y Promedios
+      const kpis = [
+        {
+          label: 'Total Prospectos',
+          value: met.totalProspectos.toLocaleString('es-AR'),
+          sub: `Prom: ${met.avgProspectosPerActivity.toFixed(1)} por actividad`,
+          clickKey: 'LEADS'
+        },
+        {
+          label: 'Total Leads',
+          value: met.totalLeads.toLocaleString('es-AR'),
+          sub: `Prom: ${met.avgLeadsPerWeek.toFixed(1)}/sem · ${met.avgLeadsPerActivity.toFixed(1)}/act.`,
+          clickKey: 'LEADS'
+        },
+        {
+          label: 'Asistentes / Invitados',
+          value: `${met.totalAsistentes.toLocaleString('es-AR')} / ${met.totalInvitados.toLocaleString('es-AR')}`,
+          sub: `Prom. evento: ${met.avgAsistentes.toFixed(1)} asist. (${met.avgConfirmados.toFixed(1)} conf.)`
+        },
+        {
+          label: 'Envíos vs. Leads',
+          value: `${met.totalEnvios.toLocaleString('es-AR')} → ${met.leadsFromCampaigns.toLocaleString('es-AR')}`,
+          sub: `Conv. envío a lead: ${met.responseRateEnviosVsLeads.toFixed(2)}%`
+        },
+        {
+          label: 'Ratio Apertura / Response',
+          value: `${met.avgOpenRate.toFixed(1)}% apert.`,
+          sub: `Response rate envíos: ${met.responseRateRespVsEnvios.toFixed(2)}%`
+        },
+        {
+          label: 'MQLs / Reuniones',
+          value: met.totalMqls.toLocaleString('es-AR'),
+          sub: `Pipeline: ${met.totalPipeline > 0 ? 'USD ' + met.totalPipeline.toLocaleString('es-AR') : '—'}`
+        },
+        {
+          label: 'Promedio Leads x Realizada',
+          value: met.avgLeadsPerDone.toFixed(1),
+          sub: `Sobre ${met.totalDone} actividades listas`
+        },
+        {
+          label: 'Promedio Invitados x Evento',
+          value: met.avgInvitados.toFixed(1),
+          sub: `Confirmados prom: ${met.avgConfirmados.toFixed(1)}`
+        }
+      ];
+
+      kpisGrid.innerHTML = kpis.map(k => `
+        <div
+          ${k.clickKey ? `onclick="openReportDrilldown('${k.clickKey}')"` : ''}
+          class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs ${k.clickKey ? 'cursor-pointer hover:border-[#86dd30]' : ''}"
+        >
+          <p class="text-[10px] font-gp-title font-bold text-slate-400">${k.label}</p>
+          <p class="text-lg font-gp-title font-extrabold text-[#2d2a26] mt-1">${k.value}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${k.sub}</p>
+        </div>
+      `).join('');
+
+      // 3. Gráfico por Partner
+      const partnerKeys = ['GPNET Cross', 'Cloud', 'GWS', 'Datadog', 'Oracle', 'Interno'];
+      const partnerStats = partnerKeys.map(pk => {
+        const items = list.filter(a => a.partner === pk || (pk === 'GWS' && a.partner === 'Google'));
+        const done = items.filter(a => a.status === 'Listo').length;
+        const leads = items.reduce((acc, a) => acc + parseNumericMetric(a.stats?.leads), 0);
+        return { name: pk, done, count: items.length, leads, color: getPartnerHexColor(pk) };
+      });
+      const maxPartnerCount = Math.max(1, ...partnerStats.map(p => p.count));
+
+      partnerChart.innerHTML = partnerStats.map(p => {
+        const pct = Math.round((p.count / maxPartnerCount) * 100);
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="inline-flex items-center gap-2 text-[#2d2a26]">
+                <span class="w-3 h-3 rounded-sm border border-black/20" style="background-color: ${p.color};"></span>
+                ${escapeHtml(p.name)}
+              </span>
+              <span class="text-slate-600">${p.done}/${p.count} real. · <strong>${p.leads} leads</strong></span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full rounded-full transition-all" style="width: ${pct}%; background-color: ${p.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 4. Gráfico Evolución Mensual en el rango mFrom..mTo
+      const visibleMonths = [];
+      for (let m = mFrom; m <= mTo; m++) visibleMonths.push(m);
+      const monthCounts = visibleMonths.map(mIdx => {
+        const mItems = list.filter(a => getMonthFromDate(a.date) === mIdx);
+        const leads = mItems.reduce((acc, a) => acc + parseNumericMetric(a.stats?.leads), 0);
+        return { mIdx, count: mItems.length, leads };
+      });
+      const maxMonthVal = Math.max(1, ...monthCounts.map(x => x.count));
+
+      monthChart.innerHTML = monthCounts.map(item => {
+        const hPct = item.count === 0 ? 4 : Math.max(16, Math.round((item.count / maxMonthVal) * 100));
+        return `
+          <div class="flex-1 flex flex-col items-center justify-end h-full gap-1">
+            <span class="text-[10px] font-extrabold text-[#2d2a26]">${item.count > 0 ? item.count : ''}</span>
+            <div
+              class="w-full rounded-t-lg transition-all ${item.count > 0 ? 'bg-[#86dd30]' : 'bg-slate-200'}"
+              style="height: ${hPct}%;"
+              title="${MONTHS_ES[item.mIdx]}: ${item.count} acciones · ${item.leads} leads"
+            ></div>
+            <span class="text-[10px] font-bold text-slate-500">${MONTHS_ES[item.mIdx].slice(0, 3)}</span>
+          </div>
+        `;
+      }).join('');
+
+      // 5. Embudo de Eventos & Campañas
+      const confRate = met.totalInvitados > 0 ? Math.round((met.totalConfirmados / met.totalInvitados) * 100) : 0;
+      const asistRate = met.totalConfirmados > 0 ? Math.round((met.totalAsistentes / met.totalConfirmados) * 100) : 0;
+
+      statusCountryChart.innerHTML = `
+        <div class="space-y-2 text-xs">
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-slate-600">1. Invitados Totales</span>
+            <strong class="text-sm text-[#2d2a26]">${met.totalInvitados.toLocaleString('es-AR')}</strong>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-slate-600">2. Confirmados (${confRate}% de inv.)</span>
+            <strong class="text-sm text-[#2d2a26]">${met.totalConfirmados.toLocaleString('es-AR')}</strong>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-slate-600">3. Asistentes Reales (${asistRate}% de conf.)</span>
+            <strong class="text-sm text-[#2d2a26]">${met.totalAsistentes.toLocaleString('es-AR')}</strong>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
+            <span class="font-bold text-amber-950">4. Prospectos Generados</span>
+            <strong class="text-sm text-amber-950">${met.totalProspectos.toLocaleString('es-AR')}</strong>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#86dd30]/25 border border-[#86dd30]">
+            <span class="font-extrabold text-[#2d2a26]">5. Leads Generados</span>
+            <strong class="text-sm font-extrabold text-[#2d2a26]">${met.totalLeads.toLocaleString('es-AR')}</strong>
+          </div>
+        </div>
+      `;
+
+      // 6. Participación por Eje y Mercado
+      const clCount = list.filter(a => a.country === 'CH' || a.country === 'AMBOS').length;
+      const mxCount = list.filter(a => a.country === 'MX' || a.country === 'AMBOS').length;
+      const axisBars = [
+        { name: 'Generación de Demanda (GD)', val: met.byAxis.GD.planned, done: met.byAxis.GD.done },
+        { name: 'Posicionamiento / Branding (POS)', val: met.byAxis.POS.planned, done: met.byAxis.POS.done },
+        { name: 'Relacionamiento (RELAC)', val: met.byAxis.RELAC.planned, done: met.byAxis.RELAC.done },
+        { name: 'Transversal / Interno', val: met.byAxis.TRANSV.planned, done: met.byAxis.TRANSV.done }
+      ];
+      const maxAx = Math.max(1, ...axisBars.map(x => x.val));
+
+      channelsChart.innerHTML = `
+        <div class="space-y-2.5">
+          ${axisBars.map(b => `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span>${b.name}</span>
+                <span>${b.done} de ${b.val}</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-[#2d2a26]" style="width: ${Math.round((b.val / maxAx) * 100)}%;"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-bold">🇨🇱 Chile (CL)</span>
+            <span class="text-sm font-gp-title font-extrabold text-[#2d2a26]">${clCount}</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-bold">🇲🇽 México (MX)</span>
+            <span class="text-sm font-gp-title font-extrabold text-[#2d2a26]">${mxCount}</span>
+          </div>
+        </div>
+      `;
+
+      // 7. Tabla completa actividad por actividad con sumatoria al pie
+      tableWrap.innerHTML = list.length === 0
+        ? `<p class="p-6 text-xs text-slate-400 italic text-center">No hay actividades en el rango de meses y filtros seleccionados.</p>`
+        : `
+          <table class="min-w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 font-gp-title text-[10px] text-slate-600">
+                <th class="px-4 py-3">Actividad / Evento</th>
+                <th class="px-3 py-3">Eje</th>
+                <th class="px-3 py-3">Partner</th>
+                <th class="px-3 py-3">País / Fecha</th>
+                <th class="px-3 py-3">Inv / Conf / Asist</th>
+                <th class="px-3 py-3">Envíos / Apert.</th>
+                <th class="px-3 py-3">Prospectos</th>
+                <th class="px-3 py-3">Leads</th>
+                <th class="px-3 py-3 text-right">Métricas</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${list.map(a => {
+                const st = a.stats || {};
+                const invTxt = (st.invitados || st.confirmados || st.asistentes)
+                  ? `${st.invitados || 0} / ${st.confirmados || 0} / ${st.asistentes || 0}`
+                  : '—';
+                const envTxt = st.envios
+                  ? `${st.envios}${st.apertura ? ` (${st.apertura}%)` : ''}`
+                  : '—';
+                return `
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-bold text-[#2d2a26]">
+                      ${escapeHtml(a.title)}
+                      <span class="block text-[10px] font-normal text-slate-400">${escapeHtml(a.status)}</span>
+                    </td>
+                    <td class="px-3 py-3 font-bold text-slate-600">${escapeHtml(a.axis)}</td>
+                    <td class="px-3 py-3">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${getPartnerBadgeClasses(a.partner)}">${escapeHtml(a.partner)}</span>
+                    </td>
+                    <td class="px-3 py-3 text-slate-600">${getCountryFlag(a.country)} · ${formatShortDate(a.date)}</td>
+                    <td class="px-3 py-3 font-semibold">${escapeHtml(invTxt)}</td>
+                    <td class="px-3 py-3 font-semibold">${escapeHtml(envTxt)}</td>
+                    <td class="px-3 py-3 font-bold">${escapeHtml(st.prospectos || '0')}</td>
+                    <td class="px-3 py-3 font-extrabold text-emerald-700">${escapeHtml(st.leads || '0')}</td>
+                    <td class="px-3 py-3 text-right">
+                      <button
+                        type="button"
+                        onclick="openPostEventStatsModal('${escapeHtml(a.id)}', true)"
+                        class="px-2.5 py-1 rounded-lg bg-[#86dd30]/25 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-[11px] transition"
+                      >
+                        ${a.stats ? 'Editar' : '+ Cargar'}
+                      </button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+            <tfoot>
+              <tr class="bg-[#2d2a26] text-white font-extrabold text-xs">
+                <td class="px-4 py-3" colspan="4">SUMATORIA TOTAL (${met.totalDone} realizadas de ${met.totalPlanned} planificadas)</td>
+                <td class="px-3 py-3">${met.totalInvitados} / ${met.totalConfirmados} / ${met.totalAsistentes}</td>
+                <td class="px-3 py-3">${met.totalEnvios} env. (${met.avgOpenRate.toFixed(1)}%)</td>
+                <td class="px-3 py-3">${met.totalProspectos}</td>
+                <td class="px-3 py-3 text-[#86dd30]">${met.totalLeads}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        `;
+
+      refreshIcons();
+    }
+
+    // ========================================================================
+    // REPORTE CONSOLIDADO GLOBAL PUNTO3 (TODAS LAS EMPRESAS JUNTAS)
+    // ========================================================================
+    function togglePunto3ConsolidatedReport(forceState = null) {
+      const panel = document.getElementById('p3-consolidated-panel');
+      if (!panel) return;
+      const shouldShow = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !shouldShow);
+      if (shouldShow) {
+        const compSel = document.getElementById('p3-rep-company');
+        if (compSel) {
+          const visibleComps = state.companies.filter(c => userHasAccessToCompany(state.currentUser, c));
+          compSel.innerHTML = `<option value="ALL">Todas las Empresas (${visibleComps.length})</option>` +
+            visibleComps.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+        }
+        ensureReportMonthSelectors('p3-rep-month-from', 'p3-rep-month-to');
+        renderPunto3ConsolidatedReport();
+      }
+      refreshIcons();
+    }
+
+    function renderPunto3ConsolidatedReport() {
+      const body = document.getElementById('p3-consolidated-body');
+      if (!body) return;
+
+      const selectedCompId = document.getElementById('p3-rep-company')?.value || 'ALL';
+      const selectedCountry = document.getElementById('p3-rep-country')?.value || 'ALL';
+      const { mFrom, mTo } = ensureReportMonthSelectors('p3-rep-month-from', 'p3-rep-month-to');
+
+      const visibleComps = state.companies.filter(c => userHasAccessToCompany(state.currentUser, c));
+      const targetComps = selectedCompId === 'ALL'
+        ? visibleComps
+        : visibleComps.filter(c => c.id === selectedCompId);
+
+      const allItems = [];
+      const companySummaries = [];
+
+      targetComps.forEach(comp => {
+        let compActs = [];
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.PLAN_PREFIX + comp.id);
+          if (raw) {
+            compActs = JSON.parse(raw);
+          } else if (comp.id === 'gpnet') {
+            compActs = JSON.parse(JSON.stringify(INITIAL_GPNET_ACTIVITIES));
+          }
+        } catch (e) {}
+
+        const filteredCompActs = compActs
+          .filter(a => {
+            const m = getMonthFromDate(a.date);
+            return m >= mFrom && m <= mTo;
+          })
+          .filter(a => matchesCountryFilter(a.country, selectedCountry))
+          .map(a => ({ ...a, __companyName: comp.name, __companyId: comp.id }));
+
+        allItems.push(...filteredCompActs);
+        const cMet = computeReportMetrics(filteredCompActs, mFrom, mTo);
+        companySummaries.push({ company: comp, metrics: cMet });
+      });
+
+      const tot = computeReportMetrics(allItems, mFrom, mTo);
+
+      body.innerHTML = `
+        <!-- Tarjetas Consolidadas Punto3 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="bg-white rounded-2xl p-4 border-2 border-[#195150] shadow-xs">
+            <p class="text-[10px] font-bold uppercase text-[#195150]">Total Acciones Punto3</p>
+            <p class="text-2xl font-p3-title font-bold text-[#195150] mt-1">${tot.totalDone} <span class="text-xs font-normal text-slate-500">de ${tot.totalPlanned}</span></p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${targetComps.length} ${targetComps.length === 1 ? 'empresa' : 'empresas'} incluidas</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+            <p class="text-[10px] font-bold uppercase text-slate-500">Generación Demanda</p>
+            <p class="text-2xl font-p3-title font-bold text-[#195150] mt-1">${tot.byAxis.GD.done} <span class="text-xs font-normal text-slate-500">de ${tot.byAxis.GD.planned}</span></p>
+            <p class="text-[11px] text-slate-600 font-semibold mt-0.5">${tot.totalProspectos} prosp. · ${tot.totalLeads} leads</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+            <p class="text-[10px] font-bold uppercase text-slate-500">Posicionamiento</p>
+            <p class="text-2xl font-p3-title font-bold text-[#195150] mt-1">${tot.byAxis.POS.done} <span class="text-xs font-normal text-slate-500">de ${tot.byAxis.POS.planned}</span></p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Branding y visibilidad</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+            <p class="text-[10px] font-bold uppercase text-slate-500">Relacionamiento</p>
+            <p class="text-2xl font-p3-title font-bold text-[#195150] mt-1">${tot.byAxis.RELAC.done} <span class="text-xs font-normal text-slate-500">de ${tot.byAxis.RELAC.planned}</span></p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Fidelización y C-Level</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+            <p class="text-[10px] font-bold uppercase text-slate-500">Promedios Consolidados</p>
+            <p class="text-lg font-p3-title font-bold text-[#195150] mt-1">${tot.avgLeadsPerWeek.toFixed(1)} <span class="text-xs font-normal text-slate-500">leads/sem</span></p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${tot.totalAsistentes} asist. · ${tot.avgOpenRate.toFixed(1)}% apert.</p>
+          </div>
+        </div>
+
+        <!-- Comparativa por Empresa dentro de Punto3 -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-p3-title text-xs font-bold text-[#195150]">Desglose Consolidado por Cliente (${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]} 2027)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                  <th class="px-4 py-3">Empresa</th>
+                  <th class="px-3 py-3">Realizadas / Planif.</th>
+                  <th class="px-3 py-3">GD</th>
+                  <th class="px-3 py-3">POS</th>
+                  <th class="px-3 py-3">RELAC</th>
+                  <th class="px-3 py-3">Asistentes</th>
+                  <th class="px-3 py-3">Prospectos</th>
+                  <th class="px-3 py-3">Leads</th>
+                  <th class="px-3 py-3">Prom. Leads/Sem</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${companySummaries.map(({ company, metrics }) => `
+                  <tr class="hover:bg-slate-50 cursor-pointer" onclick="enterClient('${escapeHtml(company.id)}')">
+                    <td class="px-4 py-3 font-bold text-[#195150]">${escapeHtml(company.name)}</td>
+                    <td class="px-3 py-3 font-extrabold">${metrics.totalDone} de ${metrics.totalPlanned}</td>
+                    <td class="px-3 py-3">${metrics.byAxis.GD.done}/${metrics.byAxis.GD.planned}</td>
+                    <td class="px-3 py-3">${metrics.byAxis.POS.done}/${metrics.byAxis.POS.planned}</td>
+                    <td class="px-3 py-3">${metrics.byAxis.RELAC.done}/${metrics.byAxis.RELAC.planned}</td>
+                    <td class="px-3 py-3 font-semibold">${metrics.totalAsistentes.toLocaleString('es-AR')}</td>
+                    <td class="px-3 py-3 font-semibold">${metrics.totalProspectos.toLocaleString('es-AR')}</td>
+                    <td class="px-3 py-3 font-extrabold text-emerald-700">${metrics.totalLeads.toLocaleString('es-AR')}</td>
+                    <td class="px-3 py-3 font-semibold">${metrics.avgLeadsPerWeek.toFixed(1)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+              <tfoot>
+                <tr class="bg-[#195150] text-white font-bold">
+                  <td class="px-4 py-3">TOTAL AGENCIA PUNTO3</td>
+                  <td class="px-3 py-3">${tot.totalDone} de ${tot.totalPlanned}</td>
+                  <td class="px-3 py-3">${tot.byAxis.GD.done}/${tot.byAxis.GD.planned}</td>
+                  <td class="px-3 py-3">${tot.byAxis.POS.done}/${tot.byAxis.POS.planned}</td>
+                  <td class="px-3 py-3">${tot.byAxis.RELAC.done}/${tot.byAxis.RELAC.planned}</td>
+                  <td class="px-3 py-3">${tot.totalAsistentes.toLocaleString('es-AR')}</td>
+                  <td class="px-3 py-3">${tot.totalProspectos.toLocaleString('es-AR')}</td>
+                  <td class="px-3 py-3 text-[#00C5BB]">${tot.totalLeads.toLocaleString('es-AR')}</td>
+                  <td class="px-3 py-3">${tot.avgLeadsPerWeek.toFixed(1)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      `;
+    }
 
     // ========================================================================
     // SINCRONIZACIÓN MULTI-PC (NUBE FIREBASE REST + RESPALDO JSON)
@@ -5041,12 +6684,15 @@ function jumpToCalendarMonth(monthIdx) {
       const companies = state.companies && state.companies.length ? state.companies : DEFAULT_COMPANIES;
       const plans = {};
       const tasks = {};
+      const otros = {};
       companies.forEach(c => {
         try {
           const pRaw = localStorage.getItem(STORAGE_KEYS.PLAN_PREFIX + c.id);
           const tRaw = localStorage.getItem(STORAGE_KEYS.TASKS_PREFIX + c.id);
+          const oRaw = localStorage.getItem(STORAGE_KEYS.OTROS_PREFIX + c.id);
           if (pRaw) plans[c.id] = JSON.parse(pRaw);
           if (tRaw) tasks[c.id] = JSON.parse(tRaw);
+          if (oRaw) otros[c.id] = JSON.parse(oRaw);
         } catch (e) {}
       });
       return {
@@ -5055,7 +6701,8 @@ function jumpToCalendarMonth(monthIdx) {
         users: getUsers(),
         companies,
         plans,
-        tasks
+        tasks,
+        otros
       };
     }
 
@@ -5079,6 +6726,13 @@ function jumpToCalendarMonth(monthIdx) {
         Object.keys(snapshot.tasks).forEach(cid => {
           if (Array.isArray(snapshot.tasks[cid])) {
             localStorage.setItem(STORAGE_KEYS.TASKS_PREFIX + cid, JSON.stringify(snapshot.tasks[cid]));
+          }
+        });
+      }
+      if (snapshot.otros && typeof snapshot.otros === 'object') {
+        Object.keys(snapshot.otros).forEach(cid => {
+          if (Array.isArray(snapshot.otros[cid])) {
+            localStorage.setItem(STORAGE_KEYS.OTROS_PREFIX + cid, JSON.stringify(snapshot.otros[cid]));
           }
         });
       }
@@ -5110,6 +6764,12 @@ function jumpToCalendarMonth(monthIdx) {
         state.tasks = rawTsk ? JSON.parse(rawTsk) : (cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_TASKS)) : []);
       } catch (e) {
         state.tasks = [];
+      }
+      try {
+        const rawOtros = localStorage.getItem(STORAGE_KEYS.OTROS_PREFIX + cid);
+        state.otros = rawOtros ? JSON.parse(rawOtros) : (cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_OTROS)) : []);
+      } catch (e) {
+        state.otros = [];
       }
     }
 
@@ -5392,6 +7052,9 @@ function jumpToCalendarMonth(monthIdx) {
 
       const fStats = document.getElementById('form-post-event-stats');
       if (fStats) fStats.addEventListener('submit', handlePostEventStatsSubmit);
+
+      const fOtro = document.getElementById('form-otro');
+      if (fOtro) fOtro.addEventListener('submit', handleOtroSubmit);
 
       // Restaurar sesión activa si existe
       try {
