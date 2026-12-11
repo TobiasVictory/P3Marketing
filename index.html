@@ -644,6 +644,18 @@
 
         <!-- Derecha: Manual Adjunto + Tagline + Usuario + Botón Crear -->
         <div class="flex items-center gap-3">
+          <!-- Botón para volver al Agente IA / Configuración de la empresa activa -->
+          <button
+            type="button"
+            id="btn-edit-active-company-ai"
+            onclick="openEditCompanyModal(state.activeCompanyId)"
+            class="hidden px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white items-center gap-1.5 border border-white/15 transition"
+            title="Volver al Agente IA o modificar países, líneas, canales, comerciales y colores de esta empresa"
+          >
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#86dd30]"></i>
+            <span class="hidden sm:inline">Agente IA / Config</span>
+          </button>
+
           <!-- Botón para abrir Manual de Marca si la empresa tiene uno cargado -->
           <button
             type="button"
@@ -799,11 +811,11 @@
         </div>
       </div>
 
-      <!-- Resumen KPI Rápido (se oculta en modo compartir calendario) -->
+      <!-- Resumen KPI Rápido (adaptable a los mercados de la empresa activa) -->
       <div id="gpnet-kpi-bar" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6 hide-on-share">
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
           <div>
-            <p id="kpi-total-label" class="text-[11px] font-gp-title font-bold text-slate-400">Total Acciones 2026</p>
+            <p id="kpi-total-label" class="text-[11px] font-gp-title font-bold text-slate-400">Total Acciones</p>
             <p id="kpi-total" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-[#86dd30]/20 text-[#2d2a26] flex items-center justify-center">
@@ -813,18 +825,18 @@
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
           <div>
-            <p class="text-[11px] font-gp-title font-bold text-slate-400">Chile (CH)</p>
+            <p id="kpi-market-1-label" class="text-[11px] font-gp-title font-bold text-slate-400">Mercado 1</p>
             <p id="kpi-ch" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">🇨🇱 CH</span>
+          <span id="kpi-market-1-badge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">M1</span>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
           <div>
-            <p class="text-[11px] font-gp-title font-bold text-slate-400">México (MX)</p>
+            <p id="kpi-market-2-label" class="text-[11px] font-gp-title font-bold text-slate-400">Mercado 2</p>
             <p id="kpi-mx" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">🇲🇽 MX</span>
+          <span id="kpi-market-2-badge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">M2</span>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
@@ -957,28 +969,8 @@
           </div>
         </div>
 
-        <!-- Leyenda de Partners (Colores exactos) -->
-        <div class="flex flex-wrap items-center gap-2.5 text-xs px-1">
-          <span class="font-gp-title font-bold text-slate-500">Referencias:</span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-extrabold border partner-gpnet-cross shadow-2xs">
-            GPNET Cross
-          </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-extrabold border partner-cloud shadow-2xs">
-            Cloud
-          </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-extrabold border partner-gws shadow-2xs">
-            GWS
-          </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-extrabold border partner-datadog shadow-2xs">
-            Datadog
-          </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-extrabold border partner-oracle shadow-2xs">
-            Oracle
-          </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold border partner-interno">
-            Interno / Comms
-          </span>
-        </div>
+        <!-- Leyenda Dinámica de Líneas / Partners de la Empresa Activa -->
+        <div id="roadmap-legend-bar" class="flex flex-wrap items-center gap-2.5 text-xs px-1"></div>
 
         <!-- Contenedor Dinámico Hoja de Ruta -->
         <div id="roadmap-container"></div>
@@ -1084,8 +1076,8 @@
         <!-- Lista de Eventos y Campañas Creados -->
         <div id="events-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-        <!-- Radar de Eventos de la Industria 2027 (Chile & México) -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <!-- Radar de Eventos de la Industria (Solo visible en GPNET o si la empresa tiene radar) -->
+        <div id="industry-radar-section" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div>
               <span class="text-[11px] font-gp-title font-bold text-[#2d2a26] bg-[#86dd30]/30 px-2.5 py-0.5 rounded-full">Referencia Anual</span>
@@ -1137,11 +1129,9 @@
               Hoy
             </button>
 
-            <!-- Filtro País del Calendario -->
-            <div class="inline-flex rounded-xl bg-slate-100 p-1 ml-1">
+            <!-- Filtro País / Mercado del Calendario (Dinámico por Empresa) -->
+            <div id="cal-country-filter-group" class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 ml-1">
               <button type="button" data-cal-country="ALL" onclick="setCalendarCountry('ALL')" class="cal-country-btn px-3 py-1 rounded-lg text-xs font-bold bg-[#2d2a26] text-white">Todos</button>
-              <button type="button" data-cal-country="CH" onclick="setCalendarCountry('CH')" class="cal-country-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-600">🇨🇱 CH</button>
-              <button type="button" data-cal-country="MX" onclick="setCalendarCountry('MX')" class="cal-country-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-600">🇲🇽 MX</button>
             </div>
           </div>
 
@@ -1723,7 +1713,7 @@
 
             <!-- Partner (Colores oficiales) -->
             <div class="sm:col-span-4">
-              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Partner / Marca *</label>
+              <label id="act-partner-label" class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Partner / Marca *</label>
               <select id="act-partner" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none focus:border-[#86dd30] transition">
                 <option value="GPNET Cross">🟢 GPNET Cross</option>
                 <option value="Cloud">🟡 Cloud</option>
@@ -2105,94 +2095,253 @@
   </div>
 
   <!-- ========================================================================
-       MODAL: CREAR NUEVA EMPRESA CON MANUAL DE MARCA OPCIONAL (PUNTO 3)
+       MODAL: CREAR / CONFIGURAR NUEVA EMPRESA CON ASISTENTE IA DE ESTRUCTURA
        ======================================================================== -->
-  <div id="modal-company" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto font-p3-body">
-    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-[#00C5BB]/40 overflow-hidden my-8">
-      <div class="bg-[#195150] text-white px-6 py-4 flex items-center justify-between border-b-2 border-[#00C5BB]">
-        <div>
-          <span class="text-[10px] uppercase tracking-widest text-[#00C5BB] font-bold">Punto3 Marketing</span>
-          <h3 class="font-p3-title text-sm font-bold">Nueva Empresa &amp; Branding</h3>
+  <div id="modal-company" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto font-p3-body">
+    <div class="bg-white rounded-[28px] max-w-3xl w-full shadow-2xl border border-[#00C5BB]/40 overflow-hidden my-6">
+      <div class="bg-[#195150] text-white px-6 py-4 flex items-center justify-between border-b-4 border-[#00C5BB]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-[#00C5BB]/20 border border-[#00C5BB]/40 text-[#00C5BB] flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase tracking-widest text-[#00C5BB] font-bold">Punto3 Marketing · Arquitecto de Cuenta</span>
+            <h3 id="modal-company-title" class="font-p3-title text-sm sm:text-base font-bold">Crear Empresa a Medida</h3>
+          </div>
         </div>
-        <button type="button" onclick="closeNewCompanyModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20">
+        <button type="button" onclick="closeNewCompanyModal()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <form id="form-new-company" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-bold uppercase tracking-wider text-[#195150] mb-1">Nombre de la Empresa *</label>
+      <form id="form-new-company" class="p-6 space-y-5 max-h-[84vh] overflow-y-auto bg-slate-50/50">
+        <input type="hidden" id="comp-edit-id" value="" />
+
+        <!-- BLOQUE IA CONVERSACIONAL: DICTÁS O ESCRIBÍS, EL AGENTE DETECTA FALTANTES, PREGUNTA Y PERMITE RE-AJUSTAR -->
+        <div class="rounded-2xl bg-gradient-to-br from-[#195150] via-[#154544] to-[#0f3332] text-white p-5 border-2 border-[#00C5BB] shadow-lg space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#00C5BB] text-[#195150] text-[10px] font-extrabold uppercase tracking-wider">Agente IA · Arquitecto</span>
+              <h4 id="ai-agent-heading" class="font-p3-title text-xs sm:text-sm font-bold text-white">Contame por audio o texto cómo es la empresa</h4>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#00C5BB] cursor-pointer">
+              <input id="comp-ai-seed-plan" type="checkbox" checked class="rounded border-white/30 text-[#00C5BB]" />
+              <span>Crear acciones iniciales</span>
+            </label>
+          </div>
+
+          <!-- Historial conversacional del Agente IA (detecta qué falta y te lo pregunta) -->
+          <div id="ai-chat-thread" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+            <div class="rounded-xl bg-black/25 border border-white/15 px-3.5 py-2.5 text-xs text-white/90 leading-relaxed">
+              <strong class="text-[#00C5BB]">Agente Punto3:</strong> Contame qué hace la empresa, en qué países opera y qué líneas o canales maneja. Si falta algún dato importante te lo pregunto antes de cerrar, y después podés volver cuando quieras a pedirme cambios.
+            </div>
+          </div>
+
+          <!-- Barra de Dictado por Voz / Audio -->
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/25 border border-white/15 px-3.5 py-2">
+            <div class="flex items-center gap-2.5">
+              <button
+                type="button"
+                id="btn-ai-voice-toggle"
+                onclick="toggleAiVoiceDictation()"
+                class="px-3.5 py-2 rounded-xl bg-[#00C5BB] hover:bg-[#00b0a7] text-[#195150] font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm transition"
+              >
+                <i id="icon-ai-voice" data-lucide="mic" class="w-4 h-4"></i>
+                <span id="lbl-ai-voice">Grabar Audio</span>
+              </button>
+              <span id="ai-voice-status" class="text-[11px] text-white/75">Dictá con micrófono o escribí tu respuesta abajo</span>
+            </div>
+
+            <button
+              type="button"
+              onclick="resetAiConversation()"
+              class="text-[11px] text-white/60 hover:text-white underline"
+            >
+              Reiniciar charla
+            </button>
+          </div>
+
+          <textarea
+            id="comp-ai-prompt"
+            rows="2"
+            placeholder="Escribí o dictá aquí... (Ej: Es una clínica estética en Argentina y Uruguay, o respondé a la pregunta del agente)"
+            class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/25 focus:border-[#00C5BB] text-xs sm:text-sm text-white placeholder-white/45 outline-none transition"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+              <span class="text-white/60">Ejemplos:</span>
+              <button type="button" onclick="fillAiCompanyPreset('saas')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">SaaS B2B</button>
+              <button type="button" onclick="fillAiCompanyPreset('retail')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">Retail</button>
+              <button type="button" onclick="fillAiCompanyPreset('servicios')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition">Consultora</button>
+            </div>
+            <button
+              type="button"
+              onclick="sendMessageToAiArchitect()"
+              class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#00C5BB] text-[#195150] font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm transition"
+            >
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span id="btn-ai-send-label">Enviar al Agente IA</span>
+            </button>
+          </div>
+          <div id="comp-ai-feedback" class="hidden rounded-xl bg-black/30 border border-[#00C5BB]/50 px-3.5 py-2 text-[11px] text-[#00C5BB] font-semibold"></div>
+        </div>
+
+        <!-- 1. IDENTIDAD BÁSICA -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#195150]">1. Datos Generales de la Empresa</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-[#195150] mb-1">Nombre de la Empresa *</label>
+              <input
+                id="comp-name"
+                type="text"
+                oninput="updateBrandModalPreview()"
+                placeholder="Ej: NovaHealth Latam"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-[#00C5BB]"
+                required
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#195150] mb-1">Rubro / Modelo de Negocio</label>
+              <input
+                id="comp-desc"
+                type="text"
+                placeholder="Ej: Salud & Bienestar · B2C / B2B"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#00C5BB]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#195150] mb-1">Sitio Web / Dominio</label>
+              <input
+                id="comp-domain"
+                type="text"
+                placeholder="Ej: empresa.com"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#00C5BB]"
+              />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-[#195150] mb-1">Slogan / Bajada de Marca</label>
+              <input
+                id="comp-tagline"
+                type="text"
+                oninput="updateBrandModalPreview()"
+                placeholder="Ej: Marketing con propósito."
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#00C5BB]"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. ESTRUCTURA OPERATIVA PERSONALIZADA (PAÍSES, LÍNEAS/MARCAS, VERTICALES, CANALES, COMERCIALES) -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-[#195150]">2. Estructura Operativa Propia (Totalmente Editable)</p>
+              <p class="text-[11px] text-slate-500">Definí qué categorías, países y canales va a usar esta empresa en su hoja de ruta y eventos.</p>
+            </div>
+          </div>
+
+          <!-- Países / Sedes -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-[#195150]">Países, Regiones o Sedes <span class="text-slate-400 font-normal">(Separá por coma · Ej: Argentina, Uruguay, España)</span></label>
             <input
-              id="comp-name"
+              id="comp-cfg-countries"
               type="text"
-              oninput="updateBrandModalPreview()"
-              placeholder="Ej: TechCorp Latam"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#00C5BB]"
-              required
+              placeholder="Argentina, Uruguay"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold outline-none focus:border-[#00C5BB]"
             />
           </div>
 
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-[#195150] mb-1">Países / Mercados</label>
+          <!-- Líneas de Negocio / Unidades / Marcas (Reemplaza a Partners de GPNET) -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-bold text-[#195150] mb-1">Nombre de la Categoría</label>
+              <input
+                id="comp-cfg-line-label"
+                type="text"
+                value="Línea / Unidad"
+                placeholder="Ej: Línea de Negocio / Marca / Servicio"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 outline-none focus:border-[#00C5BB]"
+              />
+            </div>
+            <div class="sm:col-span-8">
+              <label class="block text-xs font-bold text-[#195150] mb-1">Opciones de Líneas / Unidades / Marcas <span class="text-slate-400 font-normal">(Separá por coma)</span></label>
+              <input
+                id="comp-cfg-lines"
+                type="text"
+                placeholder="Ej: Marca Institucional, Producto Core, Servicios Premium, Interno"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold outline-none focus:border-[#00C5BB]"
+              />
+            </div>
+          </div>
+
+          <!-- Ejes Estratégicos -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-[#195150]">Ejes de Planificación <span class="text-slate-400 font-normal">(Separá por coma)</span></label>
             <input
-              id="comp-markets"
+              id="comp-cfg-axes"
               type="text"
-              placeholder="Ej: Chile · México · Argentina"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#00C5BB]"
+              value="Generación de Demanda, Posicionamiento & Branding, Fidelización & Relacionamiento, Interno / Transversal"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#00C5BB]"
             />
           </div>
 
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-[#195150] mb-1">Sitio Web / Dominio</label>
+          <!-- Verticales / Segmentos de Cliente -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-[#195150]">Segmentos / Industrias Target <span class="text-slate-400 font-normal">(Separá por coma)</span></label>
             <input
-              id="comp-domain"
+              id="comp-cfg-industries"
               type="text"
-              placeholder="Ej: empresa.com"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#00C5BB]"
+              placeholder="Ej: Empresas Medianas, Corporativo, Consumidor Final, Salud"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#00C5BB]"
             />
           </div>
 
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-[#195150] mb-1">Slogan / Bajada</label>
+          <!-- Canales de Acción -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-[#195150]">Canales de Marketing <span class="text-slate-400 font-normal">(Separá por coma)</span></label>
             <input
-              id="comp-tagline"
+              id="comp-cfg-channels"
               type="text"
-              oninput="updateBrandModalPreview()"
-              placeholder="Ej: Innovación en cada paso"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#00C5BB]"
+              value="LinkedIn, Emailing, Instagram / Meta Ads, Google Ads, Evento Presencial, Webinar Online"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#00C5BB]"
             />
           </div>
 
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-[#195150] mb-1">Descripción corta</label>
+          <!-- Equipo Comercial de esta empresa -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-[#195150]">Comerciales / Ejecutivos de la Empresa <span class="text-slate-400 font-normal">(Opcional · separá por coma)</span></label>
             <input
-              id="comp-desc"
+              id="comp-cfg-commercials"
               type="text"
-              placeholder="Ej: Plan Anual B2B 2027"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#00C5BB]"
+              placeholder="Ej: Sofía Gómez, Martín López"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#00C5BB]"
             />
           </div>
         </div>
 
-        <!-- Carga opcional de Manual de Marca y Logo -->
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+        <!-- 3. MANUAL DE MARCA Y COLORES -->
+        <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <p class="text-xs font-bold text-[#195150]">Manual de Marca &amp; Identidad Visual <span class="text-slate-400 font-normal">(Opcional)</span></p>
-              <p class="text-[11px] text-slate-500">Si no adjuntás colores propios, el espacio se creará con la identidad de Punto3.</p>
+              <p class="text-xs font-bold uppercase tracking-wider text-[#195150]">3. Manual de Marca &amp; Identidad Visual <span class="text-slate-400 font-normal">(Opcional)</span></p>
+              <p class="text-[11px] text-slate-500">Subí el logo o manual para extraer colores automáticamente o elegilos manualmente.</p>
             </div>
             <button
               type="button"
               onclick="resetCompanyColorsToP3()"
-              class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-[#00C5BB] text-[11px] font-semibold text-[#195150] transition"
+              class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 hover:border-[#00C5BB] text-[11px] font-semibold text-[#195150] transition"
             >
               Usar colores Punto3
             </button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label class="cursor-pointer flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white border border-dashed border-slate-300 hover:border-[#00C5BB] transition">
+            <label class="cursor-pointer flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 hover:border-[#00C5BB] transition">
               <i data-lucide="file-up" class="w-4 h-4 text-[#195150] shrink-0"></i>
               <div class="min-w-0">
                 <span class="block text-[10px] font-bold uppercase text-slate-400">Manual (PDF / Imagen)</span>
@@ -2201,7 +2350,7 @@
               <input type="file" accept=".pdf,image/*" class="hidden" onchange="handleManualFileSelect(this)" />
             </label>
 
-            <label class="cursor-pointer flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white border border-dashed border-slate-300 hover:border-[#00C5BB] transition">
+            <label class="cursor-pointer flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 hover:border-[#00C5BB] transition">
               <i data-lucide="image-plus" class="w-4 h-4 text-[#195150] shrink-0"></i>
               <div class="min-w-0">
                 <span class="block text-[10px] font-bold uppercase text-slate-400">Logo (PNG / SVG / JPG)</span>
@@ -2238,7 +2387,7 @@
               <div id="preview-comp-monogram" class="w-8 h-8 rounded-xl bg-[#00C5BB] text-[#195150] font-bold text-xs flex items-center justify-center shrink-0">P3</div>
               <div class="min-w-0">
                 <p id="preview-comp-title" class="text-xs font-bold truncate">Vista previa del espacio</p>
-                <p id="preview-comp-sub" class="text-[10px] text-white/70 truncate">Planificación Anual 2027</p>
+                <p id="preview-comp-sub" class="text-[10px] text-white/70 truncate">Planificación Anual</p>
               </div>
             </div>
             <span id="preview-comp-cta" class="px-3 py-1 rounded-full bg-[#00C5BB] text-[#195150] text-[10px] font-extrabold shrink-0">+ Crear Evento</span>
@@ -2246,10 +2395,10 @@
         </div>
 
         <div class="pt-2 flex items-center justify-end gap-2">
-          <button type="button" onclick="closeNewCompanyModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+          <button type="button" onclick="closeNewCompanyModal()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
             Cancelar
           </button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#195150] hover:bg-[#123d3c] text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition">
+          <button type="submit" id="btn-submit-company" class="px-6 py-2.5 rounded-xl bg-[#195150] hover:bg-[#123d3c] text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition">
             <i data-lucide="sparkles" class="w-4 h-4 text-[#00C5BB]"></i>
             <span>Crear Espacio de Empresa</span>
           </button>
@@ -3800,6 +3949,11 @@
         }
         if (gpTagline) gpTagline.classList.remove('!hidden');
         if (customTagline) customTagline.classList.add('!hidden');
+        const editAiBtn = document.getElementById('btn-edit-active-company-ai');
+        if (editAiBtn) {
+          editAiBtn.classList.add('hidden');
+          editAiBtn.classList.remove('flex');
+        }
         if (manualBtn) {
           manualBtn.classList.add('hidden');
           manualBtn.classList.remove('flex');
@@ -3834,6 +3988,11 @@
           if (customMarketsTxt) customMarketsTxt.textContent = company.markets || 'Plan 2027';
         }
 
+        const editAiBtn = document.getElementById('btn-edit-active-company-ai');
+        if (editAiBtn) {
+          editAiBtn.classList.remove('hidden');
+          editAiBtn.classList.add('flex');
+        }
         const hasManual = Boolean(company.manualName || company.manualDataUrl || window.__sessionManualUrls[company.id]);
         if (manualBtn) {
           if (hasManual) {
@@ -4038,6 +4197,14 @@
               <span class="text-xs font-bold text-[#195150] group-hover:underline">Abrir espacio de marca</span>
               <div class="flex items-center gap-2">
                 ${!isGp ? `
+                  <button
+                    type="button"
+                    onclick="event.stopPropagation(); openEditCompanyModal('${escapeHtml(comp.id)}')"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-[#195150] hover:bg-slate-200/70 transition"
+                    title="Configurar estructura, líneas o branding de esta empresa"
+                  >
+                    <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+                  </button>
                   <button
                     type="button"
                     onclick="event.stopPropagation(); removeCustomCompany('${escapeHtml(comp.id)}')"
@@ -4294,6 +4461,597 @@
       reader.readAsDataURL(file);
     }
 
+    const CUSTOM_LINE_PALETTE = [
+      { bg: '#00C5BB', text: '#195150', border: '#009e96' },
+      { bg: '#2563EB', text: '#FFFFFF', border: '#1d4ed8' },
+      { bg: '#7C3AED', text: '#FFFFFF', border: '#6d28d9' },
+      { bg: '#F59E0B', text: '#0f172a', border: '#d97706' },
+      { bg: '#EC4899', text: '#FFFFFF', border: '#db2777' },
+      { bg: '#10B981', text: '#064e3b', border: '#059669' },
+      { bg: '#EF4444', text: '#FFFFFF', border: '#dc2626' },
+      { bg: '#e2e8f0', text: '#1e293b', border: '#cbd5e1' }
+    ];
+
+    const COUNTRY_FLAG_MAP = {
+      'argentina': '🇦🇷', 'ar': '🇦🇷',
+      'chile': '🇨🇱', 'ch': '🇨🇱', 'cl': '🇨🇱',
+      'méxico': '🇲🇽', 'mexico': '🇲🇽', 'mx': '🇲🇽',
+      'uruguay': '🇺🇾', 'uy': '🇺🇾',
+      'colombia': '🇨🇴', 'co': '🇨🇴',
+      'perú': '🇵🇪', 'peru': '🇵🇪', 'pe': '🇵🇪',
+      'españa': '🇪🇸', 'espana': '🇪🇸', 'es': '🇪🇸',
+      'brasil': '🇧🇷', 'br': '🇧🇷',
+      'usa': '🇺🇸', 'estados unidos': '🇺🇸', 'us': '🇺🇸',
+      'paraguay': '🇵🇾', 'py': '🇵🇾',
+      'bolivia': '🇧🇴', 'bo': '🇧🇴',
+      'ecuador': '🇪🇨', 'ec': '🇪🇨',
+      'panamá': '🇵🇦', 'panama': '🇵🇦', 'pa': '🇵🇦',
+      'costa rica': '🇨🇷', 'cr': '🇨🇷'
+    };
+
+    function getFlagForCountryName(name) {
+      if (!name) return '🌎';
+      const norm = String(name).trim().toLowerCase();
+      return COUNTRY_FLAG_MAP[norm] || '📍';
+    }
+
+    function makeCountryCodeFromName(name, idx = 0) {
+      const norm = String(name || '').trim().toLowerCase();
+      if (norm === 'chile' || norm === 'ch' || norm === 'cl') return 'CH';
+      if (norm === 'méxico' || norm === 'mexico' || norm === 'mx') return 'MX';
+      if (norm === 'argentina' || norm === 'ar') return 'AR';
+      if (norm === 'uruguay' || norm === 'uy') return 'UY';
+      if (norm === 'colombia' || norm === 'co') return 'CO';
+      if (norm === 'perú' || norm === 'peru' || norm === 'pe') return 'PE';
+      if (norm === 'españa' || norm === 'espana' || norm === 'es') return 'ES';
+      if (norm === 'brasil' || norm === 'br') return 'BR';
+      const clean = String(name || 'M' + (idx + 1)).replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      return clean.slice(0, 3) || ('M' + (idx + 1));
+    }
+
+    function parseCountriesListFromText(rawText) {
+      const items = String(rawText || '')
+        .split(/[,·|/]+/)
+        .map(x => x.trim())
+        .filter(Boolean);
+      const list = items.length > 0 ? items : ['Argentina'];
+      return list.map((label, idx) => ({
+        code: makeCountryCodeFromName(label, idx),
+        name: label,
+        flag: getFlagForCountryName(label)
+      }));
+    }
+
+    function getActiveCompanySchema() {
+      const comp = state.companies.find(c => c.id === state.activeCompanyId) || DEFAULT_COMPANIES[0];
+      const isGp = Boolean(comp.isGpnetOfficial || comp.id === 'gpnet');
+      if (isGp) {
+        return {
+          isGpnetOfficial: true,
+          countries: [
+            { code: 'CH', name: 'Chile', flag: '🇨🇱' },
+            { code: 'MX', name: 'México', flag: '🇲🇽' }
+          ],
+          lineLabel: 'Partner',
+          lines: [
+            { name: 'GPNET Cross', bg: '#00FF00', text: '#0f172a', border: '#00cc00' },
+            { name: 'Cloud', bg: '#FFFF00', text: '#0f172a', border: '#d4d400' },
+            { name: 'GWS', bg: '#0000FF', text: '#FFFFFF', border: '#0000cc' },
+            { name: 'Datadog', bg: '#9900FF', text: '#FFFFFF', border: '#7a00cc' },
+            { name: 'Oracle', bg: '#FF0000', text: '#FFFFFF', border: '#cc0000' },
+            { name: 'Interno', bg: '#e2e8f0', text: '#1e293b', border: '#cbd5e1' }
+          ],
+          axes: [
+            { code: 'GD', label: 'GD · Generación de Demanda', short: 'GD' },
+            { code: 'POS', label: 'POS · Posicionamiento', short: 'POS' },
+            { code: 'RELAC', label: 'RELAC · Relacionamiento', short: 'RELAC' },
+            { code: 'TRANSV', label: 'Transversal / Interno', short: 'TRANSV' }
+          ],
+          industries: [
+            'Cross / Multi-industria',
+            'Servicios Financieros y Seguros',
+            'Retail & eCommerce',
+            'Sector Público',
+            'Digital Natives',
+            'Transporte y Logística',
+            'Minería & Energía',
+            'Salud',
+            'Telecom & TIC'
+          ],
+          channels: [
+            'LinkedIn',
+            'Emailing / Outbound',
+            'Evento Presencial',
+            'Webinar Online',
+            'Telemarketing'
+          ],
+          hasRadar: true
+        };
+      }
+
+      const cfg = comp.schema || {};
+      const countries = Array.isArray(cfg.countries) && cfg.countries.length > 0
+        ? cfg.countries
+        : parseCountriesListFromText(comp.markets || 'Argentina');
+
+      const rawLines = Array.isArray(cfg.lines) && cfg.lines.length > 0
+        ? cfg.lines
+        : ['Marca Institucional', 'Producto Principal', 'Servicios', 'Interno'];
+
+      const lines = rawLines.map((ln, idx) => {
+        if (typeof ln === 'object' && ln.name) return ln;
+        const name = String(ln).trim();
+        const isInternal = /interno|comms|institucional/i.test(name);
+        const pal = isInternal
+          ? { bg: '#e2e8f0', text: '#1e293b', border: '#cbd5e1' }
+          : (idx === 0
+              ? { bg: comp.primaryColor || '#00C5BB', text: getContrastTextColor(comp.primaryColor || '#00C5BB', comp.darkColor || '#195150'), border: darkenHexColor(comp.primaryColor || '#00C5BB', 0.85) }
+              : CUSTOM_LINE_PALETTE[idx % CUSTOM_LINE_PALETTE.length]);
+        return { name, ...pal };
+      });
+
+      const rawAxes = Array.isArray(cfg.axes) && cfg.axes.length > 0
+        ? cfg.axes
+        : ['Generación de Demanda', 'Posicionamiento & Branding', 'Fidelización & Relacionamiento', 'Interno / Transversal'];
+      const defaultAxisCodes = ['GD', 'POS', 'RELAC', 'TRANSV'];
+      const axes = rawAxes.map((ax, idx) => {
+        if (typeof ax === 'object' && ax.code) return ax;
+        const label = String(ax).trim();
+        const code = defaultAxisCodes[idx] || label.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6) || ('EJE' + (idx + 1));
+        return { code, label, short: code };
+      });
+
+      const industries = Array.isArray(cfg.industries) && cfg.industries.length > 0
+        ? cfg.industries
+        : ['General / Multi-segmento', 'Empresas & Corporativo', 'PyMEs & Comercios', 'Consumidor Final (B2C)'];
+
+      const channels = Array.isArray(cfg.channels) && cfg.channels.length > 0
+        ? cfg.channels
+        : ['LinkedIn', 'Emailing', 'Instagram / Meta Ads', 'Google Ads', 'Evento Presencial', 'Webinar Online'];
+
+      return {
+        isGpnetOfficial: false,
+        countries,
+        lineLabel: cfg.lineLabel || 'Línea / Unidad',
+        lines,
+        axes,
+        industries,
+        channels,
+        hasRadar: false
+      };
+    }
+
+    // ========================================================================
+    // AGENTE IA CONVERSACIONAL (AUDIO + PREGUNTAS SI FALTAN DATOS + RE-EDICIÓN)
+    // ========================================================================
+    let aiSpeechRecognition = null;
+    let isAiRecordingAudio = false;
+    let aiPromptBeforeRecording = '';
+    let aiAgentState = {
+      history: [],
+      pendingQuestionField: null, // 'name' | 'countries' | 'lines' | 'channels' | 'commercials' | null
+      collected: {
+        name: false,
+        countries: false,
+        lines: false,
+        channels: false,
+        commercials: false
+      }
+    };
+
+    function renderAiChatThread() {
+      const box = document.getElementById('ai-chat-thread');
+      if (!box) return;
+      if (!Array.isArray(aiAgentState.history) || aiAgentState.history.length === 0) {
+        box.innerHTML = `
+          <div class="rounded-xl bg-black/25 border border-white/15 px-3.5 py-2.5 text-xs text-white/90 leading-relaxed">
+            <strong class="text-[#00C5BB]">Agente Punto3:</strong> Contame qué hace la empresa, en qué países opera y qué líneas o canales maneja. Si falta algún dato importante te lo pregunto antes de cerrar, y después podés volver cuando quieras a pedirme cambios.
+          </div>
+        `;
+        return;
+      }
+      box.innerHTML = aiAgentState.history.map(msg => {
+        if (msg.role === 'user') {
+          return `
+            <div class="rounded-xl bg-white/15 border border-white/20 px-3.5 py-2 text-xs text-white ml-6">
+              <strong class="text-white/70 block text-[10px] uppercase">Vos:</strong>
+              <span>${escapeHtml(msg.text)}</span>
+            </div>
+          `;
+        }
+        return `
+          <div class="rounded-xl bg-black/30 border border-[#00C5BB]/45 px-3.5 py-2.5 text-xs text-white/95 mr-4 leading-relaxed">
+            <strong class="text-[#00C5BB] block text-[10px] uppercase">Agente Punto3:</strong>
+            <div>${msg.html}</div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function resetAiConversation() {
+      aiAgentState = {
+        history: [],
+        pendingQuestionField: null,
+        collected: { name: false, countries: false, lines: false, channels: false, commercials: false }
+      };
+      const el = document.getElementById('comp-ai-prompt');
+      if (el) el.value = '';
+      const fb = document.getElementById('comp-ai-feedback');
+      if (fb) fb.classList.add('hidden');
+      renderAiChatThread();
+    }
+
+    function stopAiVoiceDictationIfActive() {
+      if (aiSpeechRecognition && isAiRecordingAudio) {
+        try { aiSpeechRecognition.stop(); } catch (e) {}
+      }
+      isAiRecordingAudio = false;
+      updateAiVoiceButtonUI(false);
+    }
+
+    function updateAiVoiceButtonUI(recording) {
+      const btn = document.getElementById('btn-ai-voice-toggle');
+      const lbl = document.getElementById('lbl-ai-voice');
+      const icon = document.getElementById('icon-ai-voice');
+      const status = document.getElementById('ai-voice-status');
+      if (!btn || !lbl) return;
+
+      if (recording) {
+        btn.className = 'px-3.5 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm animate-pulse transition';
+        lbl.textContent = 'Detener y Enviar';
+        if (icon) icon.setAttribute('data-lucide', 'square');
+        if (status) status.innerHTML = '<span class="text-red-300 font-bold">● Escuchando... hablá ahora</span>';
+      } else {
+        btn.className = 'px-3.5 py-2 rounded-xl bg-[#00C5BB] hover:bg-[#00b0a7] text-[#195150] font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm transition';
+        lbl.textContent = 'Grabar Audio';
+        if (icon) icon.setAttribute('data-lucide', 'mic');
+        if (status) status.textContent = 'Dictá con micrófono o escribí tu respuesta abajo';
+      }
+      refreshIcons();
+    }
+
+    function toggleAiVoiceDictation() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const promptEl = document.getElementById('comp-ai-prompt');
+      if (!promptEl) return;
+
+      if (!SpeechRec) {
+        showToast('Tu navegador no soporta dictado por voz directo; escribí tu mensaje abajo.');
+        promptEl.focus();
+        return;
+      }
+
+      if (isAiRecordingAudio) {
+        stopAiVoiceDictationIfActive();
+        if (promptEl.value.trim()) {
+          sendMessageToAiArchitect();
+        }
+        return;
+      }
+
+      aiPromptBeforeRecording = promptEl.value.trim();
+      aiSpeechRecognition = new SpeechRec();
+      aiSpeechRecognition.lang = 'es-AR';
+      aiSpeechRecognition.continuous = true;
+      aiSpeechRecognition.interimResults = true;
+
+      aiSpeechRecognition.onstart = () => {
+        isAiRecordingAudio = true;
+        updateAiVoiceButtonUI(true);
+      };
+
+      aiSpeechRecognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        const prefix = aiPromptBeforeRecording ? aiPromptBeforeRecording + ' ' : '';
+        promptEl.value = (prefix + transcript).trim();
+      };
+
+      aiSpeechRecognition.onerror = (ev) => {
+        isAiRecordingAudio = false;
+        updateAiVoiceButtonUI(false);
+        if (ev.error === 'not-allowed') {
+          showToast('Permiso de micrófono denegado en el navegador.');
+        } else {
+          showToast('Audio finalizado (' + ev.error + ')');
+        }
+      };
+
+      aiSpeechRecognition.onend = () => {
+        const wasRecording = isAiRecordingAudio;
+        isAiRecordingAudio = false;
+        updateAiVoiceButtonUI(false);
+        if (wasRecording && promptEl.value.trim()) {
+          sendMessageToAiArchitect();
+        }
+      };
+
+      try {
+        aiSpeechRecognition.start();
+      } catch (err) {
+        isAiRecordingAudio = false;
+        updateAiVoiceButtonUI(false);
+      }
+    }
+
+    function fillAiCompanyPreset(presetKey) {
+      const promptEl = document.getElementById('comp-ai-prompt');
+      if (!promptEl) return;
+      if (presetKey === 'saas') {
+        promptEl.value = 'La empresa se llama CloudPulse SaaS, software B2B de automatización financiera en Argentina y Colombia. Líneas: Plataforma Core, Módulo IA y Enterprise. Canales: LinkedIn Ads, Emailing Outbound y Webinars. Comerciales: Lucas Fernández, Camila Sosa.';
+      } else if (presetKey === 'retail') {
+        promptEl.value = 'Se llama AuraSkin Beauty, marca de dermocosmética en Argentina y Uruguay. Líneas: Cuidado Facial, Línea Solar y Lanzamientos. Canales: Instagram, TikTok y Emailing. Comerciales: Valentina Ruiz, Diego Pereyra.';
+      } else {
+        promptEl.value = 'Empresa Vértice Consultores, consultoría estratégica en Argentina y Chile. Líneas: Transformación Digital y Capital Humano. Canales: LinkedIn, Newsletter y Eventos Ejecutivos.';
+      }
+      sendMessageToAiArchitect();
+    }
+
+    function mergeUniqueItems(existingStr, newArr) {
+      const current = String(existingStr || '').split(',').map(x => x.trim()).filter(Boolean);
+      const map = new Map();
+      current.forEach(item => map.set(item.toLowerCase(), item));
+      (newArr || []).forEach(item => {
+        const clean = String(item || '').trim();
+        if (clean && !map.has(clean.toLowerCase())) {
+          map.set(clean.toLowerCase(), clean);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function sendMessageToAiArchitect() {
+      const promptEl = document.getElementById('comp-ai-prompt');
+      const feedbackEl = document.getElementById('comp-ai-feedback');
+      const msg = (promptEl?.value || '').trim();
+      if (!msg) {
+        showToast('Escribí o grabá por audio qué querés configurar o modificar');
+        promptEl?.focus();
+        return;
+      }
+
+      aiAgentState.history.push({ role: 'user', text: msg });
+      promptEl.value = '';
+
+      const lower = msg.toLowerCase();
+      const pending = aiAgentState.pendingQuestionField;
+      const isEditingExisting = Boolean(document.getElementById('comp-edit-id')?.value);
+
+      // Detectar intención de agregar vs reemplazar cuando el usuario vuelve a modificar
+      const isAddingIntent = /agreg|sum[aá]|añad|inclu[ií]|también|tambien/i.test(lower);
+
+      // 1. NOMBRE DE EMPRESA
+      const nameInput = document.getElementById('comp-name');
+      const nameMatch = msg.match(/(?:empresa|marca|cliente|se llama|llamada)\s*[:\-]?\s*([A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ&.\- ]{1,35}?)(?=[.,;
+]|$)/i);
+      if (nameMatch && nameMatch[1]) {
+        nameInput.value = nameMatch[1].trim();
+        aiAgentState.collected.name = true;
+      } else if (pending === 'name' && msg.length <= 45) {
+        nameInput.value = msg.replace(/^(se llama|es|el nombre es)\s+/i, '').trim();
+        aiAgentState.collected.name = true;
+      } else if (nameInput.value.trim()) {
+        aiAgentState.collected.name = true;
+      }
+
+      // 2. PAÍSES / MERCADOS
+      const knownCountries = [
+        { keys: ['argentina'], name: 'Argentina' },
+        { keys: ['chile'], name: 'Chile' },
+        { keys: ['méxico', 'mexico'], name: 'México' },
+        { keys: ['uruguay'], name: 'Uruguay' },
+        { keys: ['colombia'], name: 'Colombia' },
+        { keys: ['perú', 'peru'], name: 'Perú' },
+        { keys: ['españa', 'espana'], name: 'España' },
+        { keys: ['brasil'], name: 'Brasil' },
+        { keys: ['paraguay'], name: 'Paraguay' },
+        { keys: ['ecuador'], name: 'Ecuador' },
+        { keys: ['usa', 'estados unidos'], name: 'USA' }
+      ];
+      const foundCountries = knownCountries.filter(c => c.keys.some(k => lower.includes(k))).map(c => c.name);
+      const countriesInp = document.getElementById('comp-cfg-countries');
+      if (foundCountries.length > 0) {
+        countriesInp.value = (isEditingExisting || isAddingIntent)
+          ? mergeUniqueItems(countriesInp.value, foundCountries).join(', ')
+          : foundCountries.join(', ');
+        aiAgentState.collected.countries = true;
+      } else if (pending === 'countries') {
+        const directCountries = msg.split(/,| y /i).map(x => x.trim()).filter(Boolean);
+        if (directCountries.length > 0) {
+          countriesInp.value = directCountries.join(', ');
+          aiAgentState.collected.countries = true;
+        }
+      } else if (isEditingExisting && countriesInp.value.trim()) {
+        aiAgentState.collected.countries = true;
+      }
+
+      // 3. LÍNEAS / UNIDADES / PRODUCTOS / MARCAS
+      const linesInp = document.getElementById('comp-cfg-lines');
+      const linesMatch = msg.match(/(?:líneas(?:\s+de\s+negocio)?|lineas|unidades|marcas|categorías|categorias|servicios|productos|áreas|areas)\s*[:\-]?\s*([^
+.;]+)/i);
+      if (linesMatch && linesMatch[1]) {
+        const parsedL = linesMatch[1].split(/,| y /i).map(x => x.trim()).filter(Boolean);
+        if (parsedL.length > 0) {
+          linesInp.value = (isEditingExisting || isAddingIntent)
+            ? mergeUniqueItems(linesInp.value, parsedL).join(', ')
+            : parsedL.join(', ');
+          aiAgentState.collected.lines = true;
+        }
+      } else if (pending === 'lines') {
+        const parsedL = msg.split(/,| y /i).map(x => x.trim()).filter(Boolean);
+        if (parsedL.length > 0) {
+          linesInp.value = parsedL.join(', ');
+          aiAgentState.collected.lines = true;
+        }
+      } else if (isEditingExisting && linesInp.value.trim()) {
+        aiAgentState.collected.lines = true;
+      }
+
+      // 4. CANALES DE MARKETING
+      const channelsInp = document.getElementById('comp-cfg-channels');
+      const knownChannels = [
+        { keys: ['linkedin'], label: 'LinkedIn' },
+        { keys: ['email', 'mail', 'newsletter', 'outbound'], label: 'Emailing' },
+        { keys: ['instagram', 'meta', 'facebook', 'redes'], label: 'Instagram / Meta Ads' },
+        { keys: ['google ads', 'google search', 'sem', 'adwords'], label: 'Google Ads' },
+        { keys: ['tiktok', 'tik tok'], label: 'TikTok' },
+        { keys: ['evento', 'presencial', 'desayuno', 'feria', 'congreso'], label: 'Evento Presencial' },
+        { keys: ['webinar', 'online', 'streaming'], label: 'Webinar Online' },
+        { keys: ['whatsapp'], label: 'WhatsApp Business' },
+        { keys: ['telemarketing', 'llamados'], label: 'Telemarketing' }
+      ];
+      const detectedChans = knownChannels.filter(c => c.keys.some(k => lower.includes(k))).map(c => c.label);
+      const chanExplicit = msg.match(/(?:canales|acciones)\s*[:\-]\s*([^
+.;]+)/i);
+      if (chanExplicit && chanExplicit[1]) {
+        const extraC = chanExplicit[1].split(/,| y /i).map(x => x.trim()).filter(Boolean);
+        extraC.forEach(x => { if (!detectedChans.includes(x)) detectedChans.push(x); });
+      }
+      if (detectedChans.length > 0) {
+        channelsInp.value = (isEditingExisting || isAddingIntent)
+          ? mergeUniqueItems(channelsInp.value, detectedChans).join(', ')
+          : detectedChans.join(', ');
+        aiAgentState.collected.channels = true;
+      } else if (pending === 'channels') {
+        const directC = msg.split(/,| y /i).map(x => x.trim()).filter(Boolean);
+        if (directC.length > 0) {
+          channelsInp.value = directC.join(', ');
+          aiAgentState.collected.channels = true;
+        }
+      } else if (isEditingExisting && channelsInp.value.trim()) {
+        aiAgentState.collected.channels = true;
+      }
+
+      // 5. COMERCIALES / EJECUTIVOS
+      const comInp = document.getElementById('comp-cfg-commercials');
+      const comMatch = msg.match(/(?:comerciales|asesor[ae]s(?:\s+comerciales)?|ejecutivos|vendedores)\s*[:\-]\s*([^
+.;]+)/i);
+      if (comMatch && comMatch[1]) {
+        const parsedCom = comMatch[1].split(/,| y /i).map(x => x.trim()).filter(Boolean);
+        if (parsedCom.length > 0) {
+          comInp.value = mergeUniqueItems(comInp.value, parsedCom).join(', ');
+          aiAgentState.collected.commercials = true;
+        }
+      } else if (pending === 'commercials') {
+        if (/no tiene|ninguno|sin comercial|no aplica|nadie/i.test(lower)) {
+          aiAgentState.collected.commercials = true;
+        } else {
+          const parsedCom = msg.split(/,| y /i).map(x => x.trim()).filter(Boolean);
+          if (parsedCom.length > 0) {
+            comInp.value = mergeUniqueItems(comInp.value, parsedCom).join(', ');
+            aiAgentState.collected.commercials = true;
+          }
+        }
+      }
+
+      // 6. RUBRO / VERTICALES / COLORES SEGÚN CONTEXTO
+      const descInp = document.getElementById('comp-desc');
+      const indInp = document.getElementById('comp-cfg-industries');
+      const lineLblInp = document.getElementById('comp-cfg-line-label');
+
+      if (/estétic|estetic|dermo|salud|clínic|clinic|belleza|beauty|cosméti|cosmeti|medic/i.test(lower)) {
+        if (!descInp.value.trim()) descInp.value = 'Salud, Estética & Bienestar';
+        lineLblInp.value = 'Línea / Tratamiento';
+        if (!isEditingExisting) indInp.value = 'Consumidor Final (B2C), Pacientes VIP, Centros & Farmacias, Profesionales Médicos';
+        applyAiSuggestedPalette('#EC4899', '#3B0764');
+      } else if (/retail|ecommerce|e-commerce|tienda|moda|indumentaria|consumo|alimentos|bebidas|gastronom/i.test(lower)) {
+        if (!descInp.value.trim()) descInp.value = 'Retail, Consumo Masivo & eCommerce';
+        lineLblInp.value = 'Categoría / Colección';
+        if (!isEditingExisting) indInp.value = 'Consumidor Final (B2C), Mayoristas & Distribuidores, Locales Propios, Clientes Recurrentes';
+        applyAiSuggestedPalette('#F59E0B', '#1E293B');
+      } else if (/saas|software|tech|tecnolog|fintech|ia|inteligencia artificial|cloud|ciberseguridad|datos/i.test(lower)) {
+        if (!descInp.value.trim()) descInp.value = 'Tecnología & SaaS B2B';
+        lineLblInp.value = 'Producto / Solución';
+        if (!isEditingExisting) indInp.value = 'Fintech & Banca, Retail & eCommerce, Logística & Industria, Digital Natives, Corporativo';
+        applyAiSuggestedPalette('#38BDF8', '#0F172A');
+      } else if (/inmobili|real estate|construc|arquitect|desarrollador/i.test(lower)) {
+        if (!descInp.value.trim()) descInp.value = 'Real Estate & Desarrollos';
+        lineLblInp.value = 'Proyecto / Desarrollo';
+        if (!isEditingExisting) indInp.value = 'Inversores Privados, Comprador Final, Brókers & Inmobiliarias, Empresas';
+        applyAiSuggestedPalette('#10B981', '#064E3B');
+      } else if (/consultor|agencia|legal|estudio|financ|seguros|educaci|universidad|capacitaci/i.test(lower)) {
+        if (!descInp.value.trim()) descInp.value = 'Servicios Profesionales & B2B';
+        lineLblInp.value = 'Práctica / Unidad';
+        if (!isEditingExisting) indInp.value = 'C-Level & Directivos, Recursos Humanos, Finanzas & Operaciones, Empresas Medianas y Grandes';
+        applyAiSuggestedPalette('#00C5BB', '#195150');
+      }
+
+      const vertMatch = msg.match(/(?:verticales|segmentos|industrias|públicos|clientes)\s*[:\-]\s*([^
+.;]+)/i);
+      if (vertMatch && vertMatch[1]) {
+        const parsedV = vertMatch[1].split(/,| y /i).map(x => x.trim()).filter(Boolean);
+        indInp.value = (isEditingExisting || isAddingIntent)
+          ? mergeUniqueItems(indInp.value, parsedV).join(', ')
+          : parsedV.join(', ');
+      }
+
+      updateBrandModalPreview();
+
+      // 7. VERIFICAR QUÉ DATOS IMPORTANTES FALTAN Y PREGUNTAR UNO POR UNO
+      let nextQuestion = null;
+      let nextField = null;
+
+      if (!nameInput.value.trim()) {
+        nextField = 'name';
+        nextQuestion = '¡Buenísimo! Antes de armarlo, <strong>¿cómo se llama la empresa?</strong>';
+      } else if (!aiAgentState.collected.countries) {
+        nextField = 'countries';
+        nextQuestion = `Genial, ya anoté <strong>${escapeHtml(nameInput.value.trim())}</strong>. <strong>¿En qué países o ciudades opera?</strong> (Ej: Argentina, Uruguay, Chile...)`;
+      } else if (!aiAgentState.collected.lines) {
+        nextField = 'lines';
+        nextQuestion = `Perfecto (${escapeHtml(countriesInp.value)}). <strong>¿Qué líneas de negocio, productos o marcas maneja ${escapeHtml(nameInput.value.trim())}?</strong> (Ej: Producto Core, Servicios, Marca Institucional...)`;
+      } else if (!aiAgentState.collected.channels) {
+        nextField = 'channels';
+        nextQuestion = `Anotadas las líneas (<strong>${escapeHtml(linesInp.value)}</strong>). <strong>¿Qué canales de marketing usan principalmente?</strong> (Ej: Instagram, LinkedIn, Emailing, Eventos presenciales, Webinars...)`;
+      } else if (!aiAgentState.collected.commercials && !isEditingExisting) {
+        nextField = 'commercials';
+        nextQuestion = `Última pregunta: <strong>¿Quiénes son los comerciales o ejecutivos de la cuenta?</strong> (Decime sus nombres o respondé <em>"no tiene"</em>)`;
+      }
+
+      aiAgentState.pendingQuestionField = nextField;
+
+      if (nextQuestion) {
+        aiAgentState.history.push({ role: 'agent', html: nextQuestion });
+        if (feedbackEl) {
+          feedbackEl.innerHTML = '⏳ Faltan algunos datos clave — respondé arriba por audio o texto para completar la configuración.';
+          feedbackEl.classList.remove('hidden');
+        }
+      } else {
+        const summaryHtml = `
+          ¡Listo! Ya tengo toda la estructura de <strong>${escapeHtml(nameInput.value.trim())}</strong> configurada:<br/>
+          • <strong>Mercados:</strong> ${escapeHtml(countriesInp.value)}<br/>
+          • <strong>${escapeHtml(lineLblInp.value)}s:</strong> ${escapeHtml(linesInp.value)}<br/>
+          • <strong>Canales:</strong> ${escapeHtml(channelsInp.value)}<br/>
+          ${comInp.value.trim() ? `• <strong>Comerciales:</strong> ${escapeHtml(comInp.value.trim())}<br/>` : ''}
+          Podés tocar <strong>"${isEditingExisting ? 'Guardar Configuración' : 'Crear Espacio de Empresa'}"</strong> abajo o seguir hablándome si querés agregar o cambiar algo más.
+        `;
+        aiAgentState.history.push({ role: 'agent', html: summaryHtml });
+        if (feedbackEl) {
+          feedbackEl.innerHTML = '✅ ¡Estructura completa! Ya podés crear/guardar la empresa o seguir pidiendo ajustes al agente.';
+          feedbackEl.classList.remove('hidden');
+        }
+      }
+
+      renderAiChatThread();
+    }
+
+    function applyAiSuggestedPalette(primaryHex, darkHex) {
+      if (tempNewCompanyAssets.hasCustomColors) return;
+      const pEl = document.getElementById('comp-color-primary');
+      const phEl = document.getElementById('comp-color-primary-hex');
+      const dEl = document.getElementById('comp-color-dark');
+      const dhEl = document.getElementById('comp-color-dark-hex');
+      const lbl = document.getElementById('comp-color-mode-label');
+      if (pEl) pEl.value = primaryHex;
+      if (phEl) phEl.value = primaryHex;
+      if (dEl) dEl.value = darkHex;
+      if (dhEl) dhEl.value = darkHex;
+      if (lbl) lbl.textContent = 'Paleta sugerida por IA según el rubro (podés editarla)';
+    }
+
     function openNewCompanyModal() {
       tempNewCompanyAssets = {
         manualName: '',
@@ -4304,6 +5062,24 @@
       };
       const f = document.getElementById('form-new-company');
       if (f) f.reset();
+      document.getElementById('comp-edit-id').value = '';
+      resetAiConversation();
+
+      const headingEl = document.getElementById('ai-agent-heading');
+      const titleEl = document.getElementById('modal-company-title');
+      const submitBtn = document.getElementById('btn-submit-company');
+      if (headingEl) headingEl.textContent = 'Contame por audio o texto cómo es la empresa';
+      if (titleEl) titleEl.textContent = 'Crear Empresa a Medida';
+      if (submitBtn) submitBtn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-[#00C5BB]"></i><span>Crear Espacio de Empresa</span>`;
+
+      document.getElementById('comp-cfg-countries').value = 'Argentina';
+      document.getElementById('comp-cfg-line-label').value = 'Línea / Unidad';
+      document.getElementById('comp-cfg-lines').value = 'Marca Institucional, Producto Principal, Servicios, Interno';
+      document.getElementById('comp-cfg-axes').value = 'Generación de Demanda, Posicionamiento & Branding, Fidelización & Relacionamiento, Interno / Transversal';
+      document.getElementById('comp-cfg-industries').value = 'General / Multi-segmento, Empresas & Corporativo, PyMEs, Consumidor Final';
+      document.getElementById('comp-cfg-channels').value = 'LinkedIn, Emailing, Instagram / Meta Ads, Google Ads, Evento Presencial, Webinar Online';
+      document.getElementById('comp-cfg-commercials').value = '';
+
       const manLbl = document.getElementById('comp-manual-filename');
       const logLbl = document.getElementById('comp-logo-filename');
       if (manLbl) manLbl.textContent = 'Adjuntar archivo opcional...';
@@ -4312,28 +5088,207 @@
 
       const m = document.getElementById('modal-company');
       if (m) m.classList.remove('hidden');
-      const inp = document.getElementById('comp-name');
+      const inp = document.getElementById('comp-ai-prompt');
       if (inp) inp.focus();
       refreshIcons();
     }
 
+    function openEditCompanyModal(compId) {
+      const comp = state.companies.find(c => c.id === compId);
+      if (!comp || comp.isGpnetOfficial || comp.id === 'gpnet') return;
+
+      tempNewCompanyAssets = {
+        manualName: comp.manualName || '',
+        manualDataUrl: comp.manualDataUrl || '',
+        sessionBlobUrl: window.__sessionManualUrls[comp.id] || '',
+        logoDataUrl: comp.logoDataUrl || '',
+        hasCustomColors: Boolean(comp.hasCustomBranding)
+      };
+
+      document.getElementById('comp-edit-id').value = comp.id;
+      document.getElementById('comp-name').value = comp.name || '';
+      document.getElementById('comp-desc').value = comp.description || '';
+      document.getElementById('comp-domain').value = comp.domain || '';
+      document.getElementById('comp-tagline').value = comp.tagline || '';
+
+      const cfg = comp.schema || {};
+      const countriesTxt = Array.isArray(cfg.countries) && cfg.countries.length > 0
+        ? cfg.countries.map(c => c.name).join(', ')
+        : (comp.markets || 'Argentina');
+      document.getElementById('comp-cfg-countries').value = countriesTxt;
+      document.getElementById('comp-cfg-line-label').value = cfg.lineLabel || 'Línea / Unidad';
+      document.getElementById('comp-cfg-lines').value = Array.isArray(cfg.lines) && cfg.lines.length > 0
+        ? cfg.lines.join(', ')
+        : 'Marca Institucional, Producto Principal, Servicios, Interno';
+      document.getElementById('comp-cfg-axes').value = Array.isArray(cfg.axes) && cfg.axes.length > 0
+        ? cfg.axes.join(', ')
+        : 'Generación de Demanda, Posicionamiento & Branding, Fidelización & Relacionamiento, Interno / Transversal';
+      document.getElementById('comp-cfg-industries').value = Array.isArray(cfg.industries) && cfg.industries.length > 0
+        ? cfg.industries.join(', ')
+        : 'General / Multi-segmento, Empresas & Corporativo, PyMEs, Consumidor Final';
+      document.getElementById('comp-cfg-channels').value = Array.isArray(cfg.channels) && cfg.channels.length > 0
+        ? cfg.channels.join(', ')
+        : 'LinkedIn, Emailing, Instagram / Meta Ads, Google Ads, Evento Presencial, Webinar Online';
+
+      let existingComs = [];
+      try {
+        const rawC = localStorage.getItem(STORAGE_KEYS.COMMERCIALS_PREFIX + comp.id);
+        if (rawC) existingComs = JSON.parse(rawC).map(x => x.name);
+      } catch (e) {}
+      document.getElementById('comp-cfg-commercials').value = existingComs.join(', ');
+
+      document.getElementById('comp-color-primary').value = comp.primaryColor || '#00C5BB';
+      document.getElementById('comp-color-primary-hex').value = comp.primaryColor || '#00C5BB';
+      document.getElementById('comp-color-dark').value = comp.darkColor || '#195150';
+      document.getElementById('comp-color-dark-hex').value = comp.darkColor || '#195150';
+
+      const manLbl = document.getElementById('comp-manual-filename');
+      const logLbl = document.getElementById('comp-logo-filename');
+      if (manLbl) manLbl.textContent = comp.manualName || 'Adjuntar archivo opcional...';
+      if (logLbl) logLbl.textContent = comp.logoDataUrl ? 'Logo cargado (clic para cambiar)' : 'Subir logo opcional...';
+
+      // Inicializar agente IA en modo edición para que el usuario pueda pedir cambios por audio o texto
+      aiAgentState = {
+        history: [
+          {
+            role: 'agent',
+            html: `Estás editando <strong>${escapeHtml(comp.name)}</strong>. Decime por audio o texto qué querés agregar o modificar (ej: <em>"Agregá Uruguay y Chile"</em>, <em>"Sumá la línea Eventos VIP y el comercial Juan Pérez"</em>) o editá los campos abajo.`
+          }
+        ],
+        pendingQuestionField: null,
+        collected: { name: true, countries: true, lines: true, channels: true, commercials: true }
+      };
+      renderAiChatThread();
+      const fbEl = document.getElementById('comp-ai-feedback');
+      if (fbEl) fbEl.classList.add('hidden');
+
+      const headingEl = document.getElementById('ai-agent-heading');
+      const titleEl = document.getElementById('modal-company-title');
+      const submitBtn = document.getElementById('btn-submit-company');
+      if (headingEl) headingEl.textContent = `Modificar ${comp.name} con el Agente IA`;
+      if (titleEl) titleEl.textContent = `Configurar ${comp.name}`;
+      if (submitBtn) submitBtn.innerHTML = `<i data-lucide="save" class="w-4 h-4 text-[#00C5BB]"></i><span>Guardar Configuración</span>`;
+
+      updateBrandModalPreview();
+      const m = document.getElementById('modal-company');
+      if (m) m.classList.remove('hidden');
+      refreshIcons();
+    }
+
     function closeNewCompanyModal() {
+      stopAiVoiceDictationIfActive();
       const m = document.getElementById('modal-company');
       if (m) m.classList.add('hidden');
     }
 
+    function buildInitialSeedActivitiesForCompany(compName, schema, yr, commercialName) {
+      const c1 = schema.countries[0]?.code || 'AR';
+      const c2 = schema.countries[1]?.code || c1;
+      const cAll = schema.countries.length > 1 ? 'AMBOS' : c1;
+      const line1 = schema.lines[0] || 'Marca Institucional';
+      const line2 = schema.lines[1] || line1;
+      const ind1 = schema.industries[0] || 'General';
+      const ch1 = schema.channels[0] || 'LinkedIn';
+      const ch2 = schema.channels[1] || 'Emailing';
+      const ax1 = schema.axes[0]?.code || 'GD';
+      const ax2 = schema.axes[1]?.code || 'POS';
+      const owner = state.currentUser ? state.currentUser.fullName : 'Tobias Victory';
+
+      return [
+        {
+          id: 'act-' + Date.now() + '-1',
+          title: `Lanzamiento Plan ${yr} · ${compName}`,
+          country: cAll,
+          partner: line1,
+          kind: 'Campaña',
+          industry: ind1,
+          channels: [ch1, ch2],
+          channel: `${ch1} + ${ch2}`,
+          paid: 'Con Pauta',
+          axis: ax1,
+          date: `${yr}-02-15`,
+          owners: [owner],
+          owner,
+          commercial: commercialName || '',
+          status: 'Pendiente',
+          notes: `Campaña inicial de posicionamiento y captación para ${compName}.`,
+          stats: null
+        },
+        {
+          id: 'act-' + Date.now() + '-2',
+          title: `Activación / Evento ${line2}`,
+          country: c2,
+          partner: line2,
+          kind: 'Evento',
+          industry: ind1,
+          channels: [schema.channels[2] || ch1],
+          channel: schema.channels[2] || ch1,
+          paid: 'Orgánico',
+          axis: ax2,
+          date: `${yr}-04-20`,
+          owners: ['Todos'],
+          owner: 'Todos',
+          commercial: commercialName || '',
+          status: 'Pendiente',
+          notes: `Acción clave de relacionamiento y visibilidad para ${line2}.`,
+          stats: null
+        }
+      ];
+    }
+
     function handleNewCompanySubmit(e) {
       e.preventDefault();
+      stopAiVoiceDictationIfActive();
+      const editId = document.getElementById('comp-edit-id').value.trim();
+      const pendingText = (document.getElementById('comp-ai-prompt')?.value || '').trim();
+
+      // Si dejó texto sin enviar en el cuadro del agente, procesarlo primero
+      if (pendingText) {
+        sendMessageToAiArchitect();
+      }
+
+      if (!editId && aiAgentState.history.length === 0 && !document.getElementById('comp-name').value.trim()) {
+        showToast('Contale primero al Agente IA (por audio o texto) cómo es la empresa');
+        document.getElementById('comp-ai-prompt')?.focus();
+        return;
+      }
+
       const name = document.getElementById('comp-name').value.trim();
       const desc = document.getElementById('comp-desc').value.trim();
-      const markets = document.getElementById('comp-markets').value.trim();
       const domain = document.getElementById('comp-domain').value.trim();
       const tagline = document.getElementById('comp-tagline').value.trim();
       const primaryColor = (document.getElementById('comp-color-primary').value || '#00C5BB').toUpperCase();
       const darkColor = (document.getElementById('comp-color-dark').value || '#195150').toUpperCase();
-      if (!name) return;
+      if (!name) {
+        showToast('Indicá el nombre de la empresa o respondé la pregunta del Agente IA');
+        document.getElementById('comp-ai-prompt')?.focus();
+        return;
+      }
 
-      const compId = 'comp-' + Date.now();
+      const countriesParsed = parseCountriesListFromText(document.getElementById('comp-cfg-countries').value);
+      const lineLabel = (document.getElementById('comp-cfg-line-label').value || 'Línea / Unidad').trim();
+      const linesParsed = (document.getElementById('comp-cfg-lines').value || '')
+        .split(',').map(x => x.trim()).filter(Boolean);
+      const axesParsed = (document.getElementById('comp-cfg-axes').value || '')
+        .split(',').map(x => x.trim()).filter(Boolean);
+      const industriesParsed = (document.getElementById('comp-cfg-industries').value || '')
+        .split(',').map(x => x.trim()).filter(Boolean);
+      const channelsParsed = (document.getElementById('comp-cfg-channels').value || '')
+        .split(',').map(x => x.trim()).filter(Boolean);
+      const commercialsParsed = (document.getElementById('comp-cfg-commercials').value || '')
+        .split(',').map(x => x.trim()).filter(Boolean);
+
+      const schemaObj = {
+        countries: countriesParsed,
+        lineLabel,
+        lines: linesParsed.length > 0 ? linesParsed : ['Marca Institucional', 'Producto Principal', 'Servicios', 'Interno'],
+        axes: axesParsed.length > 0 ? axesParsed : ['Generación de Demanda', 'Posicionamiento & Branding', 'Fidelización & Relacionamiento', 'Interno / Transversal'],
+        industries: industriesParsed.length > 0 ? industriesParsed : ['General / Multi-segmento', 'Empresas & Corporativo', 'PyMEs', 'Consumidor Final'],
+        channels: channelsParsed.length > 0 ? channelsParsed : ['LinkedIn', 'Emailing', 'Instagram / Meta Ads', 'Google Ads', 'Evento Presencial']
+      };
+
+      const marketsDisplay = countriesParsed.map(c => `${c.flag} ${c.name}`).join(' · ');
+      const compId = editId || ('comp-' + Date.now());
       const isCustom = Boolean(
         tempNewCompanyAssets.hasCustomColors ||
         tempNewCompanyAssets.manualName ||
@@ -4341,12 +5296,12 @@
         darkColor !== '#195150'
       );
 
-      const newComp = {
+      const compData = {
         id: compId,
         name,
         subtitle: desc || 'Cuenta Gestionada',
-        description: desc || 'Plan Anual 2027 · Hoja de Ruta, Eventos, Calendario y Pendientes.',
-        markets: markets || 'Chile · México',
+        description: desc || `Plan Anual ${state.selectedYear || 2027} · Hoja de Ruta, Eventos, Calendario y Pendientes.`,
+        markets: marketsDisplay,
         domain: domain || 'Punto3 Marketing',
         tagline: tagline || 'Marketing con propósito.',
         primaryColor,
@@ -4355,26 +5310,53 @@
         manualDataUrl: tempNewCompanyAssets.manualDataUrl || '',
         logoDataUrl: tempNewCompanyAssets.logoDataUrl || '',
         hasCustomBranding: isCustom,
-        isGpnetOfficial: false
+        isGpnetOfficial: false,
+        schema: schemaObj
       };
 
       if (tempNewCompanyAssets.sessionBlobUrl) {
         window.__sessionManualUrls[compId] = tempNewCompanyAssets.sessionBlobUrl;
       }
 
-      state.companies.push(newComp);
+      if (editId) {
+        const idx = state.companies.findIndex(c => c.id === editId);
+        if (idx !== -1) state.companies[idx] = compData;
+      } else {
+        state.companies.push(compData);
+      }
+
+      // Guardar comerciales propios de esta empresa
+      const defaultCountryCode = countriesParsed[0]?.code || 'AR';
+      const comObjs = commercialsParsed.map((cName, i) => ({
+        id: `com-${compId}-${i}`,
+        name: cName,
+        country: defaultCountryCode
+      }));
+      localStorage.setItem(STORAGE_KEYS.COMMERCIALS_PREFIX + compId, JSON.stringify(comObjs));
+
+      // Si es creación nueva y está tildado "Crear acciones iniciales de ejemplo", generar plan base limpio (sin nada de GPNET)
+      if (!editId) {
+        const seedChecked = document.getElementById('comp-ai-seed-plan')?.checked;
+        const yr = state.selectedYear || 2027;
+        const initialActs = seedChecked
+          ? buildInitialSeedActivitiesForCompany(name, schemaObj, yr, commercialsParsed[0] || '')
+          : [];
+        localStorage.setItem(STORAGE_KEYS.PLAN_PREFIX + compId, JSON.stringify(initialActs));
+        localStorage.setItem(STORAGE_KEYS.TASKS_PREFIX + compId, JSON.stringify([]));
+        localStorage.setItem(STORAGE_KEYS.OTROS_PREFIX + compId, JSON.stringify([]));
+      }
+
       try {
         saveCompanies();
       } catch (quotaErr) {
-        // Si el PDF embebido excede la cuota de localStorage, conservar colores, logo y nombre del manual
-        newComp.manualDataUrl = '';
+        compData.manualDataUrl = '';
         saveCompanies();
       }
 
       closeNewCompanyModal();
       renderCompaniesGrid();
       enterClient(compId);
-      showToast('Espacio creado con el branding de "' + name + '"');
+      showToast(editId ? `Configuración de "${name}" actualizada` : `Espacio creado a medida para "${name}"`);
     }
 
     function removeCustomCompany(compId) {
@@ -4404,34 +5386,44 @@
       refreshIcons();
     }
 
+    function getLineStyleObj(lineName) {
+      const schema = getActiveCompanySchema();
+      const target = String(lineName || '').trim().toLowerCase();
+      const found = schema.lines.find(l => l.name.toLowerCase() === target || (target === 'google' && l.name === 'GWS'));
+      if (found) return found;
+      // Fallback determinístico por hash para líneas históricas/personalizadas
+      let hash = 0;
+      for (let i = 0; i < target.length; i++) hash = ((hash << 5) - hash) + target.charCodeAt(i);
+      const pal = CUSTOM_LINE_PALETTE[Math.abs(hash) % CUSTOM_LINE_PALETTE.length];
+      return { name: lineName || 'General', ...pal };
+    }
+
     function getPartnerBadgeClasses(partner) {
-      switch (partner) {
-        case 'GPNET Cross':
-          return 'partner-gpnet-cross';
-        case 'Cloud':
-          return 'partner-cloud';
-        case 'GWS':
-        case 'Google':
-          return 'partner-gws';
-        case 'Datadog':
-          return 'partner-datadog';
-        case 'Oracle':
-          return 'partner-oracle';
-        default:
-          return 'partner-interno';
+      const schema = getActiveCompanySchema();
+      if (schema.isGpnetOfficial) {
+        switch (partner) {
+          case 'GPNET Cross': return 'partner-gpnet-cross';
+          case 'Cloud': return 'partner-cloud';
+          case 'GWS':
+          case 'Google': return 'partner-gws';
+          case 'Datadog': return 'partner-datadog';
+          case 'Oracle': return 'partner-oracle';
+          default: return 'partner-interno';
+        }
       }
+      return '';
+    }
+
+    function getPartnerInlineStyle(partner) {
+      const schema = getActiveCompanySchema();
+      if (schema.isGpnetOfficial) return '';
+      const st = getLineStyleObj(partner);
+      return `background-color: ${st.bg}; color: ${st.text}; border-color: ${st.border};`;
     }
 
     function getPartnerHexColor(partner) {
-      switch (partner) {
-        case 'GPNET Cross': return '#00FF00';
-        case 'Cloud': return '#FFFF00';
-        case 'GWS':
-        case 'Google': return '#0000FF';
-        case 'Datadog': return '#9900FF';
-        case 'Oracle': return '#FF0000';
-        default: return '#64748b';
-      }
+      const st = getLineStyleObj(partner);
+      return st.bg || '#64748b';
     }
 
     // Helpers de Multi-Responsables (compatibles con owner string o owners array)
@@ -4558,9 +5550,19 @@
     }
 
     function getCountryFlag(country) {
+      const schema = getActiveCompanySchema();
+      if (country === 'AMBOS') {
+        if (schema.countries.length === 1) {
+          const c0 = schema.countries[0];
+          return `${c0.flag} ${c0.code}`;
+        }
+        return '🌎 ' + schema.countries.map(c => c.code).join(' & ');
+      }
+      const found = schema.countries.find(c => c.code === country || c.name.toLowerCase() === String(country || '').toLowerCase());
+      if (found) return `${found.flag} ${found.code}`;
       if (country === 'CH') return '🇨🇱 CH';
       if (country === 'MX') return '🇲🇽 MX';
-      return '🌎 CH & MX';
+      return `${getFlagForCountryName(country)} ${country || ''}`.trim();
     }
 
     function getYearFromDate(dateStr) {
@@ -4614,7 +5616,137 @@
       return itemCountry === filterValue || itemCountry === 'AMBOS';
     }
 
+    function syncWorkspaceSchemaSelectors() {
+      const schema = getActiveCompanySchema();
+      const cList = schema.countries;
+      const allCountriesLabel = cList.map(c => c.name).join(' & ');
+      const allCodesLabel = cList.map(c => c.code).join(' & ');
+
+      // 1. Selectores de País (Hoja de ruta, Eventos, Reporte, Tareas, Otros, Nuevo Comercial, Modal Actividad)
+      const fillCountrySelect = (selId, allLabel, includeBothOption = false) => {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const prev = sel.value;
+        let opts = '';
+        if (allLabel) opts += `<option value="ALL">${escapeHtml(allLabel)}</option>`;
+        cList.forEach(c => {
+          opts += `<option value="${escapeHtml(c.code)}">${c.flag} ${escapeHtml(c.name)} (${escapeHtml(c.code)})</option>`;
+        });
+        if (includeBothOption && cList.length > 1) {
+          opts += `<option value="AMBOS">🌎 Todos (${escapeHtml(allCodesLabel)})</option>`;
+        }
+        sel.innerHTML = opts;
+        if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+          sel.value = prev;
+        }
+      };
+
+      fillCountrySelect('filter-country', `🌎 País: ${allCountriesLabel}`, false);
+      fillCountrySelect('ev-filter-country', `País: Todos (${allCodesLabel})`, false);
+      fillCountrySelect('stats-filter-country', '🌎 Todos los Países', false);
+      fillCountrySelect('act-country', '', true);
+      fillCountrySelect('task-country', '', true);
+      fillCountrySelect('edit-task-country', '', true);
+      fillCountrySelect('otro-country', '', true);
+      fillCountrySelect('new-commercial-country', '', true);
+
+      // Botones país en Calendario Mensual
+      const calGroup = document.getElementById('cal-country-filter-group');
+      if (calGroup) {
+        if (state.calendarCountry !== 'ALL' && !cList.some(c => c.code === state.calendarCountry)) {
+          state.calendarCountry = 'ALL';
+        }
+        const btns = [
+          `<button type="button" data-cal-country="ALL" onclick="setCalendarCountry('ALL')" class="cal-country-btn px-3 py-1 rounded-lg text-xs font-bold ${state.calendarCountry === 'ALL' ? 'bg-[#2d2a26] text-white' : 'text-slate-600'}">Todos</button>`,
+          ...cList.map(c => `<button type="button" data-cal-country="${escapeHtml(c.code)}" onclick="setCalendarCountry('${escapeHtml(c.code)}')" class="cal-country-btn px-3 py-1 rounded-lg text-xs font-bold ${state.calendarCountry === c.code ? 'bg-[#2d2a26] text-white' : 'text-slate-600'}">${c.flag} ${escapeHtml(c.code)}</button>`)
+        ];
+        calGroup.innerHTML = btns.join('');
+      }
+
+      // 2. Selectores de Líneas / Partners (Hoja de ruta, Eventos, Reporte, Modal Actividad) + Leyenda
+      const linePlural = schema.isGpnetOfficial ? 'Partners' : schema.lineLabel;
+      const fillLineSelect = (selId, allLabel) => {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const prev = sel.value;
+        let opts = allLabel ? `<option value="ALL">${escapeHtml(allLabel)}</option>` : '';
+        schema.lines.forEach(ln => {
+          opts += `<option value="${escapeHtml(ln.name)}">${escapeHtml(ln.name)}</option>`;
+        });
+        sel.innerHTML = opts;
+        if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+          sel.value = prev;
+        }
+      };
+
+      fillLineSelect('filter-partner', `🤝 Todos (${linePlural})`);
+      fillLineSelect('ev-filter-partner', `${linePlural}: Todos`);
+      fillLineSelect('stats-filter-partner', `🤝 Todos (${linePlural})`);
+      fillLineSelect('act-partner', '');
+
+      const actPartnerLbl = document.getElementById('act-partner-label');
+      if (actPartnerLbl) actPartnerLbl.textContent = `${schema.lineLabel} *`;
+
+      const legendBar = document.getElementById('roadmap-legend-bar');
+      if (legendBar) {
+        legendBar.innerHTML = `
+          <span class="font-gp-title font-bold text-slate-500">Referencias (${escapeHtml(schema.lineLabel)}):</span>
+          ${schema.lines.map(ln => `
+            <span
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-extrabold border shadow-2xs ${getPartnerBadgeClasses(ln.name)}"
+              style="${getPartnerInlineStyle(ln.name)}"
+            >
+              ${escapeHtml(ln.name)}
+            </span>
+          `).join('')}
+        `;
+      }
+
+      // 3. Selectores de Ejes (Hoja de ruta y Modal Actividad)
+      const fillAxisSelect = (selId, allLabel) => {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const prev = sel.value;
+        let opts = allLabel ? `<option value="ALL">${escapeHtml(allLabel)}</option>` : '';
+        schema.axes.forEach(ax => {
+          opts += `<option value="${escapeHtml(ax.code)}">${escapeHtml(ax.label)}</option>`;
+        });
+        sel.innerHTML = opts;
+        if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+          sel.value = prev;
+        }
+      };
+      fillAxisSelect('filter-axis', '📌 Todos los Ejes');
+      fillAxisSelect('act-axis', '');
+
+      // 4. Selector de Industrias / Segmentos en Modal Actividad
+      const indSel = document.getElementById('act-industry');
+      if (indSel) {
+        const prevInd = indSel.value;
+        indSel.innerHTML = schema.industries.map(ind => `<option value="${escapeHtml(ind)}">${escapeHtml(ind)}</option>`).join('');
+        if (prevInd && Array.from(indSel.options).some(o => o.value === prevInd)) {
+          indSel.value = prevInd;
+        }
+      }
+
+      // 5. Checkboxes de Canales en Modal Actividad
+      const chGroup = document.getElementById('act-channels-group');
+      if (chGroup) {
+        chGroup.innerHTML = schema.channels.map(ch => `
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-[#86dd30] text-xs font-semibold cursor-pointer shadow-2xs">
+            <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="${escapeHtml(ch)}" />
+            <span>${escapeHtml(ch)}</span>
+          </label>
+        `).join('');
+      }
+
+      // 6. Mostrar Radar de Industria solo en GPNET
+      const radarSec = document.getElementById('industry-radar-section');
+      if (radarSec) radarSec.classList.toggle('hidden', !schema.hasRadar);
+    }
+
     function renderAllGPNET() {
+      syncWorkspaceSchemaSelectors();
       populateCommercialSelectors();
       updateKpis();
       renderWorkspaceRemindersBanner();
@@ -4628,11 +5760,18 @@
     }
 
     function updateKpis() {
+      const schema = getActiveCompanySchema();
       const yr = state.selectedYear || 2026;
       const yearActs = state.activities.filter(a => getYearFromDate(a.date) === yr);
       const total = yearActs.length;
-      const chCount = yearActs.filter(a => a.country === 'CH' || a.country === 'AMBOS').length;
-      const mxCount = yearActs.filter(a => a.country === 'MX' || a.country === 'AMBOS').length;
+
+      const m1 = schema.countries[0] || { code: 'CH', name: 'Chile', flag: '🇨🇱' };
+      const m2 = schema.countries[1] || null;
+      const m1Count = yearActs.filter(a => a.country === m1.code || a.country === 'AMBOS').length;
+      const m2Count = m2
+        ? yearActs.filter(a => a.country === m2.code || a.country === 'AMBOS').length
+        : yearActs.filter(a => a.status === 'Listo').length;
+
       const pendingTasks = state.tasks.filter(t => t.status !== 'Listo' && isEventAutoTaskVisibleNow(t)).length;
 
       const elTotalLbl = document.getElementById('kpi-total-label');
@@ -4644,6 +5783,22 @@
       if (gYearSel) gYearSel.value = String(yr);
       if (rmYearSel) rmYearSel.value = String(yr);
 
+      const m1Lbl = document.getElementById('kpi-market-1-label');
+      const m1Badge = document.getElementById('kpi-market-1-badge');
+      const m2Lbl = document.getElementById('kpi-market-2-label');
+      const m2Badge = document.getElementById('kpi-market-2-badge');
+
+      if (m1Lbl) m1Lbl.textContent = `${m1.name} (${m1.code})`;
+      if (m1Badge) m1Badge.textContent = `${m1.flag} ${m1.code}`;
+
+      if (m2) {
+        if (m2Lbl) m2Lbl.textContent = `${m2.name} (${m2.code})`;
+        if (m2Badge) m2Badge.textContent = `${m2.flag} ${m2.code}`;
+      } else {
+        if (m2Lbl) m2Lbl.textContent = 'Realizadas';
+        if (m2Badge) m2Badge.textContent = '✓ Listo';
+      }
+
       const elTotal = document.getElementById('kpi-total');
       const elCh = document.getElementById('kpi-ch');
       const elMx = document.getElementById('kpi-mx');
@@ -4651,8 +5806,8 @@
       const pill = document.getElementById('tasks-counter-pill');
 
       if (elTotal) elTotal.textContent = total;
-      if (elCh) elCh.textContent = chCount;
-      if (elMx) elMx.textContent = mxCount;
+      if (elCh) elCh.textContent = m1Count;
+      if (elMx) elMx.textContent = m2Count;
       if (elTasks) elTasks.textContent = pendingTasks;
       if (pill) pill.textContent = pendingTasks;
     }
@@ -4661,9 +5816,15 @@
     // TAB 1: HOJA DE RUTA ANUAL 2027 (TRIMESTRES Y MATRIZ 12 MESES)
     // ========================================================================
     function getCountryCodeLabel(country) {
+      const schema = getActiveCompanySchema();
+      if (country === 'AMBOS') {
+        return schema.countries.map(c => c.code).join(' & ');
+      }
+      const found = schema.countries.find(c => c.code === country || c.name.toLowerCase() === String(country || '').toLowerCase());
+      if (found) return `${found.code} · ${found.name}`;
       if (country === 'CH') return 'CL · Chile';
       if (country === 'MX') return 'MX · México';
-      return 'CL & MX';
+      return country || 'Regional';
     }
 
     function setRoadmapMode(mode) {
@@ -4766,7 +5927,7 @@
       const horizonBanner = `
         <div class="mb-4 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-gp-title font-extrabold text-[#2d2a26]">${escapeHtml(getHorizonSummaryTitle())}</span>
-          <span class="text-slate-500">Mostrando <strong>${visibleMonths.length}</strong> ${visibleMonths.length === 1 ? 'mes' : 'meses'} · Referencias: <strong>CL</strong> (Chile) y <strong>MX</strong> (México)</span>
+          <span class="text-slate-500">Mostrando <strong>${visibleMonths.length}</strong> ${visibleMonths.length === 1 ? 'mes' : 'meses'} · Mercados: <strong>${escapeHtml(getActiveCompanySchema().countries.map(c => `${c.code} (${c.name})`).join(' · '))}</strong></span>
         </div>
       `;
 
@@ -4815,6 +5976,7 @@
                         ` : mActs.map(a => `
                           <div
                             onclick="openActivityModal('${escapeHtml(a.id)}')"
+                            style="${getPartnerInlineStyle(a.partner)}"
                             class="cursor-pointer p-3 rounded-2xl border ${getPartnerBadgeClasses(a.partner)} hover:shadow-md transition"
                           >
                             <div class="flex items-center justify-between gap-1 text-[10px] font-bold mb-1">
@@ -4845,10 +6007,13 @@
           </div>
         `).join('');
       } else {
+        const schema = getActiveCompanySchema();
         const rows = [
-          { label: '🇨🇱 CL · CHILE', filterFn: a => (a.country === 'CH' || a.country === 'AMBOS') && a.axis !== 'TRANSV' },
-          { label: '🇲🇽 MX · MÉXICO', filterFn: a => (a.country === 'MX' || a.country === 'AMBOS') && a.axis !== 'TRANSV' },
-          { label: '⚙️ TRANSVERSAL / COMMS', filterFn: a => a.axis === 'TRANSV' }
+          ...schema.countries.map(c => ({
+            label: `${c.flag} ${c.code} · ${c.name.toUpperCase()}`,
+            filterFn: a => (a.country === c.code || a.country === 'AMBOS') && a.axis !== 'TRANSV'
+          })),
+          { label: '⚙️ TRANSVERSAL / INTERNO', filterFn: a => a.axis === 'TRANSV' }
         ];
 
         container.innerHTML = horizonBanner + `
@@ -4878,6 +6043,7 @@
                             ${cellActs.map(a => `
                               <div
                                 onclick="openActivityModal('${escapeHtml(a.id)}')"
+                                style="${getPartnerInlineStyle(a.partner)}"
                                 class="cursor-pointer p-2 rounded-xl border text-[11px] ${getPartnerBadgeClasses(a.partner)} hover:shadow-xs transition"
                               >
                                 <div class="flex items-center justify-between text-[9px] font-bold opacity-80">
@@ -5140,7 +6306,7 @@ function jumpToCalendarMonth(monthIdx) {
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs hover:shadow-md transition flex flex-col justify-between">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${getPartnerBadgeClasses(a.partner)}">
+                <span style="${getPartnerInlineStyle(a.partner)}" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${getPartnerBadgeClasses(a.partner)}">
                   ${escapeHtml(a.partner)}
                 </span>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${getStatusBadgeClasses(a.status)}">
@@ -5472,21 +6638,21 @@ function jumpToCalendarMonth(monthIdx) {
     }
 
     function populateCommercialSelectors() {
+      const schema = getActiveCompanySchema();
       const list = getActiveCompanyCommercials();
-      const chList = list.filter(c => c.country === 'CH');
-      const mxList = list.filter(c => c.country === 'MX');
-      const otherList = list.filter(c => c.country !== 'CH' && c.country !== 'MX');
+      const knownCodes = new Set(schema.countries.map(c => c.code));
+      const otherList = list.filter(c => !knownCodes.has(c.country));
 
       const buildGroupedOptions = (emptyLabel) => {
         let html = `<option value="">${emptyLabel}</option>`;
-        if (chList.length > 0) {
-          html += `<optgroup label="🇨🇱 Chile">${chList.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (CL)</option>`).join('')}</optgroup>`;
-        }
-        if (mxList.length > 0) {
-          html += `<optgroup label="🇲🇽 México">${mxList.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (MX)</option>`).join('')}</optgroup>`;
-        }
+        schema.countries.forEach(mc => {
+          const sub = list.filter(c => c.country === mc.code);
+          if (sub.length > 0) {
+            html += `<optgroup label="${mc.flag} ${escapeHtml(mc.name)}">${sub.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (${escapeHtml(mc.code)})</option>`).join('')}</optgroup>`;
+          }
+        });
         if (otherList.length > 0) {
-          html += `<optgroup label="🌎 Regional">${otherList.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('')}</optgroup>`;
+          html += `<optgroup label="🌎 Equipo / Regional">${otherList.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('')}</optgroup>`;
         }
         return html;
       };
@@ -5604,10 +6770,15 @@ function jumpToCalendarMonth(monthIdx) {
       } else {
         heading.textContent = 'Crear Evento / Campaña';
         if (delBtn) delBtn.classList.add('hidden');
+        const schema = getActiveCompanySchema();
         const baseYr = state.calendarYear || state.selectedYear || 2026;
         const defaultDate = presetDate || `${baseYr}-${String(state.calendarMonth + 1).padStart(2, '0')}-15`;
         document.getElementById('act-date').value = defaultDate;
-        setSelectedActivityChannels(['LinkedIn']);
+        if (schema.countries[0]) document.getElementById('act-country').value = schema.countries[0].code;
+        if (schema.lines[0]) document.getElementById('act-partner').value = schema.lines[0].name;
+        if (schema.industries[0]) document.getElementById('act-industry').value = schema.industries[0];
+        if (schema.axes[0]) document.getElementById('act-axis').value = schema.axes[0].code;
+        setSelectedActivityChannels([schema.channels[0] || 'LinkedIn']);
         document.getElementById('act-paid').value = 'No especificado';
         renderMultiOwnerCheckboxes('act-owners-checkboxes', 'act-owner-cb', ['Todos']);
         const comSel = document.getElementById('act-commercial');
@@ -5795,10 +6966,13 @@ function jumpToCalendarMonth(monthIdx) {
 
       if (titleEl) titleEl.textContent = `${MONTHS_ES[month].toUpperCase()} ${year}`;
       if (regionEl) {
-        regionEl.textContent =
-          state.calendarCountry === 'CH' ? '🇨🇱 Chile (CH)' :
-          state.calendarCountry === 'MX' ? '🇲🇽 México (MX)' :
-          '🌎 Chile & México';
+        const schema = getActiveCompanySchema();
+        if (state.calendarCountry === 'ALL') {
+          regionEl.textContent = '🌎 ' + schema.countries.map(c => c.name).join(' & ');
+        } else {
+          const foundC = schema.countries.find(c => c.code === state.calendarCountry);
+          regionEl.textContent = foundC ? `${foundC.flag} ${foundC.name} (${foundC.code})` : state.calendarCountry;
+        }
       }
 
       // Calcular primer día de la semana (Lunes = 0 ... Domingo = 6)
@@ -5847,11 +7021,12 @@ function jumpToCalendarMonth(monthIdx) {
                 ${dayItems.map(({ act: a, occ }) => `
                   <div
                     onclick="event.stopPropagation(); openActivityModal('${escapeHtml(a.id)}')"
+                    style="${getPartnerInlineStyle(a.partner)}"
                     class="px-2 py-1 rounded-lg border text-[10px] leading-tight font-semibold ${getPartnerBadgeClasses(a.partner)} hover:shadow-xs transition"
                     title="${escapeHtml(a.title)} (${escapeHtml(a.partner)} - ${escapeHtml(formatItemOwnersLabel(a))})"
                   >
                     <div class="flex items-center justify-between gap-1 font-bold text-[9px] opacity-90">
-                      <span>${a.country === 'CH' ? '🇨🇱 CL' : a.country === 'MX' ? '🇲🇽 MX' : '🌎 CL/MX'} · ${escapeHtml(a.partner)}</span>
+                      <span>${escapeHtml(getCountryFlag(a.country))} · ${escapeHtml(a.partner)}</span>
                       ${occ.totalTouches > 1 ? `<span>T${occ.touchIndex}/${occ.totalTouches}</span>` : ''}
                     </div>
                     <p class="truncate mt-0.5 font-extrabold">${escapeHtml(a.title)}</p>
@@ -7698,8 +8873,9 @@ function jumpToCalendarMonth(monthIdx) {
         </div>
       `).join('');
 
-      // 3. Gráfico por Partner
-      const partnerKeys = ['GPNET Cross', 'Cloud', 'GWS', 'Datadog', 'Oracle', 'Interno'];
+      // 3. Gráfico por Línea / Partner de la empresa activa
+      const schema = getActiveCompanySchema();
+      const partnerKeys = schema.lines.map(l => l.name);
       const partnerStats = partnerKeys.map(pk => {
         const items = list.filter(a => a.partner === pk || (pk === 'GWS' && a.partner === 'Google'));
         const done = items.filter(a => a.status === 'Listo').length;
@@ -7776,9 +8952,16 @@ function jumpToCalendarMonth(monthIdx) {
         </div>
       `;
 
-      // 6. Participación por Eje y Mercado
-      const clCount = list.filter(a => a.country === 'CH' || a.country === 'AMBOS').length;
-      const mxCount = list.filter(a => a.country === 'MX' || a.country === 'AMBOS').length;
+      // 6. Participación por Eje y Mercado (adaptable a países de la empresa)
+      const marketCardsHtml = schema.countries.map(c => {
+        const cnt = list.filter(a => a.country === c.code || a.country === 'AMBOS').length;
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-bold">${c.flag} ${escapeHtml(c.name)} (${escapeHtml(c.code)})</span>
+            <span class="text-sm font-gp-title font-extrabold text-[#2d2a26]">${cnt}</span>
+          </div>
+        `;
+      }).join('');
       const axisBars = [
         { name: 'Generación de Demanda (GD)', val: met.byAxis.GD.planned, done: met.byAxis.GD.done },
         { name: 'Posicionamiento / Branding (POS)', val: met.byAxis.POS.planned, done: met.byAxis.POS.done },
@@ -7802,14 +8985,7 @@ function jumpToCalendarMonth(monthIdx) {
           `).join('')}
         </div>
         <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-            <span class="text-xs font-bold">🇨🇱 Chile (CL)</span>
-            <span class="text-sm font-gp-title font-extrabold text-[#2d2a26]">${clCount}</span>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-            <span class="text-xs font-bold">🇲🇽 México (MX)</span>
-            <span class="text-sm font-gp-title font-extrabold text-[#2d2a26]">${mxCount}</span>
-          </div>
+          ${marketCardsHtml}
         </div>
         <div class="pt-2 border-t border-slate-100 space-y-1.5">
           <p class="text-[11px] font-gp-title font-bold text-slate-500">Acciones por Comercial GPNET</p>
@@ -7894,7 +9070,7 @@ function jumpToCalendarMonth(monthIdx) {
                     </td>
                     <td class="px-3 py-3 font-bold text-slate-600">${escapeHtml(a.axis)}</td>
                     <td class="px-3 py-3">
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${getPartnerBadgeClasses(a.partner)}">${escapeHtml(a.partner)}</span>
+                      <span style="${getPartnerInlineStyle(a.partner)}" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${getPartnerBadgeClasses(a.partner)}">${escapeHtml(a.partner)}</span>
                     </td>
                     <td class="px-3 py-3 font-semibold text-slate-700">${escapeHtml(a.commercial || '—')}</td>
                     <td class="px-3 py-3 text-slate-600">${getCountryFlag(a.country)} · ${formatShortDate(a.date)}</td>
