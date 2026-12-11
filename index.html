@@ -1989,14 +1989,14 @@
   </div>
 
   <!-- ========================================================================
-       MODAL: ESTADÍSTICAS POST-EVENTO (RECORDATORIO AUTOMÁTICO AL FINALIZAR)
+       MODAL: CARGAR MÉTRICAS DE EVENTO O CAMPAÑA (CAMPOS DIFERENCIADOS + COMENTARIOS)
        ======================================================================== -->
   <div id="modal-post-event-stats" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 font-gp-body">
-      <div class="bg-[#2d2a26] text-white px-6 py-4 flex items-center justify-between">
+      <div class="bg-[#2d2a26] text-white px-6 py-4 flex items-center justify-between border-b-4 border-[#86dd30]">
         <div>
-          <span class="text-[10px] font-gp-title text-[#86dd30] font-bold">Seguimiento Post-Evento</span>
-          <h3 class="font-gp-title text-base font-extrabold">Cargar Estadísticas del Evento</h3>
+          <span id="post-event-modal-badge" class="text-[10px] font-gp-title text-[#86dd30] font-bold">Seguimiento &amp; Resultados</span>
+          <h3 id="post-event-modal-title" class="font-gp-title text-base font-extrabold">Cargar Métricas</h3>
         </div>
         <button type="button" onclick="closePostEventStatsModal(false)" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -2005,59 +2005,66 @@
 
       <form id="form-post-event-stats" class="p-6 space-y-4">
         <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-950">
-          <p class="font-bold">Recordatorio de cierre de evento:</p>
-          <p id="post-event-banner-text" class="mt-0.5 leading-relaxed"></p>
+          <p id="post-event-banner-text" class="leading-relaxed"></p>
         </div>
 
         <div class="space-y-3.5">
-          <!-- Métricas de Evento (Solo visible cuando el formato es Evento) -->
-          <div id="stats-group-evento" class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
-            <p class="text-[11px] font-gp-title font-extrabold text-[#2d2a26]">Métricas de Evento (Asistencia)</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <!-- BLOQUE A: MÉTRICAS DE CAMPAÑAS (Envíos, Aperturas, Click en el CTA, Leads) -->
+          <div id="stats-group-campana" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-gp-title font-extrabold text-[#2d2a26]">Métricas de Campaña</p>
+              <span class="text-[10px] text-slate-400 font-semibold">Funnel de conversión</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-[10px] font-bold text-slate-500 mb-1">Invitados</label>
-                <input id="stat-invitados" type="number" min="0" placeholder="Ej: 200" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]" />
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">1. Envíos</label>
+                <input id="stat-envios" type="number" min="0" placeholder="Ej: 1500" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none focus:border-[#86dd30]" />
               </div>
               <div>
-                <label class="block text-[10px] font-bold text-slate-500 mb-1">Confirmados</label>
-                <input id="stat-confirmados" type="number" min="0" placeholder="Ej: 140" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]" />
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">2. Aperturas (Cantidad)</label>
+                <input id="stat-aperturas-num" type="number" min="0" placeholder="Ej: 520" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none focus:border-[#86dd30]" />
               </div>
               <div>
-                <label class="block text-[10px] font-bold text-slate-500 mb-1">Asistentes Reales</label>
-                <input id="stat-asistentes" type="text" placeholder="Ej: 115" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]" />
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">3. Click en el CTA</label>
+                <input id="stat-cta-clicks" type="number" min="0" placeholder="Ej: 95" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none focus:border-[#86dd30]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">4. Leads Generados</label>
+                <input id="stat-camp-leads" type="number" min="0" placeholder="Ej: 28" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold bg-white outline-none focus:border-[#86dd30]" />
               </div>
             </div>
           </div>
 
-          <!-- Métricas de Campaña / Envíos (Solo visible cuando el formato es Campaña / Acción Interna) -->
-          <div id="stats-group-campana" class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
-            <p class="text-[11px] font-gp-title font-extrabold text-[#2d2a26]">Métricas de Campaña / Envíos</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <!-- BLOQUE B: MÉTRICAS DE EVENTOS (Enviados, Confirmados, Asistentes totales, Leads) -->
+          <div id="stats-group-evento" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-gp-title font-extrabold text-[#2d2a26]">Métricas de Evento</p>
+              <span class="text-[10px] text-slate-400 font-semibold">Funnel de asistencia y leads</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-[10px] font-bold text-slate-500 mb-1">Envíos / Impactos</label>
-                <input id="stat-envios" type="number" min="0" placeholder="Ej: 1500" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]" />
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">1. Enviados (Invitados)</label>
+                <input id="stat-invitados" type="number" min="0" placeholder="Ej: 250" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none focus:border-[#86dd30]" />
               </div>
               <div>
-                <label class="block text-[10px] font-bold text-slate-500 mb-1">Ratio Apertura (%)</label>
-                <input id="stat-apertura" type="number" step="0.1" min="0" max="100" placeholder="Ej: 34.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]" />
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">2. Confirmados</label>
+                <input id="stat-confirmados" type="number" min="0" placeholder="Ej: 140" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none focus:border-[#86dd30]" />
               </div>
               <div>
-                <label class="block text-[10px] font-bold text-slate-500 mb-1">Respuestas / Clics</label>
-                <input id="stat-respuestas" type="number" min="0" placeholder="Ej: 85" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]" />
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">3. Asistentes Totales</label>
+                <input id="stat-asistentes" type="number" min="0" placeholder="Ej: 112" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none focus:border-[#86dd30]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">4. Leads Generados</label>
+                <input id="stat-ev-leads" type="number" min="0" placeholder="Ej: 34" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold bg-white outline-none focus:border-[#86dd30]" />
               </div>
             </div>
           </div>
 
-          <!-- Resultado Final para CRM: Solo Leads Generados + Resumen -->
-          <div class="space-y-3">
-            <div>
-              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Leads Generados (Número final para CRM)</label>
-              <input id="stat-leads" type="number" min="0" placeholder="Ej: 35" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none focus:border-[#86dd30]" />
-            </div>
-            <div>
-              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Resumen de Resultados &amp; Aprendizajes *</label>
-              <textarea id="stat-resumen" rows="2" placeholder="Anotá métricas clave, feedback o próximos pasos..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" required></textarea>
-            </div>
+          <!-- COMENTARIOS (En ambos: Eventos y Campañas) -->
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Comentarios &amp; Observaciones de Resultados</label>
+            <textarea id="stat-resumen" rows="2" placeholder="Anotá aprendizajes, calidad de leads, feedback o próximos pasos..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"></textarea>
           </div>
         </div>
 
@@ -2070,11 +2077,30 @@
               Cerrar
             </button>
             <button type="submit" class="px-5 py-2.5 rounded-full bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-extrabold shadow-md transition">
-              Guardar Estadísticas
+              Guardar Métricas
             </button>
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: + INFO · ANÁLISIS DETALLADO Y RATIOS POR EVENTO / CAMPAÑA
+       ======================================================================== -->
+  <div id="modal-activity-info" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 font-gp-body">
+      <div class="bg-[#2d2a26] text-white px-6 py-4 flex items-center justify-between border-b-4 border-[#86dd30]">
+        <div>
+          <span class="text-[10px] font-gp-title text-[#86dd30] font-extrabold tracking-wider">ANÁLISIS &amp; CONVERSIÓN POR ACCIÓN</span>
+          <h3 id="info-modal-title" class="font-gp-title text-base font-extrabold mt-0.5">Detalle de Métricas y Porcentajes</h3>
+        </div>
+        <button type="button" onclick="closeActivityInfoModal()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="info-modal-body" class="p-6 space-y-5 max-h-[82vh] overflow-y-auto"></div>
     </div>
   </div>
 
@@ -6742,27 +6768,44 @@ function jumpToCalendarMonth(monthIdx) {
       if (!act) return;
       state.currentPostEventActivityId = act.id;
 
+      const isEvento = (act.kind || 'Evento') === 'Evento';
+      const modalTitle = document.getElementById('post-event-modal-title');
+      const modalBadge = document.getElementById('post-event-modal-badge');
+      if (modalBadge) modalBadge.textContent = isEvento ? 'Métricas de Evento' : 'Métricas de Campaña';
+      if (modalTitle) modalTitle.textContent = isEvento ? 'Cargar Métricas del Evento' : 'Cargar Métricas de la Campaña';
+
       const banner = document.getElementById('post-event-banner-text');
       if (banner) {
-        banner.textContent = manualOpen
-          ? `Evento: "${act.title}" (${formatShortDate(act.date)} · ${getCountryCodeLabel(act.country)}). Registrá o actualizá las métricas y resultados.`
-          : `El evento "${act.title}" (fecha ${formatShortDate(act.date)} · ${getCountryCodeLabel(act.country)}) ya está en fecha/finalizado. Recordá cargar las estadísticas del evento.`;
+        banner.innerHTML = manualOpen
+          ? `<strong>${escapeHtml(act.title)}</strong> (${formatShortDate(act.date)} · ${getCountryCodeLabel(act.country)}). Completá los números finales para calcular automáticamente los porcentajes de conversión.`
+          : `La acción <strong>"${escapeHtml(act.title)}"</strong> (fecha ${formatShortDate(act.date)}) ya está en fecha/finalizada. Recordá cargar sus métricas.`;
       }
 
-      const isEvento = (act.kind || 'Evento') === 'Evento';
       const grpEvento = document.getElementById('stats-group-evento');
       const grpCampana = document.getElementById('stats-group-campana');
       if (grpEvento) grpEvento.classList.toggle('hidden', !isEvento);
       if (grpCampana) grpCampana.classList.toggle('hidden', isEvento);
 
       const st = act.stats || {};
+      // Campos Evento
       document.getElementById('stat-invitados').value = st.invitados || '';
       document.getElementById('stat-confirmados').value = st.confirmados || '';
       document.getElementById('stat-asistentes').value = st.asistentes || '';
+      document.getElementById('stat-ev-leads').value = isEvento ? (st.leads || '') : '';
+
+      // Campos Campaña (compatibles con aperturas/respuestas previas)
+      const prevEnv = parseNumericMetric(st.envios);
+      const prevAperturas = st.aperturas !== undefined && st.aperturas !== ''
+        ? st.aperturas
+        : (prevEnv > 0 && parseNumericMetric(st.apertura) > 0 ? Math.round((prevEnv * parseNumericMetric(st.apertura)) / 100) : '');
+      const prevCta = st.ctaClicks !== undefined && st.ctaClicks !== '' ? st.ctaClicks : (st.respuestas || '');
+
       document.getElementById('stat-envios').value = st.envios || '';
-      document.getElementById('stat-apertura').value = st.apertura || '';
-      document.getElementById('stat-respuestas').value = st.respuestas || '';
-      document.getElementById('stat-leads').value = st.leads || '';
+      document.getElementById('stat-aperturas-num').value = prevAperturas;
+      document.getElementById('stat-cta-clicks').value = prevCta;
+      document.getElementById('stat-camp-leads').value = !isEvento ? (st.leads || '') : '';
+
+      // Comentarios
       document.getElementById('stat-resumen').value = st.resumen || '';
 
       const modal = document.getElementById('modal-post-event-stats');
@@ -6797,36 +6840,249 @@ function jumpToCalendarMonth(monthIdx) {
       const act = state.activities.find(a => a.id === actId);
       if (!act) return;
 
-      const resumen = document.getElementById('stat-resumen').value.trim();
-      if (!resumen) {
-        showToast('Completá el resumen de resultados para guardar las estadísticas');
-        return;
-      }
-
       const isEvento = (act.kind || 'Evento') === 'Evento';
+      const resumen = document.getElementById('stat-resumen').value.trim();
+
+      const invitados = isEvento ? document.getElementById('stat-invitados').value.trim() : '';
+      const confirmados = isEvento ? document.getElementById('stat-confirmados').value.trim() : '';
+      const asistentes = isEvento ? document.getElementById('stat-asistentes').value.trim() : '';
+
+      const envios = !isEvento ? document.getElementById('stat-envios').value.trim() : '';
+      const aperturas = !isEvento ? document.getElementById('stat-aperturas-num').value.trim() : '';
+      const ctaClicks = !isEvento ? document.getElementById('stat-cta-clicks').value.trim() : '';
+
+      const leads = isEvento
+        ? document.getElementById('stat-ev-leads').value.trim()
+        : document.getElementById('stat-camp-leads').value.trim();
+
+      const envNum = parseNumericMetric(envios);
+      const aperNum = parseNumericMetric(aperturas);
+      const computedOpenPct = envNum > 0 && aperNum > 0 ? ((aperNum / envNum) * 100).toFixed(1) : '';
+
       act.stats = {
-        invitados: isEvento ? document.getElementById('stat-invitados').value.trim() : '',
-        confirmados: isEvento ? document.getElementById('stat-confirmados').value.trim() : '',
-        asistentes: isEvento ? document.getElementById('stat-asistentes').value.trim() : '',
-        envios: !isEvento ? document.getElementById('stat-envios').value.trim() : '',
-        apertura: !isEvento ? document.getElementById('stat-apertura').value.trim() : '',
-        respuestas: !isEvento ? document.getElementById('stat-respuestas').value.trim() : '',
-        leads: document.getElementById('stat-leads').value.trim(),
+        invitados,
+        confirmados,
+        asistentes,
+        envios,
+        aperturas,
+        apertura: computedOpenPct,
+        ctaClicks,
+        respuestas: ctaClicks,
+        leads,
         resumen,
         updatedAt: getTodayIsoLocal()
       };
 
-      const statsNote = `[Stats ${formatShortDate(act.date)}: ${resumen}]`;
-      if (!act.notes || !act.notes.includes(resumen)) {
-        act.notes = act.notes ? `${act.notes} · ${statsNote}` : statsNote;
+      if (resumen) {
+        const statsNote = `[Stats ${formatShortDate(act.date)}: ${resumen}]`;
+        if (!act.notes || !act.notes.includes(resumen)) {
+          act.notes = act.notes ? `${act.notes} · ${statsNote}` : statsNote;
+        }
       }
 
       persistData();
       closePostEventStatsModal(true);
       renderAllGPNET();
-      showToast('Estadísticas guardadas en "' + act.title + '"');
+      showToast('Métricas guardadas en "' + act.title + '"');
     }
 
+    function openActivityInfoModal(activityId) {
+      const act = state.activities.find(a => a.id === activityId);
+      if (!act) return;
+      const modal = document.getElementById('modal-activity-info');
+      const titleEl = document.getElementById('info-modal-title');
+      const bodyEl = document.getElementById('info-modal-body');
+      if (!modal || !titleEl || !bodyEl) return;
+
+      const isEvento = (act.kind || 'Evento') === 'Evento';
+      const st = act.stats || {};
+      const leads = parseNumericMetric(st.leads);
+
+      titleEl.textContent = act.title;
+
+      const calcPct = (part, total) => total > 0 ? ((part / total) * 100).toFixed(1) + '%' : '0%';
+
+      let funnelHtml = '';
+      if (isEvento) {
+        const inv = parseNumericMetric(st.invitados);
+        const conf = parseNumericMetric(st.confirmados);
+        const asist = parseNumericMetric(st.asistentes);
+
+        const pctConfOverInv = calcPct(conf, inv);
+        const pctAsistOverConf = calcPct(asist, conf);
+        const pctAsistOverInv = calcPct(asist, inv);
+        const pctLeadsOverAsist = calcPct(leads, asist);
+        const pctLeadsOverInv = calcPct(leads, inv);
+
+        funnelHtml = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Embudo &amp; Porcentajes del Evento</h4>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#86dd30]/25 text-[#2d2a26] text-[11px] font-bold">Conversión Total: ${pctLeadsOverInv}</span>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div>
+                  <span class="font-extrabold text-[#2d2a26] block">1. Enviados (Invitados)</span>
+                  <span class="text-[11px] text-slate-500">Base total convocada</span>
+                </div>
+                <div class="text-right">
+                  <strong class="text-base text-[#2d2a26]">${inv.toLocaleString('es-AR')}</strong>
+                  <span class="block text-[10px] font-bold text-slate-400">100%</span>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div>
+                  <span class="font-extrabold text-[#2d2a26] block">2. Confirmados</span>
+                  <span class="text-[11px] text-slate-500">Tasa de confirmación sobre enviados</span>
+                </div>
+                <div class="text-right">
+                  <strong class="text-base text-[#2d2a26]">${conf.toLocaleString('es-AR')}</strong>
+                  <span class="block text-[11px] font-extrabold text-sky-700">${pctConfOverInv} de enviados</span>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div>
+                  <span class="font-extrabold text-[#2d2a26] block">3. Asistentes Totales</span>
+                  <span class="text-[11px] text-slate-500">Show-up rate (${pctAsistOverConf} de confirmados · ${pctAsistOverInv} de enviados)</span>
+                </div>
+                <div class="text-right">
+                  <strong class="text-base text-[#2d2a26]">${asist.toLocaleString('es-AR')}</strong>
+                  <span class="block text-[11px] font-extrabold text-indigo-700">${pctAsistOverConf} de conf.</span>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-[#86dd30]/25 border-2 border-[#86dd30] flex items-center justify-between">
+                <div>
+                  <span class="font-extrabold text-[#2d2a26] block">4. Leads Generados (CRM)</span>
+                  <span class="text-[11px] text-slate-700">Conversión a lead (${pctLeadsOverAsist} de asistentes · ${pctLeadsOverInv} de enviados)</span>
+                </div>
+                <div class="text-right">
+                  <strong class="text-lg font-extrabold text-[#2d2a26]">${leads.toLocaleString('es-AR')}</strong>
+                  <span class="block text-[11px] font-extrabold text-emerald-800">${pctLeadsOverAsist} de asist.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const env = parseNumericMetric(st.envios);
+        const aper = st.aperturas !== undefined && st.aperturas !== ''
+          ? parseNumericMetric(st.aperturas)
+          : (env > 0 && parseNumericMetric(st.apertura) > 0 ? Math.round((env * parseNumericMetric(st.apertura)) / 100) : 0);
+        const cta = st.ctaClicks !== undefined && st.ctaClicks !== ''
+          ? parseNumericMetric(st.ctaClicks)
+          : parseNumericMetric(st.respuestas);
+
+        const pctOpen = calcPct(aper, env);
+        const pctCtrEnv = calcPct(cta, env);
+        const pctCtoOpen = calcPct(cta, aper);
+        const pctLeadsCta = calcPct(leads, cta);
+        const pctLeadsEnv = calcPct(leads, env);
+
+        funnelHtml = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Embudo &amp; Porcentajes de Campaña</h4>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#86dd30]/25 text-[#2d2a26] text-[11px] font-bold">Conversión Total: ${pctLeadsEnv}</span>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div>
+                  <span class="font-extrabold text-[#2d2a26] block">1. Envíos</span>
+                  <span class="text-[11px] text-slate-500">Total de impactos / envíos realizados</span>
+                </div>
+                <div class="text-right">
+                  <strong class="text-base text-[#2d2a26]">${env.toLocaleString('es-AR')}</strong>
+                  <span class="block text-[10px] font-bold text-slate-400">100%</span>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div>
+                  <span class="font-extrabold text-[#2d2a26] block">2. Aperturas</span>
+                  <span class="text-[11px] text-slate-500">Open Rate sobre total enviados</span>
+                </div>
+                <div class="text-right">
+                  <strong class="text-base text-[#2d2a26]">${aper.toLocaleString('es-AR')}</strong>
+                  <span class="block text-[11px] font-extrabold text-sky-700">${pctOpen} de envíos</span>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div>
+                  <span class="font-extrabold text-[#2d2a26] block">3. Click en el CTA</span>
+                  <span class="text-[11px] text-slate-500">CTR: ${pctCtrEnv} sobre envíos · CTOR: ${pctCtoOpen} sobre aperturas</span>
+                </div>
+                <div class="text-right">
+                  <strong class="text-base text-[#2d2a26]">${cta.toLocaleString('es-AR')}</strong>
+                  <span class="block text-[11px] font-extrabold text-indigo-700">${pctCtrEnv} CTR</span>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-[#86dd30]/25 border-2 border-[#86dd30] flex items-center justify-between">
+                <div>
+                  <span class="font-extrabold text-[#2d2a26] block">4. Leads Generados</span>
+                  <span class="text-[11px] text-slate-700">Conversión: ${pctLeadsCta} sobre clicks CTA · ${pctLeadsEnv} sobre envíos</span>
+                </div>
+                <div class="text-right">
+                  <strong class="text-lg font-extrabold text-[#2d2a26]">${leads.toLocaleString('es-AR')}</strong>
+                  <span class="block text-[11px] font-extrabold text-emerald-800">${pctLeadsCta} de clicks</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      bodyEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2.5 py-0.5 rounded-full font-extrabold border ${getPartnerBadgeClasses(act.partner)}">${escapeHtml(act.partner)}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 font-bold text-slate-700">${escapeHtml(act.kind || 'Evento')}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 font-bold text-slate-700">${getCountryFlag(act.country)} · ${formatShortDate(act.date)}</span>
+          </div>
+          ${act.commercial ? `<span class="px-2.5 py-0.5 rounded-md bg-[#86dd30]/20 font-bold text-[#2d2a26]">Comercial: ${escapeHtml(act.commercial)}</span>` : ''}
+        </div>
+
+        ${funnelHtml}
+
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5 text-xs">
+          <p class="font-gp-title font-extrabold text-[#2d2a26]">Comentarios &amp; Análisis</p>
+          <p class="text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(st.resumen || act.notes || 'Sin comentarios registrados todavía.')}</p>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onclick="closeActivityInfoModal(); openPostEventStatsModal('${escapeHtml(act.id)}', true);"
+            class="px-4 py-2 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] text-xs font-bold inline-flex items-center gap-1.5 transition"
+          >
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            <span>Editar Métricas</span>
+          </button>
+          <button
+            type="button"
+            onclick="closeActivityInfoModal()"
+            class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
+          >
+            Cerrar
+          </button>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeActivityInfoModal() {
+      const modal = document.getElementById('modal-activity-info');
+      if (modal) modal.classList.add('hidden');
+    }
 
     // ========================================================================
     // TAB 5: REPORTE COMPLETO (CRONOGRAMA, DESGLOSES, PROMEDIOS Y CONSOLIDADO P3)
@@ -6906,8 +7162,11 @@ function jumpToCalendarMonth(monthIdx) {
         const conf = parseNumericMetric(st.confirmados);
         const asist = parseNumericMetric(st.asistentes);
         const env = parseNumericMetric(st.envios);
-        const aper = parseNumericMetric(st.apertura);
-        const resp = parseNumericMetric(st.respuestas);
+        const aperCount = st.aperturas !== undefined && st.aperturas !== ''
+          ? parseNumericMetric(st.aperturas)
+          : (env > 0 && parseNumericMetric(st.apertura) > 0 ? Math.round((env * parseNumericMetric(st.apertura)) / 100) : 0);
+        const aper = env > 0 && aperCount > 0 ? ((aperCount / env) * 100) : parseNumericMetric(st.apertura);
+        const resp = st.ctaClicks !== undefined && st.ctaClicks !== '' ? parseNumericMetric(st.ctaClicks) : parseNumericMetric(st.respuestas);
         const prosp = parseNumericMetric(st.prospectos);
         const leads = parseNumericMetric(st.leads);
         const mqls = parseNumericMetric(st.mqls);
@@ -7056,7 +7315,8 @@ function jumpToCalendarMonth(monthIdx) {
                     <td class="px-3 py-2 font-semibold">${escapeHtml(invTxt)}</td>
                     <td class="px-3 py-2 font-semibold">${escapeHtml(envTxt)}</td>
                     <td class="px-3 py-2 font-extrabold text-emerald-700">${escapeHtml(st.leads || '0')}</td>
-                    <td class="px-3 py-2 text-right">
+                    <td class="px-3 py-2 text-right whitespace-nowrap space-x-1">
+                      <button type="button" onclick="openActivityInfoModal('${escapeHtml(a.id)}')" class="px-2 py-1 rounded bg-[#2d2a26] text-[#86dd30] font-bold text-[10px]">+ Info</button>
                       <button type="button" onclick="openPostEventStatsModal('${escapeHtml(a.id)}', true)" class="px-2 py-1 rounded bg-[#86dd30]/30 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-[10px]">Editar</button>
                     </td>
                   </tr>
@@ -7449,7 +7709,7 @@ function jumpToCalendarMonth(monthIdx) {
         </div>
       `;
 
-      // 7. Tabla completa actividad por actividad con sumatoria al pie
+      // 7. Tabla completa actividad por actividad con números, porcentajes y botón + Info
       tableWrap.innerHTML = list.length === 0
         ? `<p class="p-6 text-xs text-slate-400 italic text-center">No hay actividades en el rango de meses y filtros seleccionados.</p>`
         : `
@@ -7457,41 +7717,81 @@ function jumpToCalendarMonth(monthIdx) {
             <thead>
               <tr class="bg-slate-100 border-b border-slate-200 font-gp-title text-[10px] text-slate-600">
                 <th class="px-4 py-3">Actividad / Evento</th>
-                <th class="px-3 py-3">Eje</th>
-                <th class="px-3 py-3">Partner</th>
+                <th class="px-3 py-3">Partner / Eje</th>
                 <th class="px-3 py-3">Comercial</th>
                 <th class="px-3 py-3">País / Fecha</th>
-                <th class="px-3 py-3">Inv / Conf / Asist</th>
-                <th class="px-3 py-3">Envíos / Apert.</th>
-                <th class="px-3 py-3">Leads</th>
-                <th class="px-3 py-3 text-right">Métricas</th>
+                <th class="px-3 py-3">Funnel &amp; Porcentajes</th>
+                <th class="px-3 py-3">Leads (% Conv.)</th>
+                <th class="px-3 py-3 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${list.map(a => {
                 const st = a.stats || {};
-                const invTxt = (st.invitados || st.confirmados || st.asistentes)
-                  ? `${st.invitados || 0} / ${st.confirmados || 0} / ${st.asistentes || 0}`
-                  : '—';
-                const envTxt = st.envios
-                  ? `${st.envios}${st.apertura ? ` (${st.apertura}%)` : ''}`
-                  : '—';
+                const isEv = (a.kind || 'Evento') === 'Evento';
+                const leadsNum = parseNumericMetric(st.leads);
+                let funnelCellHtml = '<span class="text-slate-400">— Sin métricas —</span>';
+                let leadsCellHtml = `<span class="font-extrabold text-emerald-700">${leadsNum}</span>`;
+
+                if (isEv) {
+                  const inv = parseNumericMetric(st.invitados);
+                  const conf = parseNumericMetric(st.confirmados);
+                  const asist = parseNumericMetric(st.asistentes);
+                  if (inv > 0 || conf > 0 || asist > 0) {
+                    const pConf = inv > 0 ? ((conf / inv) * 100).toFixed(0) + '%' : '0%';
+                    const pAsist = conf > 0 ? ((asist / conf) * 100).toFixed(0) + '%' : '0%';
+                    const pLead = asist > 0 ? ((leadsNum / asist) * 100).toFixed(1) + '%' : '0%';
+                    funnelCellHtml = `
+                      <div class="space-y-0.5">
+                        <span class="font-bold text-[#2d2a26] block">Env: ${inv} · Conf: ${conf} (${pConf}) · Asist: ${asist} (${pAsist})</span>
+                      </div>
+                    `;
+                    leadsCellHtml = `<span class="font-extrabold text-emerald-700">${leadsNum}</span> <span class="text-[10px] font-bold text-slate-500">(${pLead} asist.)</span>`;
+                  }
+                } else {
+                  const env = parseNumericMetric(st.envios);
+                  const aper = st.aperturas !== undefined && st.aperturas !== ''
+                    ? parseNumericMetric(st.aperturas)
+                    : (env > 0 && parseNumericMetric(st.apertura) > 0 ? Math.round((env * parseNumericMetric(st.apertura)) / 100) : 0);
+                  const cta = st.ctaClicks !== undefined && st.ctaClicks !== ''
+                    ? parseNumericMetric(st.ctaClicks)
+                    : parseNumericMetric(st.respuestas);
+                  if (env > 0 || aper > 0 || cta > 0) {
+                    const pOpen = env > 0 ? ((aper / env) * 100).toFixed(1) + '%' : '0%';
+                    const pCtr = env > 0 ? ((cta / env) * 100).toFixed(1) + '%' : '0%';
+                    const pLeadCta = cta > 0 ? ((leadsNum / cta) * 100).toFixed(1) + '%' : '0%';
+                    funnelCellHtml = `
+                      <div class="space-y-0.5">
+                        <span class="font-bold text-[#2d2a26] block">Env: ${env} · Aper: ${aper} (${pOpen}) · CTA: ${cta} (${pCtr})</span>
+                      </div>
+                    `;
+                    leadsCellHtml = `<span class="font-extrabold text-emerald-700">${leadsNum}</span> <span class="text-[10px] font-bold text-slate-500">(${pLeadCta} CTA)</span>`;
+                  }
+                }
+
                 return `
                   <tr class="hover:bg-slate-50">
                     <td class="px-4 py-3 font-bold text-[#2d2a26]">
                       ${escapeHtml(a.title)}
-                      <span class="block text-[10px] font-normal text-slate-400">${escapeHtml(a.status)}</span>
+                      <span class="block text-[10px] font-normal text-slate-400">${escapeHtml(a.kind || 'Evento')} · ${escapeHtml(a.status)}</span>
                     </td>
-                    <td class="px-3 py-3 font-bold text-slate-600">${escapeHtml(a.axis)}</td>
                     <td class="px-3 py-3">
                       <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${getPartnerBadgeClasses(a.partner)}">${escapeHtml(a.partner)}</span>
+                      <span class="block text-[10px] font-bold text-slate-500 mt-0.5">${escapeHtml(a.axis)}</span>
                     </td>
                     <td class="px-3 py-3 font-semibold text-slate-700">${escapeHtml(a.commercial || '—')}</td>
                     <td class="px-3 py-3 text-slate-600">${getCountryFlag(a.country)} · ${formatShortDate(a.date)}</td>
-                    <td class="px-3 py-3 font-semibold">${escapeHtml(invTxt)}</td>
-                    <td class="px-3 py-3 font-semibold">${escapeHtml(envTxt)}</td>
-                    <td class="px-3 py-3 font-extrabold text-emerald-700">${escapeHtml(st.leads || '0')}</td>
-                    <td class="px-3 py-3 text-right">
+                    <td class="px-3 py-3">${funnelCellHtml}</td>
+                    <td class="px-3 py-3">${leadsCellHtml}</td>
+                    <td class="px-3 py-3 text-right whitespace-nowrap space-x-1">
+                      <button
+                        type="button"
+                        onclick="openActivityInfoModal('${escapeHtml(a.id)}')"
+                        class="px-2.5 py-1 rounded-lg bg-[#2d2a26] hover:bg-black text-[#86dd30] font-bold text-[11px] transition"
+                        title="Ver análisis completo y todos los porcentajes"
+                      >
+                        + Info
+                      </button>
                       <button
                         type="button"
                         onclick="openPostEventStatsModal('${escapeHtml(a.id)}', true)"
@@ -7506,10 +7806,9 @@ function jumpToCalendarMonth(monthIdx) {
             </tbody>
             <tfoot>
               <tr class="bg-[#2d2a26] text-white font-extrabold text-xs">
-                <td class="px-4 py-3" colspan="5">SUMATORIA TOTAL (${met.totalDone} realizadas de ${met.totalPlanned} planificadas)</td>
-                <td class="px-3 py-3">${met.totalInvitados} / ${met.totalConfirmados} / ${met.totalAsistentes}</td>
-                <td class="px-3 py-3">${met.totalEnvios} env. (${met.avgOpenRate.toFixed(1)}%)</td>
-                <td class="px-3 py-3 text-[#86dd30]">${met.totalLeads}</td>
+                <td class="px-4 py-3" colspan="4">SUMATORIA TOTAL (${met.totalDone} realizadas de ${met.totalPlanned} planificadas)</td>
+                <td class="px-3 py-3">Ev: ${met.totalInvitados}/${met.totalConfirmados}/${met.totalAsistentes} · Camp: ${met.totalEnvios} env. (${met.avgOpenRate.toFixed(1)}%)</td>
+                <td class="px-3 py-3 text-[#86dd30]">${met.totalLeads} leads</td>
                 <td></td>
               </tr>
             </tfoot>
