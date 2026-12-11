@@ -155,7 +155,8 @@
       display: flex !important;
     }
 
-    #printable-planning-sheet {
+    #printable-planning-sheet,
+    #printable-report-sheet {
       display: none;
     }
 
@@ -168,20 +169,35 @@
       #modal-company,
       #modal-users-admin,
       #modal-post-event-stats,
+      #modal-report-presentation,
       #toast-box {
         display: none !important;
       }
       body {
         background: #ffffff !important;
         color: #111827 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       body.printing-planning #stage-gpnet > header,
       body.printing-planning #stage-gpnet > footer,
       body.printing-planning #gpnet-kpi-bar,
+      body.printing-planning #workspace-reminders-banner,
       body.printing-planning .gp-tab-panel {
         display: none !important;
       }
       body.printing-planning #printable-planning-sheet {
+        display: block !important;
+        padding: 12px 16px;
+      }
+      body.printing-report #stage-gpnet > header,
+      body.printing-report #stage-gpnet > footer,
+      body.printing-report #gpnet-kpi-bar,
+      body.printing-report #workspace-reminders-banner,
+      body.printing-report .gp-tab-panel {
+        display: none !important;
+      }
+      body.printing-report #printable-report-sheet {
         display: block !important;
         padding: 12px 16px;
       }
@@ -755,10 +771,10 @@
             type="button"
             data-tab="events"
             onclick="switchGpnetTab('events')"
-            class="gp-tab-btn px-4 py-3 text-xs font-gp-title font-bold border-b-2 border-transparent text-white/70 hover:text-white whitespace-nowrap flex items-center gap-1.5 transition"
+            class="hidden gp-tab-btn px-4 py-3 text-xs font-gp-title font-bold border-b-2 border-transparent text-white/70 hover:text-white whitespace-nowrap items-center gap-1.5 transition"
           >
             <i data-lucide="megaphone" class="w-3.5 h-3.5"></i>
-            <span>Eventos &amp; Campañas</span>
+            <span>Creación de Actividades</span>
           </button>
           <button
             type="button"
@@ -767,7 +783,7 @@
             class="gp-tab-btn px-4 py-3 text-xs font-gp-title font-bold border-b-2 border-transparent text-white/70 hover:text-white whitespace-nowrap flex items-center gap-1.5 transition"
           >
             <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
-            <span>Calendario Mensual</span>
+            <span>Cronograma</span>
           </button>
           <button
             type="button"
@@ -776,7 +792,7 @@
             class="gp-tab-btn px-4 py-3 text-xs font-gp-title font-bold border-b-2 border-transparent text-white/70 hover:text-white whitespace-nowrap flex items-center gap-1.5 transition"
           >
             <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
-            <span>Pendientes &amp; Responsables</span>
+            <span>Pendientes</span>
             <span id="tasks-due-alert-pill" class="hidden ml-1 px-2 py-0.5 rounded-full bg-amber-400 text-[#2d2a26] text-[10px] font-extrabold items-center gap-1" title="Tenés tareas por vencer hoy o mañana">
               <span>!</span>
             </span>
@@ -901,9 +917,9 @@
 
             <!-- Filtro Partner -->
             <select id="filter-partner" onchange="renderRoadmap()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 font-medium outline-none focus:border-[#86dd30]">
-              <option value="ALL">🤝 Todos los Partners</option>
+              <option value="ALL">🤝 Todas las Soluciones</option>
               <option value="GPNET Cross">GPNET Cross</option>
-              <option value="Cloud">Cloud</option>
+              <option value="GCP">GCP</option>
               <option value="GWS">GWS</option>
               <option value="Datadog">Datadog</option>
               <option value="Oracle">Oracle</option>
@@ -997,7 +1013,7 @@
             GPNET Cross
           </span>
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-extrabold border partner-cloud shadow-2xs">
-            Cloud
+            GCP
           </span>
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-extrabold border partner-gws shadow-2xs">
             GWS
@@ -1043,7 +1059,7 @@
         <!-- Cabecera Eventos & Campañas -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 class="font-gp-title text-lg font-extrabold text-[#2d2a26]">Gestor de Eventos &amp; Campañas</h2>
+            <h2 class="font-gp-title text-lg font-extrabold text-[#2d2a26]">Creación de Actividades</h2>
             <p class="text-sm text-slate-600">Creá y filtrá eventos o campañas por país (Chile / México), partner (Google, Datadog, Oracle), industria, canal B2B y pauta.</p>
           </div>
           <button
@@ -1079,9 +1095,9 @@
           </select>
 
           <select id="ev-filter-partner" onchange="renderEventsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
-            <option value="ALL">Partner: Todos</option>
+            <option value="ALL">Solución: Todas</option>
             <option value="GPNET Cross">GPNET Cross</option>
-            <option value="Cloud">Cloud</option>
+            <option value="GCP">GCP</option>
             <option value="GWS">GWS</option>
             <option value="Datadog">Datadog</option>
             <option value="Oracle">Oracle</option>
@@ -1147,9 +1163,17 @@
             </button>
 
             <select
+              id="cal-year-select"
+              onchange="onSelectCalendarYear(this.value)"
+              class="px-3.5 py-2 rounded-xl border border-slate-200 font-gp-title text-xs font-extrabold bg-[#2d2a26] text-[#86dd30] outline-none focus:border-[#86dd30]"
+              title="Seleccionar Año"
+            ></select>
+
+            <select
               id="cal-month-select"
               onchange="onSelectCalendarMonth(this.value)"
               class="px-4 py-2 rounded-xl border border-slate-200 font-gp-title text-xs font-bold bg-slate-50 outline-none focus:border-[#86dd30]"
+              title="Seleccionar Mes"
             ></select>
 
             <button
@@ -1224,7 +1248,7 @@
               </div>
               <div class="h-8 w-px bg-white/20 hidden sm:block"></div>
               <div>
-                <p class="text-[10px] font-gp-title text-[#86dd30] font-bold">Calendario de Actividades &amp; Campañas</p>
+                <p class="text-[10px] font-gp-title text-[#86dd30] font-bold">Cronograma de Actividades &amp; Campañas</p>
                 <h2 id="cal-header-title" class="font-gp-title text-xl font-extrabold tracking-wide">ENERO 2027</h2>
               </div>
             </div>
@@ -1488,29 +1512,90 @@
       </div>
 
       <!-- ====================================================================
-           TAB 5: REPORTE DE CRONOGRAMA, ACTIVIDADES, PROMEDIOS Y GRÁFICOS
+           TAB 5: REPORTE DE GESTIÓN DE RESULTADOS (RESUMEN · TRACKING · REPORTE)
            ==================================================================== -->
       <div id="tab-stats" class="gp-tab-panel hidden space-y-6">
-        <!-- Cabecera + Filtros por Mes (Desde/Hasta), País y Partner -->
-        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span class="text-[11px] font-gp-title font-bold text-[#2d2a26] bg-[#86dd30]/30 px-2.5 py-0.5 rounded-full">Tracking &amp; Cierre Anual</span>
-              <h2 class="font-gp-title text-lg font-extrabold text-[#2d2a26] mt-1">Reporte de Gestión y Resultados</h2>
-              <p class="text-xs text-slate-500">Basado en el cronograma: hacé clic en cualquier bloque para abrir el desglose actividad por actividad, leads generados para CRM, asistencia y promedios.</p>
+        <!-- Cabecera Grande Ejecutiva + Descargas (PDF, Presentación, Google Sheets) + Filtros -->
+        <div class="bg-white rounded-3xl p-6 sm:p-7 border-2 border-slate-200 shadow-md space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#2d2a26] text-[#86dd30] font-gp-title text-xs sm:text-sm font-extrabold tracking-wider shadow-2xs">
+                <i data-lucide="award" class="w-4 h-4"></i>
+                <span>TRACKING &amp; CIERRE ANUAL</span>
+              </div>
+              <h2 class="font-gp-title text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#2d2a26] tracking-tight">
+                Reporte de Gestión de Resultados
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500">
+                Resumen ejecutivo separado por Eventos y Campañas, métricas de Generación de Demanda, inversión acumulada, Costo por Lead (CPL) y tracking detallado.
+              </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+
+            <!-- Botonera de Exportación Descargable (PDF, Presentación, Google Sheets) + Comparativa YoY -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="exportReportToPdf()"
+                class="px-3.5 py-2.5 rounded-xl bg-[#2d2a26] hover:bg-black text-white font-gp-title text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm transition"
+                title="Descargar / Imprimir Reporte completo en PDF"
+              >
+                <i data-lucide="file-down" class="w-4 h-4 text-[#86dd30]"></i>
+                <span>Descargar PDF</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="openReportPresentationModal()"
+                class="px-3.5 py-2.5 rounded-xl bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm transition"
+                title="Abrir y descargar en formato Presentación (Diapositivas 16:9)"
+              >
+                <i data-lucide="presentation" class="w-4 h-4"></i>
+                <span>Presentación</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="exportReportToGoogleSheets()"
+                class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-gp-title text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm transition"
+                title="Descargar archivo estructurado para Google Sheets (.csv) y copiar al portapapeles"
+              >
+                <i data-lucide="sheet" class="w-4 h-4 text-emerald-200"></i>
+                <span>Google Sheets</span>
+              </button>
+
               <button
                 type="button"
                 id="btn-toggle-yoy-compare"
                 onclick="toggleYoYComparisonPanel()"
-                class="px-3.5 py-2 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] font-gp-title text-xs font-extrabold inline-flex items-center gap-1.5 shadow-xs transition"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#2d2a26] font-gp-title text-xs font-extrabold inline-flex items-center gap-1.5 transition"
                 title="Comparar resultados de cierre entre dos años (ej: 2027 vs 2028)"
               >
-                <i data-lucide="git-compare" class="w-3.5 h-3.5"></i>
-                <span>Comparar Años (YoY)</span>
+                <i data-lucide="git-compare" class="w-4 h-4 text-[#5ea31d]"></i>
+                <span>YoY</span>
               </button>
+            </div>
+          </div>
 
+          <!-- Sub-navegación de Secciones del Reporte: Todo | Resumen | Reporte | Tracking + Barra de Filtros -->
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+            <!-- Selector de Bloque: Resumen / Tracking / Reporte -->
+            <div class="inline-flex flex-wrap rounded-2xl bg-slate-100 p-1 gap-1 self-start">
+              <button type="button" data-rep-sec="ALL" onclick="setReportSubSection('ALL')" class="rep-sec-btn px-3.5 py-2 rounded-xl font-gp-title text-xs font-extrabold bg-[#2d2a26] text-[#86dd30] transition">
+                Vista Completa
+              </button>
+              <button type="button" data-rep-sec="RESUMEN" onclick="setReportSubSection('RESUMEN')" class="rep-sec-btn px-3.5 py-2 rounded-xl font-gp-title text-xs font-bold text-slate-600 hover:text-[#2d2a26] transition">
+                1. Resumen
+              </button>
+              <button type="button" data-rep-sec="REPORTE" onclick="setReportSubSection('REPORTE')" class="rep-sec-btn px-3.5 py-2 rounded-xl font-gp-title text-xs font-bold text-slate-600 hover:text-[#2d2a26] transition">
+                2. Reporte &amp; Gráficos
+              </button>
+              <button type="button" data-rep-sec="TRACKING" onclick="setReportSubSection('TRACKING')" class="rep-sec-btn px-3.5 py-2 rounded-xl font-gp-title text-xs font-bold text-slate-600 hover:text-[#2d2a26] transition">
+                3. Tracking
+              </button>
+            </div>
+
+            <!-- Filtros: Año, Desde, Hasta, País, Soluciones, Multi-Comercial -->
+            <div class="flex flex-wrap items-center gap-2">
               <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs">
                 <span class="font-bold text-slate-500">Año:</span>
                 <select id="stats-filter-year" onchange="onReportYearChange(this.value)" class="bg-transparent font-extrabold text-[#2d2a26] outline-none">
@@ -1541,58 +1626,71 @@
                 <option value="MX">🇲🇽 México (MX)</option>
               </select>
               <select id="stats-filter-partner" onchange="renderStatsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 outline-none focus:border-[#86dd30]">
-                <option value="ALL">🤝 Todos los Partners</option>
+                <option value="ALL">🤝 Todas las Soluciones</option>
                 <option value="GPNET Cross">GPNET Cross</option>
-                <option value="Cloud">Cloud</option>
+                <option value="GCP">GCP</option>
                 <option value="GWS">GWS</option>
                 <option value="Datadog">Datadog</option>
                 <option value="Oracle">Oracle</option>
                 <option value="Interno">Interno</option>
               </select>
-              <select id="stats-filter-commercial" onchange="renderStatsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 outline-none focus:border-[#86dd30]">
-                <option value="ALL">👤 Comercial: Todos</option>
-              </select>
+
+              <!-- Selector Multi-Comercial con Checkboxes -->
+              <div class="relative" id="stats-commercial-multi-wrap">
+                <button
+                  type="button"
+                  onclick="toggleReportCommercialDropdown(event)"
+                  class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 hover:border-[#86dd30] inline-flex items-center gap-1.5 transition"
+                >
+                  <span id="stats-commercial-btn-label">👤 Comerciales: Todos</span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500"></i>
+                </button>
+                <div
+                  id="stats-commercial-dropdown"
+                  class="hidden absolute right-0 mt-1.5 w-64 max-h-72 overflow-y-auto rounded-2xl bg-white border-2 border-slate-200 shadow-xl p-3 z-40 space-y-2"
+                ></div>
+              </div>
             </div>
           </div>
 
-          <!-- Panel Comparativa Interanual (Año A vs Año B) para cierre de año -->
+          <!-- Panel Comparativa Interanual (Año A vs Año B) -->
           <div id="report-yoy-panel" class="hidden rounded-2xl bg-[#2d2a26] text-white p-5 border-2 border-[#86dd30] space-y-4 shadow-md">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/15">
               <div>
                 <span class="text-[10px] font-gp-title text-[#86dd30] font-extrabold tracking-widest">CIERRE ANUAL · BENCHMARK INTERANUAL</span>
                 <h3 class="font-gp-title text-base font-extrabold mt-0.5">Comparativa de Resultados: Año Base vs. Año Comparado</h3>
-                <p class="text-xs text-white/70">Compará actividades realizadas, leads generados, asistencia, promedios semanales y variación (%) entre dos años.</p>
+                <p class="text-xs text-white/70">Compará actividades realizadas, leads generados, inversión, CPL y variación (%) entre dos años.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 text-slate-900">
                 <div class="flex items-center gap-1.5 bg-white rounded-xl px-3 py-1.5 text-xs">
                   <span class="font-bold text-slate-500">Año Base:</span>
                   <select id="yoy-year-a" onchange="renderYoYComparison()" class="font-extrabold text-[#2d2a26] outline-none">
-                  <option value="2026">2026</option>
-                  <option value="2027">2027</option>
-                  <option value="2028">2028</option>
-                  <option value="2029">2029</option>
-                  <option value="2030">2030</option>
-                  <option value="2031">2031</option>
-                  <option value="2032">2032</option>
-                  <option value="2033">2033</option>
-                  <option value="2034">2034</option>
-                  <option value="2035">2035</option>
+                    <option value="2026">2026</option>
+                    <option value="2027">2027</option>
+                    <option value="2028">2028</option>
+                    <option value="2029">2029</option>
+                    <option value="2030">2030</option>
+                    <option value="2031">2031</option>
+                    <option value="2032">2032</option>
+                    <option value="2033">2033</option>
+                    <option value="2034">2034</option>
+                    <option value="2035">2035</option>
                   </select>
                 </div>
                 <span class="text-xs font-extrabold text-[#86dd30]">VS</span>
                 <div class="flex items-center gap-1.5 bg-white rounded-xl px-3 py-1.5 text-xs">
                   <span class="font-bold text-slate-500">Año Comparado:</span>
                   <select id="yoy-year-b" onchange="renderYoYComparison()" class="font-extrabold text-[#2d2a26] outline-none">
-                  <option value="2026">2026</option>
-                  <option value="2027">2027</option>
-                  <option value="2028">2028</option>
-                  <option value="2029">2029</option>
-                  <option value="2030">2030</option>
-                  <option value="2031">2031</option>
-                  <option value="2032">2032</option>
-                  <option value="2033">2033</option>
-                  <option value="2034">2034</option>
-                  <option value="2035">2035</option>
+                    <option value="2026">2026</option>
+                    <option value="2027">2027</option>
+                    <option value="2028">2028</option>
+                    <option value="2029">2029</option>
+                    <option value="2030">2030</option>
+                    <option value="2031">2031</option>
+                    <option value="2032">2032</option>
+                    <option value="2033">2033</option>
+                    <option value="2034">2034</option>
+                    <option value="2035">2035</option>
                   </select>
                 </div>
                 <button
@@ -1604,70 +1702,107 @@
                 </button>
               </div>
             </div>
-
             <div id="report-yoy-content" class="space-y-4"></div>
-          </div>
-
-          <!-- Tarjetas Desplegables: Actividades Realizadas vs Planificadas por Tipo/Eje -->
-          <div id="report-axis-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
-
-          <!-- Panel Desplegable al hacer clic en una categoría (Actividades, GD, POS, RELAC, Leads, etc.) -->
-          <div id="report-drilldown-panel" class="hidden rounded-2xl bg-slate-50 border-2 border-[#2d2a26] p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
-              <h3 id="report-drilldown-title" class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Desglose detallado</h3>
-              <button type="button" onclick="closeReportDrilldown()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:text-black">
-                Cerrar desglose
-              </button>
-            </div>
-            <div id="report-drilldown-content" class="overflow-x-auto"></div>
           </div>
         </div>
 
-        <!-- Bloque de Totales y Promedios (Leads semanales, Leads/actividad, Invitados/Confirmados/Asistentes, Envíos vs Leads, Ratio Apertura) -->
-        <div id="stats-kpis-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
-
-        <!-- Gráficos Visuales -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <!-- Gráfico 1: Acciones y Leads por Partner -->
+        <!-- ==================================================================
+             BLOQUE 1: RESUMEN EJECUTIVO (EJES + SEPARACIÓN EVENTOS VS CAMPAÑAS VS TOTAL)
+             ================================================================== -->
+        <div id="report-section-resumen" class="space-y-5">
+          <!-- Tarjetas Desplegables por Eje -->
           <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
-              <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Actividades y Leads por Partner</h3>
-              <span class="text-[11px] text-slate-400">Realizadas / Total · Leads</span>
+              <h3 class="font-gp-title text-sm font-extrabold text-[#2d2a26]">1. Resumen de Ejecución por Eje</h3>
+              <span class="text-[11px] text-slate-400">Hacé clic en cualquier tarjeta para desplegar sus actividades</span>
+            </div>
+            <div id="report-axis-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+            <!-- Panel Desplegable Drilldown -->
+            <div id="report-drilldown-panel" class="hidden rounded-2xl bg-slate-50 border-2 border-[#2d2a26] p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
+                <h3 id="report-drilldown-title" class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Desglose detallado</h3>
+                <button type="button" onclick="closeReportDrilldown()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:text-black">
+                  Cerrar desglose
+                </button>
+              </div>
+              <div id="report-drilldown-content" class="overflow-x-auto"></div>
+            </div>
+          </div>
+
+          <!-- Separación Abarcativa: Estadísticas y Promedios por EVENTOS | por CAMPAÑAS | TOTAL CONSOLIDADO -->
+          <div id="stats-split-summary" class="grid grid-cols-1 lg:grid-cols-3 gap-5"></div>
+        </div>
+
+        <!-- ==================================================================
+             BLOQUE 2: REPORTE & GRÁFICOS (TORTA DE ACTIVIDADES, SOLUCIONES GD, EVOLUCIÓN MENSUAL GD, COSTO TOTAL & CPL)
+             ================================================================== -->
+        <div id="report-section-graficos" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Gráfico 1: Torta de Actividades (Tipos de Eventos y Actividades con cantidades) -->
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Torta de Actividades por Tipo</h3>
+                <p class="text-[11px] text-slate-400">Cantidad y participación de cada tipo de evento y actividad</p>
+              </div>
+              <span id="pie-total-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-[11px] font-extrabold text-[#2d2a26]">0 act.</span>
+            </div>
+            <div id="chart-activities-pie" class="pt-1"></div>
+          </div>
+
+          <!-- Gráfico 2: Soluciones · Solo Generación de Demanda (Leads GD) -->
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Generación de Demanda por Solución</h3>
+                <p class="text-[11px] text-slate-400">Exclusivo actividades GD · Realizadas / Planificadas y Leads GD</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-[#86dd30]/25 text-[10px] font-extrabold text-[#2d2a26]">SOLO GD</span>
             </div>
             <div id="chart-by-partner" class="space-y-3"></div>
           </div>
 
-          <!-- Gráfico 2: Evolución Mensual en el Rango Seleccionado -->
+          <!-- Gráfico 3: Evolución Mensual · Solo Generación de Demanda + Eventos GD por mes -->
           <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Evolución Mensual (Actividades y Leads)</h3>
-              <span id="chart-month-range-lbl" class="text-[11px] text-slate-400">Ene – Dic</span>
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Evolución Mensual · Generación de Demanda</h3>
+                <p class="text-[11px] text-slate-400">Acciones y Leads GD mes a mes + cantidad de Eventos GD debajo</p>
+              </div>
+              <span id="chart-month-range-lbl" class="text-[11px] font-bold text-slate-500">Ene – Dic</span>
             </div>
-            <div id="chart-by-month" class="h-48 flex items-end gap-1.5 pt-6 pb-1 px-1 border-b border-slate-200"></div>
+            <div id="chart-by-month" class="pt-2"></div>
           </div>
 
-          <!-- Gráfico 3: Embudo de Eventos (Invitados -> Confirmados -> Asistentes -> Prospectos -> Leads) -->
+          <!-- Gráfico 4: Costo Total Acumulado y Costo por Lead (CPL) -->
           <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
-            <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Embudo Eventos &amp; Campañas (Ratios y Conversión)</h3>
-            <div id="chart-status-country" class="space-y-3"></div>
-          </div>
-
-          <!-- Gráfico 4: Distribución por Eje y País -->
-          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
-            <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Participación por Eje y Mercado</h3>
-            <div id="chart-channels-paid" class="space-y-3"></div>
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Inversión: Costo Total &amp; Costo por Lead (CPL)</h3>
+                <p class="text-[11px] text-slate-400">Comparativa de gasto acumulado, costo promedio y CPL por solución y rubro</p>
+              </div>
+              <span id="chart-cost-badge" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-extrabold">$0</span>
+            </div>
+            <div id="chart-costs-cpl" class="space-y-3.5"></div>
           </div>
         </div>
 
-        <!-- Tabla Trazable Actividad por Actividad con Sumatoria Final -->
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="bg-[#2d2a26] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-gp-title text-xs font-extrabold text-[#86dd30]">Tracking Actividad por Actividad (Cronograma)</h3>
-            <span class="text-[11px] text-white/70">Tocá "Cargar / Editar Métricas" en cualquier fila para actualizar sus números</span>
+        <!-- ==================================================================
+             BLOQUE 3: TRACKING ACTIVIDAD POR ACTIVIDAD (CON COSTO Y CPL)
+             ================================================================== -->
+        <div id="report-section-tracking" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-[#2d2a26] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-gp-title text-xs sm:text-sm font-extrabold text-[#86dd30]">3. Tracking Actividad por Actividad (Métricas, Gastos &amp; CPL)</h3>
+              <p class="text-[11px] text-white/70">Tocá "Métricas / Gastos" en cualquier fila para cargar resultados o sumar nuevos pagos</p>
+            </div>
           </div>
           <div id="stats-events-table" class="overflow-x-auto"></div>
         </div>
       </div>
+
+      <!-- Hoja Imprimible / PDF dedicada para el Reporte de Gestión de Resultados -->
+      <div id="printable-report-sheet" class="bg-white text-slate-900"></div>
 
       <!-- Hoja Imprimible / PDF dedicada para Planning (3M / 6M / 9M / 12M) -->
       <div id="printable-planning-sheet" class="bg-white text-slate-900"></div>
@@ -1756,10 +1891,10 @@
 
             <!-- Partner (Colores oficiales) -->
             <div class="sm:col-span-4">
-              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Partner / Marca *</label>
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Solución *</label>
               <select id="act-partner" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none focus:border-[#86dd30] transition">
                 <option value="GPNET Cross">🟢 GPNET Cross</option>
-                <option value="Cloud">🟡 Cloud</option>
+                <option value="GCP">🟡 GCP</option>
                 <option value="GWS">🔵 GWS</option>
                 <option value="Datadog">🟣 Datadog</option>
                 <option value="Oracle">🔴 Oracle</option>
@@ -1996,6 +2131,32 @@
           </div>
         </div>
 
+        <!-- SECCIÓN 4: GASTOS Y COSTOS DE LA ACTIVIDAD (LIBRE ÍTEM POR ÍTEM) -->
+        <div class="bg-white rounded-2xl p-5 border-2 border-slate-200/90 shadow-2xs space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-[#2d2a26] text-[#86dd30] font-gp-title text-xs font-extrabold flex items-center justify-center">4</span>
+              <div>
+                <h4 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Gastos &amp; Costos de la Actividad <span class="text-slate-400 font-normal">(Opcional · Acumulable)</span></h4>
+                <p class="text-[11px] text-slate-400">Sumá cada pago libremente (catering, invitación, envío, pauta, merch, salón, etc.)</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="act-expenses-total-pill" class="px-3 py-1 rounded-full bg-[#86dd30]/25 text-[#2d2a26] font-gp-title text-xs font-extrabold">Total: $0</span>
+              <button
+                type="button"
+                onclick="addExpenseRowInContainer('act-expenses-list', 'act')"
+                class="px-3 py-1.5 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] font-gp-title text-[11px] font-bold inline-flex items-center gap-1 transition"
+              >
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                <span>+ Agregar Gasto</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="act-expenses-list" class="space-y-2"></div>
+        </div>
+
         <!-- Footer de Acciones -->
         <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
           <button
@@ -2036,7 +2197,7 @@
         </button>
       </div>
 
-      <form id="form-post-event-stats" class="p-6 space-y-4">
+      <form id="form-post-event-stats" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
         <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-950">
           <p id="post-event-banner-text" class="leading-relaxed"></p>
         </div>
@@ -2092,6 +2253,27 @@
                 <input id="stat-ev-leads" type="number" min="0" placeholder="Ej: 34" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold bg-white outline-none focus:border-[#86dd30]" />
               </div>
             </div>
+          </div>
+
+          <!-- GASTOS / COSTOS DE LA ACTIVIDAD DESDE CARGA DE MÉTRICAS -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-gp-title font-extrabold text-[#2d2a26]">Gastos &amp; Costo por Lead (CPL)</p>
+                <p class="text-[10px] text-slate-500">Cargá o sumá pagos (catering, invitación, envío, pauta, etc.)</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="stat-expenses-total-pill" class="px-2.5 py-1 rounded-full bg-[#86dd30]/30 text-[#2d2a26] text-[11px] font-extrabold">Total: $0 · CPL: —</span>
+                <button
+                  type="button"
+                  onclick="addExpenseRowInContainer('stat-expenses-list', 'stat')"
+                  class="px-2.5 py-1 rounded-lg bg-[#2d2a26] hover:bg-black text-[#86dd30] text-[11px] font-bold inline-flex items-center gap-1 transition"
+                >
+                  <span>+ Gasto</span>
+                </button>
+              </div>
+            </div>
+            <div id="stat-expenses-list" class="space-y-2"></div>
           </div>
 
           <!-- COMENTARIOS (En ambos: Eventos y Campañas) -->
@@ -2598,6 +2780,36 @@
     </div>
   </div>
 
+  <!-- ========================================================================
+       MODAL: VISTA Y DESCARGA EN FORMATO PRESENTACIÓN (DIAPOSITIVAS 16:9)
+       ======================================================================== -->
+  <div id="modal-report-presentation" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col justify-between p-3 sm:p-6 overflow-y-auto font-gp-body">
+    <div class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 bg-[#2d2a26] text-white px-5 py-3.5 rounded-2xl border border-white/15">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-1 rounded-lg bg-[#86dd30] text-[#2d2a26] font-gp-title text-[10px] font-extrabold">MODO PRESENTACIÓN 16:9</span>
+        <span id="pres-slide-indicator" class="text-xs font-bold text-white/85">Diapositiva 1 de 4</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="changePresentationSlide(-1)" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">← Anterior</button>
+        <button type="button" onclick="changePresentationSlide(1)" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">Siguiente →</button>
+        <button type="button" onclick="downloadPresentationHtmlFile()" class="px-3.5 py-1.5 rounded-xl bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-extrabold inline-flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Descargar Presentación (.html / Slides)</span>
+        </button>
+        <button type="button" onclick="closeReportPresentationModal(); exportReportToPdf();" class="px-3.5 py-1.5 rounded-xl bg-white text-[#2d2a26] font-gp-title text-xs font-extrabold">
+          Guardar PDF
+        </button>
+        <button type="button" onclick="closeReportPresentationModal()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center py-4">
+      <div id="pres-slide-canvas" class="max-w-6xl w-full bg-white rounded-3xl shadow-2xl border-4 border-[#2d2a26] overflow-hidden min-h-[540px] flex flex-col justify-between"></div>
+    </div>
+  </div>
+
   <!-- Notificación Toast -->
   <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#2d2a26] text-white px-4 py-3 rounded-2xl shadow-2xl border border-[#86dd30]/50 flex items-center gap-2.5 text-xs font-medium">
     <span class="w-2.5 h-2.5 rounded-full bg-[#86dd30] shrink-0"></span>
@@ -3086,7 +3298,10 @@
       showCompletedTasks: false,
       dismissedRemindersKey: '',
       pendingPostEventQueue: [],
-      currentPostEventActivityId: null
+      currentPostEventActivityId: null,
+      reportSelectedCommercials: ['ALL'],
+      reportSubSection: 'ALL',
+      presSlideIndex: 0
     };
 
     // ========================================================================
@@ -4784,14 +4999,24 @@
       refreshIcons();
     }
 
+    function normalizeSolutionName(partner) {
+      if (partner === 'Cloud') return 'GCP';
+      if (partner === 'Google') return 'GWS';
+      return partner || 'Interno';
+    }
+
+    function matchesSolutionFilter(actPartner, filterVal) {
+      if (!filterVal || filterVal === 'ALL') return true;
+      return normalizeSolutionName(actPartner) === normalizeSolutionName(filterVal);
+    }
+
     function getPartnerBadgeClasses(partner) {
-      switch (partner) {
+      switch (normalizeSolutionName(partner)) {
         case 'GPNET Cross':
           return 'partner-gpnet-cross';
-        case 'Cloud':
+        case 'GCP':
           return 'partner-cloud';
         case 'GWS':
-        case 'Google':
           return 'partner-gws';
         case 'Datadog':
           return 'partner-datadog';
@@ -4803,14 +5028,102 @@
     }
 
     function getPartnerHexColor(partner) {
-      switch (partner) {
-        case 'GPNET Cross': return '#00FF00';
-        case 'Cloud': return '#FFFF00';
-        case 'GWS':
-        case 'Google': return '#0000FF';
-        case 'Datadog': return '#9900FF';
-        case 'Oracle': return '#FF0000';
+      switch (normalizeSolutionName(partner)) {
+        case 'GPNET Cross': return '#16a34a';
+        case 'GCP': return '#eab308';
+        case 'GWS': return '#2563eb';
+        case 'Datadog': return '#9333ea';
+        case 'Oracle': return '#ef4444';
         default: return '#64748b';
+      }
+    }
+
+    // Helpers de Gastos / Costos Acumulables por Actividad
+    function getActivityExpensesList(act) {
+      if (!act || !Array.isArray(act.expenses)) return [];
+      return act.expenses
+        .map(ex => ({
+          id: ex.id || ('exp-' + Math.random().toString(36).slice(2, 8)),
+          item: String(ex.item || '').trim(),
+          amount: parseNumericMetric(ex.amount)
+        }))
+        .filter(ex => ex.item || ex.amount > 0);
+    }
+
+    function getActivityTotalCost(act) {
+      return getActivityExpensesList(act).reduce((sum, ex) => sum + (ex.amount || 0), 0);
+    }
+
+    function formatCurrencyAmount(val) {
+      const n = Number(val) || 0;
+      return '$' + n.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+
+    function addExpenseRowInContainer(containerId, modePrefix, expData = null) {
+      const list = document.getElementById(containerId);
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'expense-item-row grid grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200';
+      const itemVal = expData && expData.item ? expData.item : '';
+      const amtVal = expData && expData.amount ? expData.amount : '';
+      row.innerHTML = `
+        <input
+          type="text"
+          class="exp-item-input col-span-7 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-[#2d2a26] outline-none focus:border-[#86dd30]"
+          placeholder="Ítem / Concepto (ej: Catering, Invitación, Envío, Pauta...)"
+          value="${escapeHtml(itemVal)}"
+          oninput="recalcExpenseContainerTotal('${containerId}', '${modePrefix}')"
+        />
+        <div class="col-span-4 relative">
+          <span class="absolute inset-y-0 left-2.5 flex items-center text-xs font-bold text-slate-400">$</span>
+          <input
+            type="number"
+            min="0"
+            step="any"
+            class="exp-amount-input w-full pl-6 pr-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-extrabold text-[#2d2a26] outline-none focus:border-[#86dd30]"
+            placeholder="Monto"
+            value="${escapeHtml(amtVal)}"
+            oninput="recalcExpenseContainerTotal('${containerId}', '${modePrefix}')"
+          />
+        </div>
+        <button
+          type="button"
+          onclick="this.closest('.expense-item-row').remove(); recalcExpenseContainerTotal('${containerId}', '${modePrefix}');"
+          class="col-span-1 p-1.5 rounded-lg bg-red-50 hover:bg-red-500 text-red-600 hover:text-white flex items-center justify-center transition"
+          title="Quitar gasto"
+        >
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        </button>
+      `;
+      list.appendChild(row);
+      recalcExpenseContainerTotal(containerId, modePrefix);
+      refreshIcons();
+    }
+
+    function readExpensesFromContainer(containerId) {
+      const rows = Array.from(document.querySelectorAll(`#${containerId} .expense-item-row`));
+      return rows.map((r, idx) => ({
+        id: 'exp-' + Date.now() + '-' + idx,
+        item: (r.querySelector('.exp-item-input')?.value || '').trim(),
+        amount: parseNumericMetric(r.querySelector('.exp-amount-input')?.value || 0)
+      })).filter(ex => ex.item || ex.amount > 0);
+    }
+
+    function recalcExpenseContainerTotal(containerId, modePrefix) {
+      const items = readExpensesFromContainer(containerId);
+      const total = items.reduce((sum, x) => sum + x.amount, 0);
+      if (modePrefix === 'act') {
+        const pill = document.getElementById('act-expenses-total-pill');
+        if (pill) pill.textContent = `Total: ${formatCurrencyAmount(total)}`;
+      } else {
+        const pill = document.getElementById('stat-expenses-total-pill');
+        const act = state.activities.find(a => a.id === state.currentPostEventActivityId);
+        const isEv = (act?.kind || 'Evento') === 'Evento';
+        const leadsVal = parseNumericMetric(
+          document.getElementById(isEv ? 'stat-ev-leads' : 'stat-camp-leads')?.value || 0
+        );
+        const cplTxt = leadsVal > 0 && total > 0 ? formatCurrencyAmount(total / leadsVal) : '—';
+        if (pill) pill.textContent = `Total: ${formatCurrencyAmount(total)} · CPL: ${cplTxt}`;
       }
     }
 
@@ -5020,7 +5333,7 @@
       const gYearSel = document.getElementById('global-year-select');
       const rmYearSel = document.getElementById('roadmap-filter-year');
       if (elTotalLbl) elTotalLbl.textContent = `Total Acciones ${yr}`;
-      if (navRmLbl) navRmLbl.textContent = `Hoja de Ruta ${yr}`;
+      if (navRmLbl) navRmLbl.textContent = 'Hoja de Ruta';
       if (gYearSel) gYearSel.value = String(yr);
       if (rmYearSel) rmYearSel.value = String(yr);
 
@@ -5138,7 +5451,7 @@
       return state.activities
         .filter(a => getYearFromDate(a.date) === yr)
         .filter(a => matchesCountryFilter(a.country, country))
-        .filter(a => partner === 'ALL' || a.partner === partner || (partner === 'GWS' && a.partner === 'Google'))
+        .filter(a => matchesSolutionFilter(a.partner, partner))
         .filter(a => axis === 'ALL' || a.axis === axis)
         .filter(a => {
           if (!search) return true;
@@ -5208,7 +5521,7 @@
                             class="cursor-pointer p-3 rounded-2xl border ${getPartnerBadgeClasses(a.partner)} hover:shadow-md transition"
                           >
                             <div class="flex items-center justify-between gap-1 text-[10px] font-bold mb-1">
-                              <span>${getCountryFlag(a.country)} · ${escapeHtml(a.partner)}</span>
+                              <span>${getCountryFlag(a.country)} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
                               <span class="px-1.5 py-0.5 rounded bg-white/70 text-[#2d2a26]">${escapeHtml(a.axis)}${getActivityTouchesList(a).length > 0 ? ` · ${1 + getActivityTouchesList(a).length} Toques` : ''}</span>
                             </div>
                             <p class="text-xs font-extrabold leading-snug text-[#2d2a26]">${escapeHtml(a.title)}</p>
@@ -5271,7 +5584,7 @@
                                 class="cursor-pointer p-2 rounded-xl border text-[11px] ${getPartnerBadgeClasses(a.partner)} hover:shadow-xs transition"
                               >
                                 <div class="flex items-center justify-between text-[9px] font-bold opacity-80">
-                                  <span>${escapeHtml(getCountryCodeLabel(a.country))} · ${escapeHtml(a.partner)}</span>
+                                  <span>${escapeHtml(getCountryCodeLabel(a.country))} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
                                   <span>${escapeHtml(a.axis)}</span>
                                 </div>
                                 <p class="font-bold leading-tight mt-0.5">${escapeHtml(a.title)}</p>
@@ -5332,7 +5645,7 @@
                     ${mActs.map(a => `
                       <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
                         <div class="flex items-center justify-between text-[10px] font-bold text-slate-600 mb-0.5">
-                          <span>${escapeHtml(getCountryCodeLabel(a.country))} · ${escapeHtml(a.partner)}</span>
+                          <span>${escapeHtml(getCountryCodeLabel(a.country))} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
                           <span>${formatShortDate(a.date)}</span>
                         </div>
                         <p class="text-xs font-bold text-slate-900">${escapeHtml(a.title)}</p>
@@ -5509,7 +5822,7 @@ function jumpToCalendarMonth(monthIdx) {
       const filtered = state.activities
         .filter(a => fEvYear === 'ALL' || String(getYearFromDate(a.date)) === fEvYear)
         .filter(a => matchesCountryFilter(a.country, fCountry))
-        .filter(a => fPartner === 'ALL' || a.partner === fPartner || (fPartner === 'GWS' && a.partner === 'Google'))
+        .filter(a => matchesSolutionFilter(a.partner, fPartner))
         .filter(a => fKind === 'ALL' || a.kind === fKind)
         .filter(a => fPaid === 'ALL' || a.paid === fPaid)
         .filter(a => fStatus === 'ALL' || a.status === fStatus)
@@ -5531,7 +5844,7 @@ function jumpToCalendarMonth(monthIdx) {
             <div>
               <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${getPartnerBadgeClasses(a.partner)}">
-                  ${escapeHtml(a.partner)}
+                  ${escapeHtml(normalizeSolutionName(a.partner))}
                 </span>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${getStatusBadgeClasses(a.status)}">
                   ${escapeHtml(a.status)}
@@ -5895,12 +6208,111 @@ function jumpToCalendarMonth(monthIdx) {
         evSel.value = prevEv;
       }
 
-      const stSel = document.getElementById('stats-filter-commercial');
-      if (stSel) {
-        const prevSt = stSel.value || 'ALL';
-        stSel.innerHTML = buildGroupedOptions('👤 Comercial: Todos').replace('value=""', 'value="ALL"');
-        stSel.value = prevSt;
+      renderReportCommercialMultiDropdown();
+    }
+
+    function toggleReportCommercialDropdown(ev) {
+      if (ev) ev.stopPropagation();
+      const dd = document.getElementById('stats-commercial-dropdown');
+      if (!dd) return;
+      dd.classList.toggle('hidden');
+    }
+
+    function onReportCommercialCheckboxChange(val, checked) {
+      let cur = Array.isArray(state.reportSelectedCommercials) ? [...state.reportSelectedCommercials] : ['ALL'];
+      if (val === 'ALL') {
+        cur = ['ALL'];
+      } else {
+        cur = cur.filter(x => x !== 'ALL');
+        if (checked) {
+          if (!cur.includes(val)) cur.push(val);
+        } else {
+          cur = cur.filter(x => x !== val);
+        }
+        if (cur.length === 0) cur = ['ALL'];
       }
+      state.reportSelectedCommercials = cur;
+      renderReportCommercialMultiDropdown();
+      renderStatsTab();
+    }
+
+    function renderReportCommercialMultiDropdown() {
+      const dd = document.getElementById('stats-commercial-dropdown');
+      const lbl = document.getElementById('stats-commercial-btn-label');
+      if (!dd) return;
+      const list = getActiveCompanyCommercials();
+      const sel = Array.isArray(state.reportSelectedCommercials) && state.reportSelectedCommercials.length
+        ? state.reportSelectedCommercials
+        : ['ALL'];
+      const isAll = sel.includes('ALL');
+
+      if (lbl) {
+        if (isAll) {
+          lbl.textContent = '👤 Comerciales: Todos';
+        } else if (sel.length === 1) {
+          lbl.textContent = `👤 ${sel[0]}`;
+        } else {
+          lbl.textContent = `👤 Comerciales (${sel.length})`;
+        }
+      }
+
+      const renderGroup = (title, items) => items.length === 0 ? '' : `
+        <div class="pt-1.5 border-t border-slate-100 space-y-1">
+          <p class="text-[10px] font-gp-title font-extrabold text-slate-400 px-1">${title}</p>
+          ${items.map(c => {
+            const active = !isAll && sel.includes(c.name);
+            return `
+              <label class="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer text-xs font-semibold text-[#2d2a26]">
+                <input
+                  type="checkbox"
+                  ${active ? 'checked' : ''}
+                  onchange="onReportCommercialCheckboxChange('${escapeHtml(c.name)}', this.checked)"
+                  class="rounded border-slate-300 text-[#2d2a26]"
+                />
+                <span>${escapeHtml(c.name)}</span>
+              </label>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const chList = list.filter(c => c.country === 'CH');
+      const mxList = list.filter(c => c.country === 'MX');
+      const otherList = list.filter(c => c.country !== 'CH' && c.country !== 'MX');
+
+      dd.innerHTML = `
+        <label class="flex items-center gap-2 px-2 py-1.5 rounded-xl ${isAll ? 'bg-[#2d2a26] text-[#86dd30]' : 'hover:bg-slate-50 text-[#2d2a26]'} cursor-pointer text-xs font-extrabold">
+          <input
+            type="checkbox"
+            ${isAll ? 'checked' : ''}
+            onchange="onReportCommercialCheckboxChange('ALL', this.checked)"
+            class="rounded border-slate-300"
+          />
+          <span>Todos los comerciales</span>
+        </label>
+        ${renderGroup('🇨🇱 Chile', chList)}
+        ${renderGroup('🇲🇽 México', mxList)}
+        ${renderGroup('🌎 Regional', otherList)}
+        <label class="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer text-xs font-semibold text-slate-500 border-t border-slate-100 pt-2">
+          <input
+            type="checkbox"
+            ${!isAll && sel.includes('__NONE__') ? 'checked' : ''}
+            onchange="onReportCommercialCheckboxChange('__NONE__', this.checked)"
+            class="rounded border-slate-300"
+          />
+          <span>Sin comercial asignado</span>
+        </label>
+      `;
+    }
+
+    function matchesReportCommercialsFilter(actCommercial) {
+      const sel = Array.isArray(state.reportSelectedCommercials) && state.reportSelectedCommercials.length
+        ? state.reportSelectedCommercials
+        : ['ALL'];
+      if (sel.includes('ALL')) return true;
+      const c = (actCommercial || '').trim();
+      if (!c) return sel.includes('__NONE__');
+      return sel.includes(c);
     }
 
     function toggleQuickAddCommercialBox() {
@@ -5954,6 +6366,9 @@ function jumpToCalendarMonth(monthIdx) {
       form.reset();
       document.getElementById('act-id').value = '';
       if (touchesList) touchesList.innerHTML = '';
+      const expListEl = document.getElementById('act-expenses-list');
+      if (expListEl) expListEl.innerHTML = '';
+      recalcExpenseContainerTotal('act-expenses-list', 'act');
       renumberActivityTouchRows();
 
       const qBox = document.getElementById('quick-add-commercial-box');
@@ -5967,7 +6382,7 @@ function jumpToCalendarMonth(monthIdx) {
           document.getElementById('act-id').value = existing.id;
           document.getElementById('act-title').value = existing.title || '';
           document.getElementById('act-country').value = existing.country || 'CH';
-          const mappedPartner = existing.partner === 'Google' ? 'GWS' : (existing.partner || 'GPNET Cross');
+          const mappedPartner = normalizeSolutionName(existing.partner || 'GPNET Cross');
           document.getElementById('act-partner').value = mappedPartner;
           document.getElementById('act-kind').value = existing.kind || 'Evento';
           document.getElementById('act-industry').value = existing.industry || 'Cross / Multi-industria';
@@ -5989,6 +6404,8 @@ function jumpToCalendarMonth(monthIdx) {
           document.getElementById('act-status').value = existing.status || 'Pendiente';
           document.getElementById('act-notes').value = existing.notes || '';
           getActivityTouchesList(existing).forEach(t => addActivityTouchRow(t));
+          getActivityExpensesList(existing).forEach(ex => addExpenseRowInContainer('act-expenses-list', 'act', ex));
+          recalcExpenseContainerTotal('act-expenses-list', 'act');
           if (delBtn) delBtn.classList.remove('hidden');
         }
       } else {
@@ -6044,6 +6461,7 @@ function jumpToCalendarMonth(monthIdx) {
         owner: selectedOwners.join(', '),
         commercial: (document.getElementById('act-commercial')?.value || '').trim(),
         touches,
+        expenses: readExpensesFromContainer('act-expenses-list'),
         status: document.getElementById('act-status').value,
         notes: document.getElementById('act-notes').value.trim()
       };
@@ -6113,34 +6531,44 @@ function jumpToCalendarMonth(monthIdx) {
     // TAB 3: CALENDARIO MENSUAL COMPARTIBLE (2027)
     // ========================================================================
     function initMonthSelector() {
-      const sel = document.getElementById('cal-month-select');
-      if (!sel) return;
-      const opts = [];
-      AVAILABLE_YEARS.forEach(yr => {
-        MONTHS_ES.forEach((m, idx) => {
-          opts.push(`<option value="${yr}-${idx}">${m.toUpperCase()} ${yr}</option>`);
-        });
-      });
-      sel.innerHTML = opts.join('');
+      const ySel = document.getElementById('cal-year-select');
+      const mSel = document.getElementById('cal-month-select');
       const activeYr = state.calendarYear || state.selectedYear || 2026;
       const activeMo = typeof state.calendarMonth === 'number' ? state.calendarMonth : 11;
-      sel.value = `${activeYr}-${activeMo}`;
+
+      if (ySel) {
+        ySel.innerHTML = AVAILABLE_YEARS.map(yr => `<option value="${yr}" class="bg-white text-slate-900">Año ${yr}</option>`).join('');
+        ySel.value = String(activeYr);
+      }
+      if (mSel) {
+        mSel.innerHTML = MONTHS_ES.map((m, idx) => `<option value="${idx}">${m.toUpperCase()}</option>`).join('');
+        mSel.value = String(activeMo);
+      }
     }
 
-    function onSelectCalendarMonth(val) {
-      if (!val || !val.includes('-')) return;
-      const [yStr, mStr] = val.split('-');
-      const y = parseInt(yStr, 10);
-      const m = parseInt(mStr, 10);
+    function onSelectCalendarYear(val) {
+      const y = parseInt(val, 10);
       if (!isNaN(y)) {
         state.calendarYear = y;
         state.selectedYear = y;
-      }
-      if (!isNaN(m)) {
-        state.calendarMonth = m;
+        const gSel = document.getElementById('global-year-select');
+        if (gSel) gSel.value = String(y);
+        const rmSel = document.getElementById('roadmap-filter-year');
+        if (rmSel) rmSel.value = String(y);
+        const stSel = document.getElementById('stats-filter-year');
+        if (stSel && stSel.value !== 'ALL') stSel.value = String(y);
       }
       updateKpis();
       renderRoadmap();
+      renderCalendar();
+      renderStatsTab();
+    }
+
+    function onSelectCalendarMonth(val) {
+      const m = parseInt(val, 10);
+      if (!isNaN(m)) {
+        state.calendarMonth = Math.max(0, Math.min(11, m));
+      }
       renderCalendar();
     }
 
@@ -6238,10 +6666,10 @@ function jumpToCalendarMonth(monthIdx) {
                   <div
                     onclick="event.stopPropagation(); openActivityModal('${escapeHtml(a.id)}')"
                     class="px-2 py-1 rounded-lg border text-[10px] leading-tight font-semibold ${getPartnerBadgeClasses(a.partner)} hover:shadow-xs transition"
-                    title="${escapeHtml(a.title)} (${escapeHtml(a.partner)} - ${escapeHtml(formatItemOwnersLabel(a))})"
+                    title="${escapeHtml(a.title)} (${escapeHtml(normalizeSolutionName(a.partner))} - ${escapeHtml(formatItemOwnersLabel(a))})"
                   >
                     <div class="flex items-center justify-between gap-1 font-bold text-[9px] opacity-90">
-                      <span>${a.country === 'CH' ? '🇨🇱 CL' : a.country === 'MX' ? '🇲🇽 MX' : '🌎 CL/MX'} · ${escapeHtml(a.partner)}</span>
+                      <span>${a.country === 'CH' ? '🇨🇱 CL' : a.country === 'MX' ? '🇲🇽 MX' : '🌎 CL/MX'} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
                       ${occ.totalTouches > 1 ? `<span>T${occ.touchIndex}/${occ.totalTouches}</span>` : ''}
                     </div>
                     <p class="truncate mt-0.5 font-extrabold">${escapeHtml(a.title)}</p>
@@ -7200,6 +7628,18 @@ function jumpToCalendarMonth(monthIdx) {
       document.getElementById('stat-cta-clicks').value = prevCta;
       document.getElementById('stat-camp-leads').value = !isEvento ? (st.leads || '') : '';
 
+      // Gastos cargados en la actividad (sincronizados)
+      const statExpWrap = document.getElementById('stat-expenses-list');
+      if (statExpWrap) {
+        statExpWrap.innerHTML = '';
+        getActivityExpensesList(act).forEach(ex => addExpenseRowInContainer('stat-expenses-list', 'stat', ex));
+      }
+      const evLeadsInp = document.getElementById('stat-ev-leads');
+      const campLeadsInp = document.getElementById('stat-camp-leads');
+      if (evLeadsInp) evLeadsInp.oninput = () => recalcExpenseContainerTotal('stat-expenses-list', 'stat');
+      if (campLeadsInp) campLeadsInp.oninput = () => recalcExpenseContainerTotal('stat-expenses-list', 'stat');
+      recalcExpenseContainerTotal('stat-expenses-list', 'stat');
+
       // Comentarios
       document.getElementById('stat-resumen').value = st.resumen || '';
 
@@ -7253,6 +7693,8 @@ function jumpToCalendarMonth(monthIdx) {
       const envNum = parseNumericMetric(envios);
       const aperNum = parseNumericMetric(aperturas);
       const computedOpenPct = envNum > 0 && aperNum > 0 ? ((aperNum / envNum) * 100).toFixed(1) : '';
+
+      act.expenses = readExpensesFromContainer('stat-expenses-list');
 
       act.stats = {
         invitados,
@@ -7566,6 +8008,33 @@ function jumpToCalendarMonth(monthIdx) {
 
         ${insightsHtml}
 
+        ${(() => {
+          const exList = getActivityExpensesList(act);
+          const totalCost = getActivityTotalCost(act);
+          const cplVal = leads > 0 && totalCost > 0 ? formatCurrencyAmount(totalCost / leads) : '—';
+          return `
+            <div class="rounded-2xl bg-emerald-50/60 border border-emerald-200 p-4 space-y-2 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-gp-title font-extrabold text-[#2d2a26]">Gastos &amp; Costo por Lead (CPL)</p>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#2d2a26] text-[#86dd30] font-extrabold">Costo Total: ${formatCurrencyAmount(totalCost)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-white border border-emerald-300 text-emerald-900 font-extrabold">CPL: ${cplVal}</span>
+                </div>
+              </div>
+              ${exList.length > 0 ? `
+                <div class="divide-y divide-emerald-200/60 bg-white rounded-xl border border-emerald-100 px-3 py-1.5">
+                  ${exList.map(ex => `
+                    <div class="py-1 flex items-center justify-between">
+                      <span class="font-semibold text-slate-700">${escapeHtml(ex.item || 'Gasto')}</span>
+                      <strong class="text-[#2d2a26]">${formatCurrencyAmount(ex.amount)}</strong>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<p class="text-slate-500 italic">Sin gastos cargados todavía en esta actividad.</p>`}
+            </div>
+          `;
+        })()}
+
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5 text-xs">
           <p class="font-gp-title font-extrabold text-[#2d2a26]">Comentarios &amp; Observaciones</p>
           <p class="text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(st.resumen || act.notes || 'Sin comentarios registrados todavía.')}</p>
@@ -7600,7 +8069,7 @@ function jumpToCalendarMonth(monthIdx) {
     }
 
     // ========================================================================
-    // TAB 5: REPORTE COMPLETO (CRONOGRAMA, DESGLOSES, PROMEDIOS Y CONSOLIDADO P3)
+    // TAB 5: REPORTE DE GESTIÓN DE RESULTADOS (RESUMEN · TRACKING · REPORTE)
     // ========================================================================
     function parseNumericMetric(raw) {
       if (raw === null || raw === undefined || raw === '') return 0;
@@ -7634,43 +8103,92 @@ function jumpToCalendarMonth(monthIdx) {
       return { mFrom, mTo };
     }
 
+    function setReportSubSection(sec) {
+      state.reportSubSection = sec || 'ALL';
+      document.querySelectorAll('.rep-sec-btn').forEach(btn => {
+        const active = btn.getAttribute('data-rep-sec') === state.reportSubSection;
+        btn.className = active
+          ? 'rep-sec-btn px-3.5 py-2 rounded-xl font-gp-title text-xs font-extrabold bg-[#2d2a26] text-[#86dd30] transition'
+          : 'rep-sec-btn px-3.5 py-2 rounded-xl font-gp-title text-xs font-bold text-slate-600 hover:text-[#2d2a26] transition';
+      });
+      const elRes = document.getElementById('report-section-resumen');
+      const elGraf = document.getElementById('report-section-graficos');
+      const elTrk = document.getElementById('report-section-tracking');
+      if (elRes) elRes.classList.toggle('hidden', !(sec === 'ALL' || sec === 'RESUMEN'));
+      if (elGraf) elGraf.classList.toggle('hidden', !(sec === 'ALL' || sec === 'REPORTE'));
+      if (elTrk) elTrk.classList.toggle('hidden', !(sec === 'ALL' || sec === 'TRACKING'));
+    }
+
+    function classifyActivityDisplayType(a) {
+      const kind = a.kind || 'Evento';
+      const chans = formatActivityChannelsLabel(a).toLowerCase();
+      if (kind === 'Evento') {
+        if (chans.includes('webinar') || chans.includes('online')) return 'Webinars / Eventos Online';
+        return 'Eventos Presenciales';
+      }
+      if (kind === 'Campaña') return 'Campañas Digitales & Outbound';
+      return 'Acciones Internas / Relac.';
+    }
+
     function computeReportMetrics(activitiesList, mFrom, mTo) {
       const weeksCount = Math.max(1, ((mTo - mFrom + 1) * 4.33));
 
       let totalPlanned = activitiesList.length;
       let totalDone = 0;
       let totalTouches = 0;
+      let totalCost = 0;
 
       const byAxis = {
-        ALL: { label: 'Total Cronograma', done: 0, planned: 0, leads: 0, prospectos: 0 },
-        GD: { label: 'Generación de Demanda', done: 0, planned: 0, leads: 0, prospectos: 0 },
-        POS: { label: 'Posicionamiento / Branding', done: 0, planned: 0, leads: 0, prospectos: 0 },
-        RELAC: { label: 'Relacionamiento', done: 0, planned: 0, leads: 0, prospectos: 0 },
-        TRANSV: { label: 'Transversal / Otros', done: 0, planned: 0, leads: 0, prospectos: 0 }
+        ALL: { label: 'Total Cronograma', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 },
+        GD: { label: 'Generación de Demanda', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 },
+        POS: { label: 'Posicionamiento / Branding', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 },
+        RELAC: { label: 'Relacionamiento', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 },
+        TRANSV: { label: 'Transversal / Otros', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 }
       };
 
-      let totalInvitados = 0;
-      let totalConfirmados = 0;
-      let totalAsistentes = 0;
-      let eventsWithAttendance = 0;
+      // Separación estricta: EVENTOS vs CAMPAÑAS
+      const evStats = {
+        planned: 0,
+        done: 0,
+        withData: 0,
+        invitados: 0,
+        confirmados: 0,
+        asistentes: 0,
+        leads: 0,
+        cost: 0
+      };
 
-      let totalEnvios = 0;
-      let totalRespuestas = 0;
-      let aperturaSum = 0;
-      let aperturaCount = 0;
-      let campaignsWithEnvios = 0;
-      let leadsFromCampaigns = 0;
+      const campStats = {
+        planned: 0,
+        done: 0,
+        withData: 0,
+        envios: 0,
+        aperturasCount: 0,
+        ctaClicks: 0,
+        openPctSum: 0,
+        openPctCount: 0,
+        leads: 0,
+        cost: 0
+      };
+
+      const expenseItemsAgg = {};
 
       let totalProspectos = 0;
       let totalLeads = 0;
       let totalMqls = 0;
       let totalPipeline = 0;
-      let activitiesWithLeads = 0;
 
       activitiesList.forEach(a => {
         const isDone = a.status === 'Listo';
         if (isDone) totalDone++;
         totalTouches += getAllActivityOccurrences(a).length;
+
+        const actCost = getActivityTotalCost(a);
+        totalCost += actCost;
+        getActivityExpensesList(a).forEach(ex => {
+          const key = (ex.item || 'Otros gastos').trim();
+          expenseItemsAgg[key] = (expenseItemsAgg[key] || 0) + (ex.amount || 0);
+        });
 
         const st = a.stats || {};
         const inv = parseNumericMetric(st.invitados);
@@ -7680,8 +8198,8 @@ function jumpToCalendarMonth(monthIdx) {
         const aperCount = st.aperturas !== undefined && st.aperturas !== ''
           ? parseNumericMetric(st.aperturas)
           : (env > 0 && parseNumericMetric(st.apertura) > 0 ? Math.round((env * parseNumericMetric(st.apertura)) / 100) : 0);
-        const aper = env > 0 && aperCount > 0 ? ((aperCount / env) * 100) : parseNumericMetric(st.apertura);
-        const resp = st.ctaClicks !== undefined && st.ctaClicks !== '' ? parseNumericMetric(st.ctaClicks) : parseNumericMetric(st.respuestas);
+        const aperPct = env > 0 && aperCount > 0 ? ((aperCount / env) * 100) : parseNumericMetric(st.apertura);
+        const cta = st.ctaClicks !== undefined && st.ctaClicks !== '' ? parseNumericMetric(st.ctaClicks) : parseNumericMetric(st.respuestas);
         const prosp = parseNumericMetric(st.prospectos);
         const leads = parseNumericMetric(st.leads);
         const mqls = parseNumericMetric(st.mqls);
@@ -7689,78 +8207,113 @@ function jumpToCalendarMonth(monthIdx) {
 
         const axKey = byAxis[a.axis] ? a.axis : 'TRANSV';
         byAxis.ALL.planned++;
+        byAxis.ALL.cost += actCost;
         if (isDone) byAxis.ALL.done++;
         byAxis.ALL.leads += leads;
         byAxis.ALL.prospectos += prosp;
 
         byAxis[axKey].planned++;
+        byAxis[axKey].cost += actCost;
         if (isDone) byAxis[axKey].done++;
         byAxis[axKey].leads += leads;
         byAxis[axKey].prospectos += prosp;
 
-        if (inv > 0 || conf > 0 || asist > 0) eventsWithAttendance++;
-        totalInvitados += inv;
-        totalConfirmados += conf;
-        totalAsistentes += asist;
-
-        if (env > 0) {
-          campaignsWithEnvios++;
-          leadsFromCampaigns += leads;
+        const kind = a.kind || 'Evento';
+        if (kind === 'Evento') {
+          evStats.planned++;
+          if (isDone) evStats.done++;
+          if (inv > 0 || conf > 0 || asist > 0 || leads > 0) evStats.withData++;
+          evStats.invitados += inv;
+          evStats.confirmados += conf;
+          evStats.asistentes += asist;
+          evStats.leads += leads;
+          evStats.cost += actCost;
+        } else if (kind === 'Campaña') {
+          campStats.planned++;
+          if (isDone) campStats.done++;
+          if (env > 0 || aperCount > 0 || cta > 0 || leads > 0) campStats.withData++;
+          campStats.envios += env;
+          campStats.aperturasCount += aperCount;
+          campStats.ctaClicks += cta;
+          if (aperPct > 0) {
+            campStats.openPctSum += aperPct;
+            campStats.openPctCount++;
+          }
+          campStats.leads += leads;
+          campStats.cost += actCost;
         }
-        totalEnvios += env;
-        totalRespuestas += resp;
-        if (aper > 0) {
-          aperturaSum += aper;
-          aperturaCount++;
-        }
 
-        if (leads > 0) activitiesWithLeads++;
         totalProspectos += prosp;
         totalLeads += leads;
         totalMqls += mqls;
         totalPipeline += pipe;
       });
 
+      // Promedios Eventos
+      const evDiv = Math.max(1, evStats.planned);
+      const evDataDiv = Math.max(1, evStats.withData || evStats.planned);
+      evStats.avgInvitados = evStats.planned > 0 ? (evStats.invitados / evDataDiv) : 0;
+      evStats.avgConfirmados = evStats.planned > 0 ? (evStats.confirmados / evDataDiv) : 0;
+      evStats.avgAsistentes = evStats.planned > 0 ? (evStats.asistentes / evDataDiv) : 0;
+      evStats.avgLeads = evStats.planned > 0 ? (evStats.leads / evDiv) : 0;
+      evStats.avgCost = evStats.planned > 0 ? (evStats.cost / evDiv) : 0;
+      evStats.cpl = evStats.leads > 0 ? (evStats.cost / evStats.leads) : 0;
+      evStats.confRate = evStats.invitados > 0 ? ((evStats.confirmados / evStats.invitados) * 100) : 0;
+      evStats.showUpRate = evStats.confirmados > 0 ? ((evStats.asistentes / evStats.confirmados) * 100) : 0;
+      evStats.leadFromAsistRate = evStats.asistentes > 0 ? ((evStats.leads / evStats.asistentes) * 100) : 0;
+
+      // Promedios Campañas
+      const campDiv = Math.max(1, campStats.planned);
+      const campDataDiv = Math.max(1, campStats.withData || campStats.planned);
+      campStats.avgEnvios = campStats.planned > 0 ? (campStats.envios / campDataDiv) : 0;
+      campStats.avgAperturas = campStats.planned > 0 ? (campStats.aperturasCount / campDataDiv) : 0;
+      campStats.avgCta = campStats.planned > 0 ? (campStats.ctaClicks / campDataDiv) : 0;
+      campStats.avgLeads = campStats.planned > 0 ? (campStats.leads / campDiv) : 0;
+      campStats.avgCost = campStats.planned > 0 ? (campStats.cost / campDiv) : 0;
+      campStats.cpl = campStats.leads > 0 ? (campStats.cost / campStats.leads) : 0;
+      campStats.openRate = campStats.envios > 0
+        ? ((campStats.aperturasCount / campStats.envios) * 100)
+        : (campStats.openPctCount > 0 ? (campStats.openPctSum / campStats.openPctCount) : 0);
+      campStats.ctrRate = campStats.envios > 0 ? ((campStats.ctaClicks / campStats.envios) * 100) : 0;
+      campStats.leadConvRate = campStats.envios > 0 ? ((campStats.leads / campStats.envios) * 100) : 0;
+
+      // Consolidados Totales (compatibles también con Reporte Consolidado Punto3 y YoY)
       const avgLeadsPerWeek = totalLeads / weeksCount;
       const avgLeadsPerActivity = totalPlanned > 0 ? (totalLeads / totalPlanned) : 0;
       const avgLeadsPerDone = totalDone > 0 ? (totalLeads / totalDone) : 0;
-      const avgProspectosPerActivity = totalPlanned > 0 ? (totalProspectos / totalPlanned) : 0;
-
-      const evBase = Math.max(1, eventsWithAttendance);
-      const avgInvitados = eventsWithAttendance > 0 ? (totalInvitados / evBase) : 0;
-      const avgConfirmados = eventsWithAttendance > 0 ? (totalConfirmados / evBase) : 0;
-      const avgAsistentes = eventsWithAttendance > 0 ? (totalAsistentes / evBase) : 0;
-
-      const avgOpenRate = aperturaCount > 0 ? (aperturaSum / aperturaCount) : 0;
-      const responseRateEnviosVsLeads = totalEnvios > 0 ? ((leadsFromCampaigns / totalEnvios) * 100) : 0;
-      const responseRateRespVsEnvios = totalEnvios > 0 ? ((totalRespuestas / totalEnvios) * 100) : 0;
+      const avgCostPerActivity = totalPlanned > 0 ? (totalCost / totalPlanned) : 0;
+      const totalCpl = totalLeads > 0 ? (totalCost / totalLeads) : 0;
 
       return {
         totalPlanned,
         totalDone,
         totalTouches,
+        totalCost,
+        avgCostPerActivity,
+        totalCpl,
+        expenseItemsAgg,
         byAxis,
-        totalInvitados,
-        totalConfirmados,
-        totalAsistentes,
-        eventsWithAttendance,
-        avgInvitados,
-        avgConfirmados,
-        avgAsistentes,
-        totalEnvios,
-        totalRespuestas,
-        avgOpenRate,
-        responseRateEnviosVsLeads,
-        responseRateRespVsEnvios,
-        leadsFromCampaigns,
+        evStats,
+        campStats,
+        totalInvitados: evStats.invitados,
+        totalConfirmados: evStats.confirmados,
+        totalAsistentes: evStats.asistentes,
+        avgInvitados: evStats.avgInvitados,
+        avgConfirmados: evStats.avgConfirmados,
+        avgAsistentes: evStats.avgAsistentes,
+        totalEnvios: campStats.envios,
+        totalRespuestas: campStats.ctaClicks,
+        avgOpenRate: campStats.openRate,
+        responseRateEnviosVsLeads: campStats.leadConvRate,
+        responseRateRespVsEnvios: campStats.ctrRate,
+        leadsFromCampaigns: campStats.leads,
         totalProspectos,
         totalLeads,
         totalMqls,
         totalPipeline,
         avgLeadsPerWeek,
         avgLeadsPerActivity,
-        avgLeadsPerDone,
-        avgProspectosPerActivity
+        avgLeadsPerDone
       };
     }
 
@@ -7776,7 +8329,7 @@ function jumpToCalendarMonth(monthIdx) {
 
       if (filterKey === 'GD') {
         subset = list.filter(a => a.axis === 'GD');
-        heading = 'Desglose · Generación de Demanda (Prospectos y Leads por Acción)';
+        heading = 'Desglose · Generación de Demanda (GD)';
       } else if (filterKey === 'POS') {
         subset = list.filter(a => a.axis === 'POS');
         heading = 'Desglose · Posicionamiento / Branding';
@@ -7786,17 +8339,24 @@ function jumpToCalendarMonth(monthIdx) {
       } else if (filterKey === 'TRANSV') {
         subset = list.filter(a => a.axis === 'TRANSV' || !['GD', 'POS', 'RELAC'].includes(a.axis));
         heading = 'Desglose · Transversal / Interno';
+      } else if (filterKey === 'EVENTOS') {
+        subset = list.filter(a => (a.kind || 'Evento') === 'Evento');
+        heading = 'Desglose · Solo Eventos';
+      } else if (filterKey === 'CAMPANAS') {
+        subset = list.filter(a => a.kind === 'Campaña');
+        heading = 'Desglose · Solo Campañas';
       } else if (filterKey === 'LEADS') {
-        subset = list.filter(a => parseNumericMetric(a.stats?.leads) > 0 || parseNumericMetric(a.stats?.prospectos) > 0 || a.axis === 'GD');
-        heading = 'Desglose · Leads y Prospectos por Evento / Campaña';
+        subset = list.filter(a => parseNumericMetric(a.stats?.leads) > 0 || a.axis === 'GD');
+        heading = 'Desglose · Leads y Costo por Lead (CPL)';
       }
 
-      titleEl.textContent = `${heading} (${subset.length} acciones)`;
+      titleEl.textContent = `${heading} (${subset.length} actividades)`;
 
-      const sumProsp = subset.reduce((acc, a) => acc + parseNumericMetric(a.stats?.prospectos), 0);
       const sumLeads = subset.reduce((acc, a) => acc + parseNumericMetric(a.stats?.leads), 0);
       const sumAsist = subset.reduce((acc, a) => acc + parseNumericMetric(a.stats?.asistentes), 0);
       const sumEnv = subset.reduce((acc, a) => acc + parseNumericMetric(a.stats?.envios), 0);
+      const sumCost = subset.reduce((acc, a) => acc + getActivityTotalCost(a), 0);
+      const sumCpl = sumLeads > 0 && sumCost > 0 ? formatCurrencyAmount(sumCost / sumLeads) : '—';
 
       contentEl.innerHTML = subset.length === 0
         ? `<p class="text-xs text-slate-500 italic py-2">No hay actividades registradas en esta categoría para el filtro elegido.</p>`
@@ -7804,32 +8364,33 @@ function jumpToCalendarMonth(monthIdx) {
           <table class="min-w-full text-left text-xs border-collapse bg-white rounded-xl overflow-hidden">
             <thead>
               <tr class="bg-slate-200/80 text-slate-700 font-gp-title text-[10px]">
-                <th class="px-3 py-2">Actividad / Evento</th>
-                <th class="px-3 py-2">Estado</th>
+                <th class="px-3 py-2">Actividad</th>
+                <th class="px-3 py-2">Formato / Solución</th>
                 <th class="px-3 py-2">País / Fecha</th>
-                <th class="px-3 py-2">Inv / Conf / Asist</th>
-                <th class="px-3 py-2">Envíos / Apert.</th>
+                <th class="px-3 py-2">Resultado Clave</th>
                 <th class="px-3 py-2">Leads</th>
-                <th class="px-3 py-2 text-right">Cargar</th>
+                <th class="px-3 py-2">Costo / CPL</th>
+                <th class="px-3 py-2 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${subset.map(a => {
                 const st = a.stats || {};
-                const invTxt = (st.invitados || st.confirmados || st.asistentes)
-                  ? `${st.invitados || 0} / ${st.confirmados || 0} / ${st.asistentes || 0}`
-                  : '—';
-                const envTxt = st.envios
-                  ? `${st.envios}${st.apertura ? ` (${st.apertura}%)` : ''}`
-                  : '—';
+                const isEv = (a.kind || 'Evento') === 'Evento';
+                const keyTxt = isEv
+                  ? ((st.invitados || st.confirmados || st.asistentes) ? `Inv: ${st.invitados || 0} · Conf: ${st.confirmados || 0} · Asist: ${st.asistentes || 0}` : '—')
+                  : (st.envios ? `Env: ${st.envios} · Apert: ${st.aperturas || 0} (${st.apertura || 0}%)` : '—');
+                const lNum = parseNumericMetric(st.leads);
+                const cNum = getActivityTotalCost(a);
+                const cplRow = lNum > 0 && cNum > 0 ? formatCurrencyAmount(cNum / lNum) : '—';
                 return `
                   <tr class="hover:bg-slate-50">
                     <td class="px-3 py-2 font-bold text-[#2d2a26]">${escapeHtml(a.title)}</td>
-                    <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${getStatusBadgeClasses(a.status)}">${escapeHtml(a.status)}</span></td>
+                    <td class="px-3 py-2">${escapeHtml(a.kind || 'Evento')} · <strong>${escapeHtml(normalizeSolutionName(a.partner))}</strong></td>
                     <td class="px-3 py-2 text-slate-600">${getCountryFlag(a.country)} · ${formatShortDate(a.date)}</td>
-                    <td class="px-3 py-2 font-semibold">${escapeHtml(invTxt)}</td>
-                    <td class="px-3 py-2 font-semibold">${escapeHtml(envTxt)}</td>
-                    <td class="px-3 py-2 font-extrabold text-emerald-700">${escapeHtml(st.leads || '0')}</td>
+                    <td class="px-3 py-2 font-semibold">${escapeHtml(keyTxt)}</td>
+                    <td class="px-3 py-2 font-extrabold text-emerald-700">${lNum}</td>
+                    <td class="px-3 py-2 font-semibold">${formatCurrencyAmount(cNum)} <span class="text-[10px] text-slate-500">(CPL: ${cplRow})</span></td>
                     <td class="px-3 py-2 text-right whitespace-nowrap space-x-1">
                       <button type="button" onclick="openActivityInfoModal('${escapeHtml(a.id)}')" class="px-2 py-1 rounded bg-[#2d2a26] text-[#86dd30] font-bold text-[10px]">+ Info</button>
                       <button type="button" onclick="openPostEventStatsModal('${escapeHtml(a.id)}', true)" class="px-2 py-1 rounded bg-[#86dd30]/30 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-[10px]">Editar</button>
@@ -7840,10 +8401,10 @@ function jumpToCalendarMonth(monthIdx) {
             </tbody>
             <tfoot>
               <tr class="bg-[#2d2a26] text-white font-extrabold">
-                <td class="px-3 py-2" colspan="3">TOTAL DESGLOSE (${subset.filter(x => x.status === 'Listo').length} realizadas de ${subset.length})</td>
-                <td class="px-3 py-2">Asist: ${sumAsist.toLocaleString('es-AR')}</td>
-                <td class="px-3 py-2">Envíos: ${sumEnv.toLocaleString('es-AR')}</td>
+                <td class="px-3 py-2" colspan="3">TOTAL (${subset.filter(x => x.status === 'Listo').length} realizadas de ${subset.length})</td>
+                <td class="px-3 py-2">Asist: ${sumAsist.toLocaleString('es-AR')} · Env: ${sumEnv.toLocaleString('es-AR')}</td>
                 <td class="px-3 py-2 text-[#86dd30]">${sumLeads.toLocaleString('es-AR')} leads</td>
+                <td class="px-3 py-2">${formatCurrencyAmount(sumCost)} (CPL: ${sumCpl})</td>
                 <td></td>
               </tr>
             </tfoot>
@@ -7926,7 +8487,6 @@ function jumpToCalendarMonth(monthIdx) {
       const { mFrom, mTo } = ensureReportMonthSelectors('stats-month-from', 'stats-month-to');
       const fCountry = document.getElementById('stats-filter-country')?.value || 'ALL';
       const fPartner = document.getElementById('stats-filter-partner')?.value || 'ALL';
-      const fCommercial = document.getElementById('stats-filter-commercial')?.value || 'ALL';
 
       const filterByYear = (yr) => state.activities
         .filter(a => getYearFromDate(a.date) === yr)
@@ -7935,26 +8495,20 @@ function jumpToCalendarMonth(monthIdx) {
           return m >= mFrom && m <= mTo;
         })
         .filter(a => matchesCountryFilter(a.country, fCountry))
-        .filter(a => fPartner === 'ALL' || a.partner === fPartner || (fPartner === 'GWS' && a.partner === 'Google'))
-        .filter(a => fCommercial === 'ALL' || (a.commercial || '') === fCommercial);
+        .filter(a => matchesSolutionFilter(a.partner, fPartner))
+        .filter(a => matchesReportCommercialsFilter(a.commercial));
 
-      const listA = filterByYear(yearA);
-      const listB = filterByYear(yearB);
-      const metA = computeReportMetrics(listA, mFrom, mTo);
-      const metB = computeReportMetrics(listB, mFrom, mTo);
+      const metA = computeReportMetrics(filterByYear(yearA), mFrom, mTo);
+      const metB = computeReportMetrics(filterByYear(yearB), mFrom, mTo);
 
       const rows = [
         { label: 'Actividades Planificadas', a: metA.totalPlanned, b: metB.totalPlanned },
         { label: 'Actividades Realizadas (Listo)', a: metA.totalDone, b: metB.totalDone },
-        { label: 'Generación de Demanda (GD)', a: metA.byAxis.GD.planned, b: metB.byAxis.GD.planned },
-        { label: 'Posicionamiento / Branding (POS)', a: metA.byAxis.POS.planned, b: metB.byAxis.POS.planned },
-        { label: 'Relacionamiento (RELAC)', a: metA.byAxis.RELAC.planned, b: metB.byAxis.RELAC.planned },
+        { label: 'Eventos (Total) / Leads de Eventos', a: metA.evStats.leads, b: metB.evStats.leads },
+        { label: 'Campañas (Total) / Leads de Campañas', a: metA.campStats.leads, b: metB.campStats.leads },
         { label: 'Total Leads Generados (CRM)', a: metA.totalLeads, b: metB.totalLeads },
-        { label: 'Promedio Leads por Semana', a: Number(metA.avgLeadsPerWeek.toFixed(1)), b: Number(metB.avgLeadsPerWeek.toFixed(1)) },
-        { label: 'Promedio Leads por Actividad', a: Number(metA.avgLeadsPerActivity.toFixed(1)), b: Number(metB.avgLeadsPerActivity.toFixed(1)) },
-        { label: 'Invitados Totales Eventos', a: metA.totalInvitados, b: metB.totalInvitados },
-        { label: 'Asistentes Reales Eventos', a: metA.totalAsistentes, b: metB.totalAsistentes },
-        { label: 'Envíos / Impactos Campañas', a: metA.totalEnvios, b: metB.totalEnvios }
+        { label: 'Inversión / Costo Total ($)', a: Math.round(metA.totalCost), b: Math.round(metB.totalCost) },
+        { label: 'Costo por Lead General (CPL $)', a: Math.round(metA.totalCpl), b: Math.round(metB.totalCpl) }
       ];
 
       wrap.innerHTML = `
@@ -7983,24 +8537,11 @@ function jumpToCalendarMonth(monthIdx) {
       `;
     }
 
-    function renderStatsTab() {
-      const axisWrap = document.getElementById('report-axis-summary');
-      const kpisGrid = document.getElementById('stats-kpis-grid');
-      const partnerChart = document.getElementById('chart-by-partner');
-      const monthChart = document.getElementById('chart-by-month');
-      const statusCountryChart = document.getElementById('chart-status-country');
-      const channelsChart = document.getElementById('chart-channels-paid');
-      const tableWrap = document.getElementById('stats-events-table');
-      if (!axisWrap || !kpisGrid || !partnerChart || !monthChart || !statusCountryChart || !channelsChart || !tableWrap) return;
-
+    function getFilteredReportContext() {
       const { mFrom, mTo } = ensureReportMonthSelectors('stats-month-from', 'stats-month-to');
       const fYear = document.getElementById('stats-filter-year')?.value || String(state.selectedYear || 2026);
       const fCountry = document.getElementById('stats-filter-country')?.value || 'ALL';
       const fPartner = document.getElementById('stats-filter-partner')?.value || 'ALL';
-      const fCommercial = document.getElementById('stats-filter-commercial')?.value || 'ALL';
-
-      const monthRangeLbl = document.getElementById('chart-month-range-lbl');
-      if (monthRangeLbl) monthRangeLbl.textContent = `${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]} ${fYear === 'ALL' ? '(Todos los años)' : fYear}`;
 
       const list = state.activities
         .filter(a => fYear === 'ALL' || String(getYearFromDate(a.date)) === fYear)
@@ -8009,20 +8550,84 @@ function jumpToCalendarMonth(monthIdx) {
           return m >= mFrom && m <= mTo;
         })
         .filter(a => matchesCountryFilter(a.country, fCountry))
-        .filter(a => fPartner === 'ALL' || a.partner === fPartner || (fPartner === 'GWS' && a.partner === 'Google'))
-        .filter(a => fCommercial === 'ALL' || (a.commercial || '') === fCommercial)
+        .filter(a => matchesSolutionFilter(a.partner, fPartner))
+        .filter(a => matchesReportCommercialsFilter(a.commercial))
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
-      window.__lastFilteredReportList = list;
       const met = computeReportMetrics(list, mFrom, mTo);
+      return { list, met, mFrom, mTo, fYear, fCountry, fPartner };
+    }
 
-      // 1. Tarjetas interactivas "tantas de tantas" por Eje / Tipo (al hacer clic abre el desglose)
+    function buildPieSvgHtml(slices, totalCount) {
+      if (totalCount === 0) {
+        return `<p class="text-xs text-slate-400 italic py-8 text-center">Sin actividades en el período seleccionado.</p>`;
+      }
+      let cumulative = 0;
+      const gradientStops = slices.filter(s => s.count > 0).map(s => {
+        const startPct = (cumulative / totalCount) * 100;
+        cumulative += s.count;
+        const endPct = (cumulative / totalCount) * 100;
+        return `${s.color} ${startPct.toFixed(2)}% ${endPct.toFixed(2)}%`;
+      }).join(', ');
+
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+          <div class="sm:col-span-5 flex items-center justify-center">
+            <div
+              class="relative w-40 h-40 rounded-full shadow-inner flex items-center justify-center"
+              style="background: conic-gradient(${gradientStops});"
+            >
+              <div class="w-24 h-24 rounded-full bg-white shadow-sm flex flex-col items-center justify-center leading-tight">
+                <span class="font-gp-title text-xl font-extrabold text-[#2d2a26]">${totalCount}</span>
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Actividades</span>
+              </div>
+            </div>
+          </div>
+          <div class="sm:col-span-7 space-y-2">
+            ${slices.map(sl => {
+              const pct = totalCount > 0 ? ((sl.count / totalCount) * 100).toFixed(1) : '0.0';
+              return `
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${sl.color};"></span>
+                    <span class="font-bold text-[#2d2a26] truncate">${escapeHtml(sl.label)}</span>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <strong class="font-extrabold text-[#2d2a26]">${sl.count}</strong>
+                    <span class="text-[10px] font-bold text-slate-400 ml-1">(${pct}%)</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStatsTab() {
+      const axisWrap = document.getElementById('report-axis-summary');
+      const splitWrap = document.getElementById('stats-split-summary');
+      const pieWrap = document.getElementById('chart-activities-pie');
+      const partnerChart = document.getElementById('chart-by-partner');
+      const monthChart = document.getElementById('chart-by-month');
+      const costChart = document.getElementById('chart-costs-cpl');
+      const tableWrap = document.getElementById('stats-events-table');
+      if (!axisWrap || !splitWrap || !pieWrap || !partnerChart || !monthChart || !costChart || !tableWrap) return;
+
+      renderReportCommercialMultiDropdown();
+      const { list, met, mFrom, mTo, fYear } = getFilteredReportContext();
+      window.__lastFilteredReportList = list;
+
+      const monthRangeLbl = document.getElementById('chart-month-range-lbl');
+      if (monthRangeLbl) monthRangeLbl.textContent = `${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]} ${fYear === 'ALL' ? '(Todos)' : fYear}`;
+
+      // 1. Tarjetas por Eje
       const axisCards = [
-        { key: 'ALL', title: 'Actividades Realizadas', done: met.byAxis.ALL.done, planned: met.byAxis.ALL.planned, sub: 'Clic para abrir cronograma', dark: true },
-        { key: 'GD', title: 'Generación Demanda', done: met.byAxis.GD.done, planned: met.byAxis.GD.planned, sub: `${met.byAxis.GD.leads} leads generados` },
-        { key: 'POS', title: 'Posicionamiento / Brand.', done: met.byAxis.POS.done, planned: met.byAxis.POS.planned, sub: 'Clic para ver detalle' },
-        { key: 'RELAC', title: 'Relacionamiento', done: met.byAxis.RELAC.done, planned: met.byAxis.RELAC.planned, sub: 'Clic para ver detalle' },
-        { key: 'TRANSV', title: 'Transversal / Otros', done: met.byAxis.TRANSV.done, planned: met.byAxis.TRANSV.planned, sub: 'Clic para ver detalle' }
+        { key: 'ALL', title: 'Total Actividades', done: met.byAxis.ALL.done, planned: met.byAxis.ALL.planned, sub: `Inversión: ${formatCurrencyAmount(met.totalCost)}`, dark: true },
+        { key: 'GD', title: 'Generación Demanda', done: met.byAxis.GD.done, planned: met.byAxis.GD.planned, sub: `${met.byAxis.GD.leads} leads GD` },
+        { key: 'POS', title: 'Posicionamiento', done: met.byAxis.POS.done, planned: met.byAxis.POS.planned, sub: 'Branding y visibilidad' },
+        { key: 'RELAC', title: 'Relacionamiento', done: met.byAxis.RELAC.done, planned: met.byAxis.RELAC.planned, sub: 'Fidelización cuentas clave' },
+        { key: 'TRANSV', title: 'Transversal / Otros', done: met.byAxis.TRANSV.done, planned: met.byAxis.TRANSV.planned, sub: 'Acciones internas / comms' }
       ];
 
       axisWrap.innerHTML = axisCards.map(c => `
@@ -8046,201 +8651,305 @@ function jumpToCalendarMonth(monthIdx) {
         </button>
       `).join('');
 
-      // 2. KPIs de Totales y Promedios (Solo Leads CRM + Asistencia + Campañas)
-      const kpis = [
-        {
-          label: 'Total Leads Generados (CRM)',
-          value: met.totalLeads.toLocaleString('es-AR'),
-          sub: `Prom: ${met.avgLeadsPerWeek.toFixed(1)}/sem · ${met.avgLeadsPerActivity.toFixed(1)}/act.`,
-          clickKey: 'LEADS'
-        },
-        {
-          label: 'Promedio Leads x Realizada',
-          value: met.avgLeadsPerDone.toFixed(1),
-          sub: `Sobre ${met.totalDone} actividades listas`,
-          clickKey: 'LEADS'
-        },
-        {
-          label: 'Asistentes / Invitados',
-          value: `${met.totalAsistentes.toLocaleString('es-AR')} / ${met.totalInvitados.toLocaleString('es-AR')}`,
-          sub: `Prom. evento: ${met.avgAsistentes.toFixed(1)} asist. (${met.avgConfirmados.toFixed(1)} conf.)`
-        },
-        {
-          label: 'Promedio Invitados x Evento',
-          value: met.avgInvitados.toFixed(1),
-          sub: `Confirmados prom: ${met.avgConfirmados.toFixed(1)}`
-        },
-        {
-          label: 'Envíos vs. Leads',
-          value: `${met.totalEnvios.toLocaleString('es-AR')} → ${met.leadsFromCampaigns.toLocaleString('es-AR')}`,
-          sub: `Conv. envío a lead: ${met.responseRateEnviosVsLeads.toFixed(2)}%`
-        },
-        {
-          label: 'Ratio Apertura / Response',
-          value: `${met.avgOpenRate.toFixed(1)}% apert.`,
-          sub: `Response rate envíos: ${met.responseRateRespVsEnvios.toFixed(2)}%`
-        }
-      ];
+      // 2. Separación Abarcativa: EVENTOS vs CAMPAÑAS vs TOTAL CONSOLIDADO
+      const ev = met.evStats;
+      const cp = met.campStats;
+      splitWrap.innerHTML = `
+        <!-- Columna 1: EVENTOS -->
+        <div onclick="openReportDrilldown('EVENTOS')" class="cursor-pointer bg-white rounded-3xl p-5 border-2 border-slate-200 hover:border-[#86dd30] shadow-sm space-y-4 transition">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 font-gp-title text-[10px] font-extrabold">ESTADÍSTICAS DE EVENTOS</span>
+              <h4 class="font-gp-title text-base font-extrabold text-[#2d2a26] mt-1">${ev.done} realizados <span class="text-xs font-semibold text-slate-400">de ${ev.planned}</span></h4>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+              <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
+          </div>
 
-      kpisGrid.innerHTML = kpis.map(k => `
-        <div
-          ${k.clickKey ? `onclick="openReportDrilldown('${k.clickKey}')"` : ''}
-          class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs ${k.clickKey ? 'cursor-pointer hover:border-[#86dd30]' : ''}"
-        >
-          <p class="text-[10px] font-gp-title font-bold text-slate-400">${k.label}</p>
-          <p class="text-lg font-gp-title font-extrabold text-[#2d2a26] mt-1">${k.value}</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">${k.sub}</p>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+              <span class="text-[10px] font-bold text-slate-400 uppercase block">Invitados / Conf.</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${ev.invitados.toLocaleString('es-AR')} / ${ev.confirmados.toLocaleString('es-AR')}</strong>
+              <span class="block text-[10px] text-slate-500">Prom: ${ev.avgInvitados.toFixed(1)} inv. (${ev.confRate.toFixed(0)}% conf.)</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+              <span class="text-[10px] font-bold text-slate-400 uppercase block">Asistentes Reales</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${ev.asistentes.toLocaleString('es-AR')}</strong>
+              <span class="block text-[10px] text-slate-500">Prom/evento: ${ev.avgAsistentes.toFixed(1)} (${ev.showUpRate.toFixed(0)}% show)</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+              <span class="text-[10px] font-bold text-emerald-800 uppercase block">Leads de Eventos</span>
+              <strong class="text-base font-extrabold text-emerald-800">${ev.leads.toLocaleString('es-AR')}</strong>
+              <span class="block text-[10px] text-emerald-700 font-semibold">Promedio: ${ev.avgLeads.toFixed(1)} leads/evento</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200">
+              <span class="text-[10px] font-bold text-amber-900 uppercase block">Costo &amp; CPL Eventos</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${formatCurrencyAmount(ev.cost)}</strong>
+              <span class="block text-[10px] text-amber-900 font-semibold">Prom: ${formatCurrencyAmount(ev.avgCost)} · CPL: ${ev.leads > 0 && ev.cost > 0 ? formatCurrencyAmount(ev.cpl) : '—'}</span>
+            </div>
+          </div>
         </div>
-      `).join('');
 
-      // 3. Gráfico por Partner
-      const partnerKeys = ['GPNET Cross', 'Cloud', 'GWS', 'Datadog', 'Oracle', 'Interno'];
-      const partnerStats = partnerKeys.map(pk => {
-        const items = list.filter(a => a.partner === pk || (pk === 'GWS' && a.partner === 'Google'));
+        <!-- Columna 2: CAMPAÑAS -->
+        <div onclick="openReportDrilldown('CAMPANAS')" class="cursor-pointer bg-white rounded-3xl p-5 border-2 border-slate-200 hover:border-[#86dd30] shadow-sm space-y-4 transition">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 font-gp-title text-[10px] font-extrabold">ESTADÍSTICAS DE CAMPAÑAS</span>
+              <h4 class="font-gp-title text-base font-extrabold text-[#2d2a26] mt-1">${cp.done} realizadas <span class="text-xs font-semibold text-slate-400">de ${cp.planned}</span></h4>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center">
+              <i data-lucide="send" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+              <span class="text-[10px] font-bold text-slate-400 uppercase block">Envíos Totales</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${cp.envios.toLocaleString('es-AR')}</strong>
+              <span class="block text-[10px] text-slate-500">Prom/campaña: ${cp.avgEnvios.toFixed(0)} envíos</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+              <span class="text-[10px] font-bold text-slate-400 uppercase block">Aperturas &amp; CTA</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${cp.openRate.toFixed(1)}% apert.</strong>
+              <span class="block text-[10px] text-slate-500">Clicks CTA: ${cp.ctaClicks.toLocaleString('es-AR')} (${cp.ctrRate.toFixed(1)}% CTR)</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+              <span class="text-[10px] font-bold text-emerald-800 uppercase block">Leads de Campañas</span>
+              <strong class="text-base font-extrabold text-emerald-800">${cp.leads.toLocaleString('es-AR')}</strong>
+              <span class="block text-[10px] text-emerald-700 font-semibold">Promedio: ${cp.avgLeads.toFixed(1)} leads/campaña</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200">
+              <span class="text-[10px] font-bold text-amber-900 uppercase block">Costo &amp; CPL Campañas</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${formatCurrencyAmount(cp.cost)}</strong>
+              <span class="block text-[10px] text-amber-900 font-semibold">Prom: ${formatCurrencyAmount(cp.avgCost)} · CPL: ${cp.leads > 0 && cp.cost > 0 ? formatCurrencyAmount(cp.cpl) : '—'}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna 3: TOTAL CONSOLIDADO -->
+        <div onclick="openReportDrilldown('LEADS')" class="cursor-pointer bg-[#2d2a26] text-white rounded-3xl p-5 border-2 border-[#2d2a26] hover:border-[#86dd30] shadow-md space-y-4 transition">
+          <div class="flex items-center justify-between pb-3 border-b border-white/15">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#86dd30] text-[#2d2a26] font-gp-title text-[10px] font-extrabold">CONSOLIDADO GENERAL</span>
+              <h4 class="font-gp-title text-base font-extrabold text-white mt-1">${met.totalDone} listas <span class="text-xs font-semibold text-white/65">de ${met.totalPlanned} totales</span></h4>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-[#86dd30]/20 text-[#86dd30] flex items-center justify-center">
+              <i data-lucide="trending-up" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-2xl bg-white/10 border border-white/10">
+              <span class="text-[10px] font-bold text-[#86dd30] uppercase block">Total Leads CRM</span>
+              <strong class="text-lg font-extrabold text-white">${met.totalLeads.toLocaleString('es-AR')}</strong>
+              <span class="block text-[10px] text-white/75">${met.avgLeadsPerWeek.toFixed(1)}/sem · ${met.avgLeadsPerActivity.toFixed(1)}/act.</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/10 border border-white/10">
+              <span class="text-[10px] font-bold text-[#86dd30] uppercase block">Leads GD Puros</span>
+              <strong class="text-lg font-extrabold text-white">${met.byAxis.GD.leads.toLocaleString('es-AR')}</strong>
+              <span class="block text-[10px] text-white/75">En ${met.byAxis.GD.planned} acciones de GD</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/10 border border-white/10">
+              <span class="text-[10px] font-bold text-white/70 uppercase block">Costo Total Invertido</span>
+              <strong class="text-base font-extrabold text-[#86dd30]">${formatCurrencyAmount(met.totalCost)}</strong>
+              <span class="block text-[10px] text-white/75">Prom/act: ${formatCurrencyAmount(met.avgCostPerActivity)}</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#86dd30] text-[#2d2a26]">
+              <span class="text-[10px] font-extrabold uppercase block">Costo por Lead (CPL)</span>
+              <strong class="text-base font-extrabold">${met.totalLeads > 0 && met.totalCost > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</strong>
+              <span class="block text-[10px] font-bold opacity-85">Inversión / Total Leads</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // 3. Gráfico 1: Torta de Actividades (Tipos de Eventos y Actividades)
+      const pieBadge = document.getElementById('pie-total-badge');
+      if (pieBadge) pieBadge.textContent = `${list.length} act.`;
+
+      const typeSlicesDef = [
+        { label: 'Eventos Presenciales', color: '#16a34a', count: 0 },
+        { label: 'Webinars / Eventos Online', color: '#2563eb', count: 0 },
+        { label: 'Campañas Digitales & Outbound', color: '#9333ea', count: 0 },
+        { label: 'Acciones Internas / Relac.', color: '#eab308', count: 0 }
+      ];
+      list.forEach(a => {
+        const cat = classifyActivityDisplayType(a);
+        const target = typeSlicesDef.find(s => s.label === cat) || typeSlicesDef[3];
+        target.count++;
+      });
+
+      pieWrap.innerHTML = buildPieSvgHtml(typeSlicesDef, list.length) + `
+        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+          <span>Por Eje: <strong>GD: ${met.byAxis.GD.planned}</strong> · <strong>POS: ${met.byAxis.POS.planned}</strong> · <strong>RELAC: ${met.byAxis.RELAC.planned}</strong> · <strong>Transv: ${met.byAxis.TRANSV.planned}</strong></span>
+        </div>
+      `;
+
+      // 4. Gráfico 2: Soluciones — SOLO GENERACIÓN DE DEMANDA (GD)
+      const gdList = list.filter(a => a.axis === 'GD');
+      const solutionKeys = ['GPNET Cross', 'GCP', 'GWS', 'Datadog', 'Oracle', 'Interno'];
+      const solutionStats = solutionKeys.map(sk => {
+        const items = gdList.filter(a => normalizeSolutionName(a.partner) === sk);
         const done = items.filter(a => a.status === 'Listo').length;
         const leads = items.reduce((acc, a) => acc + parseNumericMetric(a.stats?.leads), 0);
-        return { name: pk, done, count: items.length, leads, color: getPartnerHexColor(pk) };
+        return { name: sk, done, count: items.length, leads, color: getPartnerHexColor(sk) };
       });
-      const maxPartnerCount = Math.max(1, ...partnerStats.map(p => p.count));
+      const maxSolLeadsOrCount = Math.max(1, ...solutionStats.map(p => Math.max(p.leads, p.count)));
 
-      partnerChart.innerHTML = partnerStats.map(p => {
-        const pct = Math.round((p.count / maxPartnerCount) * 100);
-        return `
-          <div class="space-y-1">
-            <div class="flex items-center justify-between text-xs font-bold">
-              <span class="inline-flex items-center gap-2 text-[#2d2a26]">
-                <span class="w-3 h-3 rounded-sm border border-black/20" style="background-color: ${p.color};"></span>
-                ${escapeHtml(p.name)}
-              </span>
-              <span class="text-slate-600">${p.done}/${p.count} real. · <strong>${p.leads} leads</strong></span>
-            </div>
-            <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
-              <div class="h-full rounded-full transition-all" style="width: ${pct}%; background-color: ${p.color};"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      partnerChart.innerHTML = gdList.length === 0
+        ? `<p class="text-xs text-slate-400 italic py-8 text-center">No hay actividades de Generación de Demanda (GD) en este filtro.</p>`
+        : solutionStats.map(p => {
+            const baseMetric = p.leads > 0 ? p.leads : p.count;
+            const pct = baseMetric === 0 ? 0 : Math.max(8, Math.round((baseMetric / maxSolLeadsOrCount) * 100));
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs font-bold">
+                  <span class="inline-flex items-center gap-2 text-[#2d2a26]">
+                    <span class="w-3 h-3 rounded-sm" style="background-color: ${p.color};"></span>
+                    ${escapeHtml(p.name)}
+                  </span>
+                  <span class="text-slate-600">${p.done}/${p.count} act. GD · <strong class="text-emerald-700">${p.leads} leads GD</strong></span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full rounded-full transition-all" style="width: ${pct}%; background-color: ${p.color};"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
 
-      // 4. Gráfico Evolución Mensual en el rango mFrom..mTo
+      // 5. Gráfico 3: Evolución Mensual — SOLO GENERACIÓN DE DEMANDA (GD) + Cantidad de Eventos GD abajo
       const visibleMonths = [];
       for (let m = mFrom; m <= mTo; m++) visibleMonths.push(m);
-      const monthCounts = visibleMonths.map(mIdx => {
-        const mItems = list.filter(a => getMonthFromDate(a.date) === mIdx);
-        const leads = mItems.reduce((acc, a) => acc + parseNumericMetric(a.stats?.leads), 0);
-        return { mIdx, count: mItems.length, leads };
+      const monthGdCounts = visibleMonths.map(mIdx => {
+        const mGdItems = gdList.filter(a => getMonthFromDate(a.date) === mIdx);
+        const mGdEvents = mGdItems.filter(a => (a.kind || 'Evento') === 'Evento').length;
+        const mGdLeads = mGdItems.reduce((acc, a) => acc + parseNumericMetric(a.stats?.leads), 0);
+        return { mIdx, count: mGdItems.length, gdEvents: mGdEvents, leads: mGdLeads };
       });
-      const maxMonthVal = Math.max(1, ...monthCounts.map(x => x.count));
+      const maxMonthGdVal = Math.max(1, ...monthGdCounts.map(x => x.count));
+      const totalGdEventsInPeriod = monthGdCounts.reduce((acc, x) => acc + x.gdEvents, 0);
 
-      monthChart.innerHTML = monthCounts.map(item => {
-        const hPct = item.count === 0 ? 4 : Math.max(16, Math.round((item.count / maxMonthVal) * 100));
-        return `
-          <div class="flex-1 flex flex-col items-center justify-end h-full gap-1">
-            <span class="text-[10px] font-extrabold text-[#2d2a26]">${item.count > 0 ? item.count : ''}</span>
-            <div
-              class="w-full rounded-t-lg transition-all ${item.count > 0 ? 'bg-[#86dd30]' : 'bg-slate-200'}"
-              style="height: ${hPct}%;"
-              title="${MONTHS_ES[item.mIdx]}: ${item.count} acciones · ${item.leads} leads"
-            ></div>
-            <span class="text-[10px] font-bold text-slate-500">${MONTHS_ES[item.mIdx].slice(0, 3)}</span>
-          </div>
-        `;
-      }).join('');
-
-      // 5. Embudo de Eventos & Campañas
-      const confRate = met.totalInvitados > 0 ? Math.round((met.totalConfirmados / met.totalInvitados) * 100) : 0;
-      const asistRate = met.totalConfirmados > 0 ? Math.round((met.totalAsistentes / met.totalConfirmados) * 100) : 0;
-
-      statusCountryChart.innerHTML = `
-        <div class="space-y-2 text-xs">
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <span class="font-bold text-slate-600">1. Invitados Totales</span>
-            <strong class="text-sm text-[#2d2a26]">${met.totalInvitados.toLocaleString('es-AR')}</strong>
-          </div>
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <span class="font-bold text-slate-600">2. Confirmados (${confRate}% de inv.)</span>
-            <strong class="text-sm text-[#2d2a26]">${met.totalConfirmados.toLocaleString('es-AR')}</strong>
-          </div>
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <span class="font-bold text-slate-600">3. Asistentes Reales (${asistRate}% de conf.)</span>
-            <strong class="text-sm text-[#2d2a26]">${met.totalAsistentes.toLocaleString('es-AR')}</strong>
-          </div>
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#86dd30]/25 border border-[#86dd30]">
-            <span class="font-extrabold text-[#2d2a26]">4. Leads Generados (CRM)</span>
-            <strong class="text-sm font-extrabold text-[#2d2a26]">${met.totalLeads.toLocaleString('es-AR')}</strong>
-          </div>
+      monthChart.innerHTML = `
+        <div class="h-44 flex items-end gap-1.5 pt-5 pb-2 px-1 border-b border-slate-200">
+          ${monthGdCounts.map(item => {
+            const hPct = item.count === 0 ? 4 : Math.max(18, Math.round((item.count / maxMonthGdVal) * 100));
+            return `
+              <div class="flex-1 flex flex-col items-center justify-end h-full gap-1 min-w-0">
+                <span class="text-[10px] font-extrabold text-[#2d2a26] leading-none">${item.count > 0 ? item.count : ''}</span>
+                ${item.leads > 0 ? `<span class="text-[9px] font-extrabold text-emerald-700 leading-none">${item.leads}L</span>` : ''}
+                <div
+                  class="w-full rounded-t-lg transition-all ${item.count > 0 ? 'bg-[#86dd30]' : 'bg-slate-200'}"
+                  style="height: ${hPct}%;"
+                  title="${MONTHS_ES[item.mIdx]}: ${item.count} actividades GD · ${item.gdEvents} Eventos GD · ${item.leads} Leads GD"
+                ></div>
+                <span class="text-[10px] font-bold text-slate-600">${MONTHS_ES[item.mIdx].slice(0, 3)}</span>
+                <span class="px-1 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[9px] font-extrabold leading-none" title="Eventos de Generación de Demanda en ${MONTHS_ES[item.mIdx]}">
+                  ${item.gdEvents} Ev
+                </span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+          <span>Total Acciones GD: <strong>${gdList.length}</strong> · Eventos de GD: <strong class="text-indigo-800">${totalGdEventsInPeriod}</strong></span>
+          <span>Total Leads GD: <strong class="text-emerald-700">${met.byAxis.GD.leads}</strong></span>
         </div>
       `;
 
-      // 6. Participación por Eje y Mercado
-      const clCount = list.filter(a => a.country === 'CH' || a.country === 'AMBOS').length;
-      const mxCount = list.filter(a => a.country === 'MX' || a.country === 'AMBOS').length;
-      const axisBars = [
-        { name: 'Generación de Demanda (GD)', val: met.byAxis.GD.planned, done: met.byAxis.GD.done },
-        { name: 'Posicionamiento / Branding (POS)', val: met.byAxis.POS.planned, done: met.byAxis.POS.done },
-        { name: 'Relacionamiento (RELAC)', val: met.byAxis.RELAC.planned, done: met.byAxis.RELAC.done },
-        { name: 'Transversal / Interno', val: met.byAxis.TRANSV.planned, done: met.byAxis.TRANSV.done }
-      ];
-      const maxAx = Math.max(1, ...axisBars.map(x => x.val));
+      // 6. Gráfico 4: Costo Total y Costo por Lead (CPL)
+      const costBadge = document.getElementById('chart-cost-badge');
+      if (costBadge) {
+        costBadge.textContent = `${formatCurrencyAmount(met.totalCost)} · CPL: ${met.totalLeads > 0 && met.totalCost > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}`;
+      }
 
-      channelsChart.innerHTML = `
-        <div class="space-y-2.5">
-          ${axisBars.map(b => `
-            <div class="space-y-1">
-              <div class="flex items-center justify-between text-xs font-bold">
-                <span>${b.name}</span>
-                <span>${b.done} de ${b.val}</span>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                <div class="h-full rounded-full bg-[#2d2a26]" style="width: ${Math.round((b.val / maxAx) * 100)}%;"></div>
+      const solCostRows = solutionKeys.map(sk => {
+        const items = list.filter(a => normalizeSolutionName(a.partner) === sk);
+        const cost = items.reduce((acc, a) => acc + getActivityTotalCost(a), 0);
+        const leads = items.reduce((acc, a) => acc + parseNumericMetric(a.stats?.leads), 0);
+        const cpl = leads > 0 && cost > 0 ? (cost / leads) : 0;
+        return { name: sk, cost, leads, cpl, color: getPartnerHexColor(sk) };
+      }).filter(r => r.cost > 0 || r.leads > 0);
+
+      const maxSolCost = Math.max(1, ...solCostRows.map(r => r.cost));
+      const topExpenseConcepts = Object.entries(met.expenseItemsAgg)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6);
+
+      costChart.innerHTML = met.totalCost === 0
+        ? `
+          <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-5 text-center space-y-2">
+            <p class="text-xs font-bold text-[#2d2a26]">Aún no hay gastos cargados en las actividades de este período.</p>
+            <p class="text-[11px] text-slate-500">Abrí cualquier evento/campaña o tocá "Editar / Gastos" abajo para sumar ítems (catering, envíos, invitaciones, pauta) y ver el Costo Total y Costo por Lead (CPL).</p>
+          </div>
+        `
+        : `
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-[10px] text-slate-400 font-bold block">COSTO TOTAL</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${formatCurrencyAmount(met.totalCost)}</strong>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-[10px] text-slate-400 font-bold block">COSTO PROMEDIO</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${formatCurrencyAmount(met.avgCostPerActivity)}</strong>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#86dd30]/25 border border-[#86dd30]">
+              <span class="text-[10px] text-[#2d2a26] font-extrabold block">COSTO POR LEAD</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${met.totalLeads > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</strong>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            ${solCostRows.map(r => {
+              const pct = r.cost > 0 ? Math.max(8, Math.round((r.cost / maxSolCost) * 100)) : 4;
+              return `
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs font-bold">
+                    <span class="inline-flex items-center gap-1.5 text-[#2d2a26]">
+                      <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${r.color};"></span>
+                      ${escapeHtml(r.name)}
+                    </span>
+                    <span class="text-slate-700">${formatCurrencyAmount(r.cost)} · <strong class="text-emerald-700">CPL: ${r.cpl > 0 ? formatCurrencyAmount(r.cpl) : '—'}</strong> (${r.leads}L)</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${r.color};"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${topExpenseConcepts.length > 0 ? `
+            <div class="pt-2 border-t border-slate-100">
+              <p class="text-[10px] font-gp-title font-bold text-slate-400 mb-1.5">Desglose por Ítems Pagados</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${topExpenseConcepts.map(([concept, amt]) => `
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold text-[#2d2a26]">
+                    ${escapeHtml(concept)}: <span class="text-emerald-800">${formatCurrencyAmount(amt)}</span>
+                  </span>
+                `).join('')}
               </div>
             </div>
-          `).join('')}
-        </div>
-        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-            <span class="text-xs font-bold">🇨🇱 Chile (CL)</span>
-            <span class="text-sm font-gp-title font-extrabold text-[#2d2a26]">${clCount}</span>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-            <span class="text-xs font-bold">🇲🇽 México (MX)</span>
-            <span class="text-sm font-gp-title font-extrabold text-[#2d2a26]">${mxCount}</span>
-          </div>
-        </div>
-        <div class="pt-2 border-t border-slate-100 space-y-1.5">
-          <p class="text-[11px] font-gp-title font-bold text-slate-500">Acciones por Comercial GPNET</p>
-          ${(() => {
-            const comCounts = {};
-            list.forEach(a => {
-              if (a.commercial) comCounts[a.commercial] = (comCounts[a.commercial] || 0) + 1;
-            });
-            const entries = Object.entries(comCounts).sort((a, b) => b[1] - a[1]);
-            if (entries.length === 0) return '<p class="text-xs text-slate-400 italic">Sin acciones con comercial asignado en este filtro.</p>';
-            return `<div class="flex flex-wrap gap-1.5">${entries.map(([cName, cnt]) => `
-              <span class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-[#2d2a26]">
-                ${escapeHtml(cName)}: <span class="text-[#5ea31d] font-extrabold">${cnt}</span>
-              </span>
-            `).join('')}</div>`;
-          })()}
-        </div>
-      `;
+          ` : ''}
+        `;
 
-      // 7. Tabla completa actividad por actividad con columna + Info ubicada entre LEADS y MÉTRICAS
+      // 7. Tabla Tracking Actividad por Actividad (con Solución, Costo Total y CPL)
       tableWrap.innerHTML = list.length === 0
         ? `<p class="p-6 text-xs text-slate-400 italic text-center">No hay actividades en el rango de meses y filtros seleccionados.</p>`
         : `
           <table class="min-w-full text-left text-xs border-collapse">
             <thead>
               <tr class="bg-slate-100 border-b border-slate-200 font-gp-title text-[10px] text-slate-600">
-                <th class="px-4 py-3">Actividad / Evento</th>
+                <th class="px-4 py-3">Actividad</th>
                 <th class="px-3 py-3">Eje</th>
-                <th class="px-3 py-3">Partner</th>
+                <th class="px-3 py-3">Solución</th>
                 <th class="px-3 py-3">Comercial</th>
                 <th class="px-3 py-3">País / Fecha</th>
-                <th class="px-3 py-3">Inv / Conf / Asist</th>
-                <th class="px-3 py-3">Envíos / Apert.</th>
+                <th class="px-3 py-3">Métricas Evento / Campaña</th>
                 <th class="px-3 py-3">Leads</th>
+                <th class="px-3 py-3">Costo Total / CPL</th>
                 <th class="px-3 py-3 text-center">Análisis</th>
-                <th class="px-3 py-3 text-right">Métricas</th>
+                <th class="px-3 py-3 text-right">Métricas / Gastos</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -8248,9 +8957,10 @@ function jumpToCalendarMonth(monthIdx) {
                 const st = a.stats || {};
                 const isEv = (a.kind || 'Evento') === 'Evento';
                 const leadsNum = parseNumericMetric(st.leads);
+                const costNum = getActivityTotalCost(a);
+                const cplTxt = leadsNum > 0 && costNum > 0 ? formatCurrencyAmount(costNum / leadsNum) : '—';
 
-                let invCellTxt = '—';
-                let envCellTxt = '—';
+                let metricSummary = '—';
                 let leadPctBadge = '';
 
                 if (isEv) {
@@ -8258,10 +8968,9 @@ function jumpToCalendarMonth(monthIdx) {
                   const conf = parseNumericMetric(st.confirmados);
                   const asist = parseNumericMetric(st.asistentes);
                   if (inv > 0 || conf > 0 || asist > 0) {
-                    const pConf = inv > 0 ? ((conf / inv) * 100).toFixed(0) + '%' : '0%';
                     const pAsist = conf > 0 ? ((asist / conf) * 100).toFixed(0) + '%' : '0%';
                     const pLead = asist > 0 ? ((leadsNum / asist) * 100).toFixed(1) + '%' : '0%';
-                    invCellTxt = `${inv} / ${conf} (${pConf}) / ${asist} (${pAsist})`;
+                    metricSummary = `Inv: ${inv} · Conf: ${conf} · Asist: ${asist} (${pAsist})`;
                     leadPctBadge = asist > 0 ? `<span class="block text-[10px] font-semibold text-slate-500">${pLead} asist.</span>` : '';
                   }
                 } else {
@@ -8274,9 +8983,8 @@ function jumpToCalendarMonth(monthIdx) {
                     : parseNumericMetric(st.respuestas);
                   if (env > 0 || aper > 0 || cta > 0) {
                     const pOpen = env > 0 ? ((aper / env) * 100).toFixed(1) + '%' : '0%';
-                    const pCtr = env > 0 ? ((cta / env) * 100).toFixed(1) + '%' : '0%';
+                    metricSummary = `Env: ${env} · Apert: ${aper} (${pOpen}) · CTA: ${cta}`;
                     const pLeadCta = cta > 0 ? ((leadsNum / cta) * 100).toFixed(1) + '%' : '0%';
-                    envCellTxt = `${env} / ${aper} (${pOpen}) · CTA: ${cta} (${pCtr})`;
                     leadPctBadge = cta > 0 ? `<span class="block text-[10px] font-semibold text-slate-500">${pLeadCta} CTA</span>` : '';
                   }
                 }
@@ -8289,22 +8997,24 @@ function jumpToCalendarMonth(monthIdx) {
                     </td>
                     <td class="px-3 py-3 font-bold text-slate-600">${escapeHtml(a.axis)}</td>
                     <td class="px-3 py-3">
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${getPartnerBadgeClasses(a.partner)}">${escapeHtml(a.partner)}</span>
+                      <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold border ${getPartnerBadgeClasses(a.partner)}">${escapeHtml(normalizeSolutionName(a.partner))}</span>
                     </td>
                     <td class="px-3 py-3 font-semibold text-slate-700">${escapeHtml(a.commercial || '—')}</td>
                     <td class="px-3 py-3 text-slate-600">${getCountryFlag(a.country)} · ${formatShortDate(a.date)}</td>
-                    <td class="px-3 py-3 font-semibold text-slate-700">${escapeHtml(invCellTxt)}</td>
-                    <td class="px-3 py-3 font-semibold text-slate-700">${escapeHtml(envCellTxt)}</td>
+                    <td class="px-3 py-3 font-semibold text-slate-700">${escapeHtml(metricSummary)}</td>
                     <td class="px-3 py-3">
                       <span class="font-extrabold text-emerald-700">${leadsNum}</span>
                       ${leadPctBadge}
+                    </td>
+                    <td class="px-3 py-3">
+                      <span class="font-extrabold text-[#2d2a26]">${formatCurrencyAmount(costNum)}</span>
+                      <span class="block text-[10px] font-semibold text-slate-500">CPL: ${cplTxt}</span>
                     </td>
                     <td class="px-3 py-3 text-center">
                       <button
                         type="button"
                         onclick="openActivityInfoModal('${escapeHtml(a.id)}')"
                         class="px-3 py-1.5 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] font-gp-title font-extrabold text-[11px] inline-flex items-center gap-1 shadow-2xs transition"
-                        title="Ver embudo completo, porcentajes, diagnóstico y comentarios"
                       >
                         <span>+ Info</span>
                       </button>
@@ -8315,7 +9025,7 @@ function jumpToCalendarMonth(monthIdx) {
                         onclick="openPostEventStatsModal('${escapeHtml(a.id)}', true)"
                         class="px-3 py-1.5 rounded-xl bg-[#86dd30]/25 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-[11px] transition"
                       >
-                        ${a.stats ? 'Editar' : '+ Cargar'}
+                        ${(a.stats || costNum > 0) ? 'Editar / Gastos' : '+ Cargar'}
                       </button>
                     </td>
                   </tr>
@@ -8325,9 +9035,9 @@ function jumpToCalendarMonth(monthIdx) {
             <tfoot>
               <tr class="bg-[#2d2a26] text-white font-extrabold text-xs">
                 <td class="px-4 py-3" colspan="5">SUMATORIA TOTAL (${met.totalDone} realizadas de ${met.totalPlanned} planificadas)</td>
-                <td class="px-3 py-3">${met.totalInvitados} / ${met.totalConfirmados} / ${met.totalAsistentes}</td>
-                <td class="px-3 py-3">${met.totalEnvios} env. (${met.avgOpenRate.toFixed(1)}%)</td>
-                <td class="px-3 py-3 text-[#86dd30]">${met.totalLeads}</td>
+                <td class="px-3 py-3">Asist. Ev: ${met.evStats.asistentes} · Env. Camp: ${met.campStats.envios}</td>
+                <td class="px-3 py-3 text-[#86dd30]">${met.totalLeads} leads</td>
+                <td class="px-3 py-3">${formatCurrencyAmount(met.totalCost)} (CPL: ${met.totalLeads > 0 && met.totalCost > 0 ? formatCurrencyAmount(met.totalCpl) : '—'})</td>
                 <td></td>
                 <td></td>
               </tr>
@@ -8340,6 +9050,461 @@ function jumpToCalendarMonth(monthIdx) {
         renderYoYComparison();
       }
       refreshIcons();
+    }
+
+    // ========================================================================
+    // EXPORTACIONES DEL REPORTE: PDF, PRESENTACIÓN (16:9) Y GOOGLE SHEETS
+    // ========================================================================
+    function exportReportToPdf() {
+      const company = state.companies.find(c => c.id === state.activeCompanyId) || DEFAULT_COMPANIES[0];
+      const { list, met, mFrom, mTo, fYear } = getFilteredReportContext();
+      const sheet = document.getElementById('printable-report-sheet');
+      if (!sheet) return;
+
+      const gdList = list.filter(a => a.axis === 'GD');
+      const solutionKeys = ['GPNET Cross', 'GCP', 'GWS', 'Datadog', 'Oracle', 'Interno'];
+
+      sheet.innerHTML = `
+        <div class="border-b-4 border-[#86dd30] pb-4 mb-5 flex items-center justify-between gap-4">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">${escapeHtml(company.name)} · Tracking &amp; Cierre Anual</p>
+            <h1 class="text-2xl font-extrabold text-[#2d2a26]">Reporte de Gestión de Resultados (${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]} ${fYear === 'ALL' ? 'Todos' : fYear})</h1>
+            <p class="text-xs text-slate-600 mt-0.5">Total Actividades: <strong>${met.totalDone}/${met.totalPlanned}</strong> · Leads CRM: <strong>${met.totalLeads}</strong> · Costo Total: <strong>${formatCurrencyAmount(met.totalCost)}</strong> · CPL General: <strong>${met.totalLeads > 0 && met.totalCost > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</strong></p>
+          </div>
+          <div class="text-right text-xs text-slate-500">
+            <p class="font-bold text-[#2d2a26]">Emitido: ${new Date().toLocaleDateString('es-AR')}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 mb-5 print-break-avoid text-xs">
+          <div class="border border-slate-300 rounded-2xl p-3.5">
+            <p class="font-extrabold text-indigo-800 uppercase text-[10px]">1. Resumen Eventos (${met.evStats.done}/${met.evStats.planned})</p>
+            <p class="mt-1">Invitados: <strong>${met.evStats.invitados}</strong> (Prom: ${met.evStats.avgInvitados.toFixed(1)})</p>
+            <p>Confirmados: <strong>${met.evStats.confirmados}</strong> (${met.evStats.confRate.toFixed(0)}%)</p>
+            <p>Asistentes: <strong>${met.evStats.asistentes}</strong> (Prom: ${met.evStats.avgAsistentes.toFixed(1)})</p>
+            <p>Leads Eventos: <strong>${met.evStats.leads}</strong> (Prom: ${met.evStats.avgLeads.toFixed(1)}/ev)</p>
+            <p>Costo Eventos: <strong>${formatCurrencyAmount(met.evStats.cost)}</strong> · CPL: <strong>${met.evStats.leads > 0 && met.evStats.cost > 0 ? formatCurrencyAmount(met.evStats.cpl) : '—'}</strong></p>
+          </div>
+          <div class="border border-slate-300 rounded-2xl p-3.5">
+            <p class="font-extrabold text-sky-800 uppercase text-[10px]">2. Resumen Campañas (${met.campStats.done}/${met.campStats.planned})</p>
+            <p class="mt-1">Envíos: <strong>${met.campStats.envios}</strong> (Prom: ${met.campStats.avgEnvios.toFixed(0)})</p>
+            <p>Apertura: <strong>${met.campStats.openRate.toFixed(1)}%</strong> (${met.campStats.aperturasCount})</p>
+            <p>Clicks CTA: <strong>${met.campStats.ctaClicks}</strong> (${met.campStats.ctrRate.toFixed(1)}% CTR)</p>
+            <p>Leads Campañas: <strong>${met.campStats.leads}</strong> (Prom: ${met.campStats.avgLeads.toFixed(1)}/camp)</p>
+            <p>Costo Campañas: <strong>${formatCurrencyAmount(met.campStats.cost)}</strong> · CPL: <strong>${met.campStats.leads > 0 && met.campStats.cost > 0 ? formatCurrencyAmount(met.campStats.cpl) : '—'}</strong></p>
+          </div>
+          <div class="border-2 border-[#2d2a26] rounded-2xl p-3.5 bg-slate-50">
+            <p class="font-extrabold text-[#2d2a26] uppercase text-[10px]">3. Consolidado General &amp; GD</p>
+            <p class="mt-1">Realizadas: <strong>${met.totalDone} de ${met.totalPlanned}</strong></p>
+            <p>Leads Totales: <strong>${met.totalLeads}</strong> (${met.avgLeadsPerWeek.toFixed(1)}/sem)</p>
+            <p>Acciones GD: <strong>${gdList.length}</strong> · Leads GD: <strong>${met.byAxis.GD.leads}</strong></p>
+            <p>Costo Total: <strong>${formatCurrencyAmount(met.totalCost)}</strong> (Prom: ${formatCurrencyAmount(met.avgCostPerActivity)})</p>
+            <p>CPL General: <strong>${met.totalLeads > 0 && met.totalCost > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</strong></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-5 print-break-avoid text-xs">
+          <div class="border border-slate-200 rounded-2xl p-3.5">
+            <h3 class="font-extrabold text-[#2d2a26] mb-2">Soluciones · Generación de Demanda (GD)</h3>
+            ${solutionKeys.map(sk => {
+              const items = gdList.filter(a => normalizeSolutionName(a.partner) === sk);
+              const lds = items.reduce((s, a) => s + parseNumericMetric(a.stats?.leads), 0);
+              const cst = list.filter(a => normalizeSolutionName(a.partner) === sk).reduce((s, a) => s + getActivityTotalCost(a), 0);
+              return `<div class="flex justify-between py-1 border-b border-slate-100"><span><strong>${escapeHtml(sk)}</strong> (${items.length} act. GD)</span><span>${lds} leads GD · Costo: ${formatCurrencyAmount(cst)}</span></div>`;
+            }).join('')}
+          </div>
+          <div class="border border-slate-200 rounded-2xl p-3.5">
+            <h3 class="font-extrabold text-[#2d2a26] mb-2">Distribución por Tipo de Actividad</h3>
+            ${['Eventos Presenciales', 'Webinars / Eventos Online', 'Campañas Digitales & Outbound', 'Acciones Internas / Relac.'].map(tp => {
+              const cnt = list.filter(a => classifyActivityDisplayType(a) === tp).length;
+              const pct = list.length > 0 ? ((cnt / list.length) * 100).toFixed(1) : '0.0';
+              return `<div class="flex justify-between py-1 border-b border-slate-100"><span>${escapeHtml(tp)}</span><strong>${cnt} (${pct}%)</strong></div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <table class="w-full text-left text-[11px] border-collapse border border-slate-200">
+          <thead>
+            <tr class="bg-[#2d2a26] text-white">
+              <th class="p-2">Fecha</th>
+              <th class="p-2">Actividad</th>
+              <th class="p-2">Formato / Eje</th>
+              <th class="p-2">Solución</th>
+              <th class="p-2">Comercial</th>
+              <th class="p-2 text-right">Leads</th>
+              <th class="p-2 text-right">Costo</th>
+              <th class="p-2 text-right">CPL</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${list.map(a => {
+              const lds = parseNumericMetric(a.stats?.leads);
+              const cst = getActivityTotalCost(a);
+              return `
+                <tr>
+                  <td class="p-2">${formatShortDate(a.date)} (${a.country})</td>
+                  <td class="p-2 font-bold">${escapeHtml(a.title)}</td>
+                  <td class="p-2">${escapeHtml(a.kind)} · ${escapeHtml(a.axis)}</td>
+                  <td class="p-2 font-semibold">${escapeHtml(normalizeSolutionName(a.partner))}</td>
+                  <td class="p-2">${escapeHtml(a.commercial || '—')}</td>
+                  <td class="p-2 text-right font-bold">${lds}</td>
+                  <td class="p-2 text-right">${formatCurrencyAmount(cst)}</td>
+                  <td class="p-2 text-right">${lds > 0 && cst > 0 ? formatCurrencyAmount(cst / lds) : '—'}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+
+      document.body.classList.add('printing-report');
+      const cleanup = () => {
+        document.body.classList.remove('printing-report');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+      setTimeout(cleanup, 1200);
+    }
+
+    function exportReportToGoogleSheets() {
+      const company = state.companies.find(c => c.id === state.activeCompanyId) || DEFAULT_COMPANIES[0];
+      const { list, met, mFrom, mTo, fYear } = getFilteredReportContext();
+      const gdList = list.filter(a => a.axis === 'GD');
+
+      const escCsv = (val) => {
+        const str = val === null || val === undefined ? '' : String(val);
+        if (str.includes('"') || str.includes(',') || str.includes('\n')) {
+          return '"' + str.replace(/"/g, '""') + '"';
+        }
+        return str;
+      };
+
+      const rows = [];
+      rows.push([`REPORTE DE GESTIÓN DE RESULTADOS - ${company.name}`, `Período: ${MONTHS_ES[mFrom]} a ${MONTHS_ES[mTo]} ${fYear === 'ALL' ? 'Todos' : fYear}`]);
+      rows.push([]);
+      rows.push(['1. RESUMEN SEPARADO: EVENTOS VS CAMPAÑAS VS TOTAL']);
+      rows.push(['Categoría', 'Realizadas', 'Planificadas', 'Invitados / Envíos', 'Confirmados / Aperturas', 'Asistentes / Clicks CTA', 'Leads Totales', 'Prom. Leads por Acción', 'Costo Total ($)', 'Costo Promedio ($)', 'Costo por Lead - CPL ($)']);
+      rows.push(['Eventos', met.evStats.done, met.evStats.planned, met.evStats.invitados, met.evStats.confirmados, met.evStats.asistentes, met.evStats.leads, met.evStats.avgLeads.toFixed(2), met.evStats.cost, met.evStats.avgCost.toFixed(2), met.evStats.cpl.toFixed(2)]);
+      rows.push(['Campañas', met.campStats.done, met.campStats.planned, met.campStats.envios, met.campStats.aperturasCount, met.campStats.ctaClicks, met.campStats.leads, met.campStats.avgLeads.toFixed(2), met.campStats.cost, met.campStats.avgCost.toFixed(2), met.campStats.cpl.toFixed(2)]);
+      rows.push(['TOTAL CONSOLIDADO', met.totalDone, met.totalPlanned, met.evStats.invitados + met.campStats.envios, '', '', met.totalLeads, met.avgLeadsPerActivity.toFixed(2), met.totalCost, met.avgCostPerActivity.toFixed(2), met.totalCpl.toFixed(2)]);
+      rows.push([]);
+
+      rows.push(['2. GENERACIÓN DE DEMANDA (GD) POR SOLUCIÓN']);
+      rows.push(['Solución', 'Realizadas GD', 'Planificadas GD', 'Leads GD', 'Costo Total Solución ($)', 'CPL Solución ($)']);
+      ['GPNET Cross', 'GCP', 'GWS', 'Datadog', 'Oracle', 'Interno'].forEach(sk => {
+        const gItems = gdList.filter(a => normalizeSolutionName(a.partner) === sk);
+        const allSolItems = list.filter(a => normalizeSolutionName(a.partner) === sk);
+        const lds = gItems.reduce((s, a) => s + parseNumericMetric(a.stats?.leads), 0);
+        const cst = allSolItems.reduce((s, a) => s + getActivityTotalCost(a), 0);
+        rows.push([sk, gItems.filter(x => x.status === 'Listo').length, gItems.length, lds, cst, lds > 0 ? (cst / lds).toFixed(2) : 0]);
+      });
+      rows.push([]);
+
+      rows.push(['3. TRACKING ACTIVIDAD POR ACTIVIDAD']);
+      rows.push(['Fecha', 'País', 'Actividad', 'Formato', 'Tipo Clasificado', 'Eje', 'Solución', 'Comercial', 'Estado', 'Invitados', 'Confirmados', 'Asistentes', 'Envíos', 'Aperturas', 'Clicks CTA', 'Leads', 'Costo Total ($)', 'CPL ($)', 'Detalle Gastos', 'Comentarios']);
+      list.forEach(a => {
+        const st = a.stats || {};
+        const lds = parseNumericMetric(st.leads);
+        const cst = getActivityTotalCost(a);
+        const expTxt = getActivityExpensesList(a).map(e => `${e.item}: $${e.amount}`).join(' | ');
+        rows.push([
+          a.date,
+          a.country,
+          a.title,
+          a.kind || 'Evento',
+          classifyActivityDisplayType(a),
+          a.axis,
+          normalizeSolutionName(a.partner),
+          a.commercial || '',
+          a.status,
+          parseNumericMetric(st.invitados),
+          parseNumericMetric(st.confirmados),
+          parseNumericMetric(st.asistentes),
+          parseNumericMetric(st.envios),
+          parseNumericMetric(st.aperturas),
+          parseNumericMetric(st.ctaClicks || st.respuestas),
+          lds,
+          cst,
+          lds > 0 && cst > 0 ? (cst / lds).toFixed(2) : '',
+          expTxt,
+          st.resumen || a.notes || ''
+        ]);
+      });
+
+      const csvContent = '\uFEFF' + rows.map(r => r.map(escCsv).join(',')).join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `reporte_${company.id}_${fYear}_${MONTHS_ES[mFrom]}_${MONTHS_ES[mTo]}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Copiar también en formato tabular TSV por si quiere pegar directo en una hoja abierta de Google Sheets
+      try {
+        const tsv = rows.map(r => r.map(v => String(v ?? '').replace(/\t|\n/g, ' ')).join('\t')).join('\n');
+        navigator.clipboard?.writeText(tsv);
+      } catch (e) {}
+
+      showToast('Archivo para Google Sheets descargado (y copiado al portapapeles para pegar con Ctrl+V)');
+    }
+
+    function buildPresentationSlidesHtmlArray() {
+      const company = state.companies.find(c => c.id === state.activeCompanyId) || DEFAULT_COMPANIES[0];
+      const { list, met, mFrom, mTo, fYear } = getFilteredReportContext();
+      const gdList = list.filter(a => a.axis === 'GD');
+      const periodTxt = `${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]} ${fYear === 'ALL' ? '(Todos los años)' : fYear}`;
+
+      const typeSlicesDef = [
+        { label: 'Eventos Presenciales', color: '#16a34a', count: 0 },
+        { label: 'Webinars / Eventos Online', color: '#2563eb', count: 0 },
+        { label: 'Campañas Digitales & Outbound', color: '#9333ea', count: 0 },
+        { label: 'Acciones Internas / Relac.', color: '#eab308', count: 0 }
+      ];
+      list.forEach(a => {
+        const cat = classifyActivityDisplayType(a);
+        const target = typeSlicesDef.find(s => s.label === cat) || typeSlicesDef[3];
+        target.count++;
+      });
+
+      // Slide 1: Portada & Resumen Ejecutivo (Eventos vs Campañas vs Total)
+      const slide1 = `
+        <div class="p-8 sm:p-10 flex-1 flex flex-col justify-between bg-gradient-to-br from-white via-slate-50 to-slate-100">
+          <div class="flex items-center justify-between border-b-4 border-[#86dd30] pb-4">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-[#2d2a26] text-[#86dd30] font-gp-title text-xs font-extrabold">REPORTE DE GESTIÓN DE RESULTADOS</span>
+              <h1 class="font-gp-title text-2xl sm:text-3xl font-extrabold text-[#2d2a26] mt-2">${escapeHtml(company.name)} · ${escapeHtml(periodTxt)}</h1>
+            </div>
+            <div class="text-right">
+              <p class="text-xs font-bold text-slate-400 uppercase">Actividades</p>
+              <p class="font-gp-title text-2xl font-extrabold text-[#2d2a26]">${met.totalDone} / ${met.totalPlanned}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 my-6">
+            <div class="rounded-2xl bg-white p-5 border-2 border-indigo-200 shadow-xs space-y-2">
+              <span class="text-xs font-gp-title font-extrabold text-indigo-800">EVENTOS (${met.evStats.done}/${met.evStats.planned})</span>
+              <p class="text-2xl font-extrabold text-[#2d2a26]">${met.evStats.leads} <span class="text-xs font-semibold text-slate-500">leads</span></p>
+              <p class="text-xs text-slate-600">Asistentes: <strong>${met.evStats.asistentes}</strong> (Prom: ${met.evStats.avgAsistentes.toFixed(1)}/ev)</p>
+              <p class="text-xs text-slate-600">Prom. Leads/Evento: <strong>${met.evStats.avgLeads.toFixed(1)}</strong></p>
+              <p class="text-xs text-slate-700 font-bold">Costo: ${formatCurrencyAmount(met.evStats.cost)} · CPL: ${met.evStats.leads > 0 && met.evStats.cost > 0 ? formatCurrencyAmount(met.evStats.cpl) : '—'}</p>
+            </div>
+            <div class="rounded-2xl bg-white p-5 border-2 border-sky-200 shadow-xs space-y-2">
+              <span class="text-xs font-gp-title font-extrabold text-sky-800">CAMPAÑAS (${met.campStats.done}/${met.campStats.planned})</span>
+              <p class="text-2xl font-extrabold text-[#2d2a26]">${met.campStats.leads} <span class="text-xs font-semibold text-slate-500">leads</span></p>
+              <p class="text-xs text-slate-600">Envíos: <strong>${met.campStats.envios}</strong> · Apertura: <strong>${met.campStats.openRate.toFixed(1)}%</strong></p>
+              <p class="text-xs text-slate-600">Prom. Leads/Campaña: <strong>${met.campStats.avgLeads.toFixed(1)}</strong></p>
+              <p class="text-xs text-slate-700 font-bold">Costo: ${formatCurrencyAmount(met.campStats.cost)} · CPL: ${met.campStats.leads > 0 && met.campStats.cost > 0 ? formatCurrencyAmount(met.campStats.cpl) : '—'}</p>
+            </div>
+            <div class="rounded-2xl bg-[#2d2a26] text-white p-5 border-2 border-[#86dd30] shadow-md space-y-2">
+              <span class="text-xs font-gp-title font-extrabold text-[#86dd30]">TOTAL CONSOLIDADO</span>
+              <p class="text-2xl font-extrabold text-white">${met.totalLeads} <span class="text-xs font-semibold text-white/70">leads CRM</span></p>
+              <p class="text-xs text-white/80">Promedio: <strong>${met.avgLeadsPerWeek.toFixed(1)}/sem</strong> · <strong>${met.avgLeadsPerActivity.toFixed(1)}/act.</strong></p>
+              <p class="text-xs text-white/80">Costo Total: <strong>${formatCurrencyAmount(met.totalCost)}</strong></p>
+              <p class="text-xs text-[#86dd30] font-extrabold">CPL General: ${met.totalLeads > 0 && met.totalCost > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</p>
+            </div>
+          </div>
+
+          <div class="text-xs text-slate-400 flex justify-between pt-3 border-t border-slate-200">
+            <span>1 / 4 · Resumen Ejecutivo</span>
+            <span>${escapeHtml(company.domain || 'gpnet.cloud')}</span>
+          </div>
+        </div>
+      `;
+
+      // Slide 2: Torta de Actividades & Generación de Demanda por Solución
+      const slide2 = `
+        <div class="p-8 sm:p-10 flex-1 flex flex-col justify-between bg-white">
+          <div class="border-b-2 border-slate-200 pb-3 flex items-center justify-between">
+            <h2 class="font-gp-title text-xl font-extrabold text-[#2d2a26]">Distribución de Actividades &amp; Leads GD por Solución</h2>
+            <span class="text-xs font-bold text-slate-400">${escapeHtml(periodTxt)}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 my-6 items-center">
+            <div>${buildPieSvgHtml(typeSlicesDef, list.length)}</div>
+            <div class="space-y-3">
+              <p class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Generación de Demanda (Solo GD) por Solución</p>
+              ${['GPNET Cross', 'GCP', 'GWS', 'Datadog', 'Oracle', 'Interno'].map(sk => {
+                const items = gdList.filter(a => normalizeSolutionName(a.partner) === sk);
+                const lds = items.reduce((s, a) => s + parseNumericMetric(a.stats?.leads), 0);
+                return `
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <span class="font-extrabold text-[#2d2a26]">${escapeHtml(sk)}</span>
+                    <span>${items.length} act. GD · <strong class="text-emerald-700">${lds} leads GD</strong></span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          <div class="text-xs text-slate-400 flex justify-between pt-3 border-t border-slate-200">
+            <span>2 / 4 · Mix de Actividades y Soluciones GD</span>
+            <span>${escapeHtml(company.name)}</span>
+          </div>
+        </div>
+      `;
+
+      // Slide 3: Evolución Mensual GD & Costos / CPL
+      const visibleMonths = [];
+      for (let m = mFrom; m <= mTo; m++) visibleMonths.push(m);
+      const slide3 = `
+        <div class="p-8 sm:p-10 flex-1 flex flex-col justify-between bg-white">
+          <div class="border-b-2 border-slate-200 pb-3 flex items-center justify-between">
+            <h2 class="font-gp-title text-xl font-extrabold text-[#2d2a26]">Evolución Mensual GD &amp; Eficiencia de Inversión (CPL)</h2>
+            <span class="text-xs font-bold text-slate-400">${escapeHtml(periodTxt)}</span>
+          </div>
+
+          <div class="my-6 space-y-6">
+            <div class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-12 gap-2">
+              ${visibleMonths.map(mIdx => {
+                const mGd = gdList.filter(a => getMonthFromDate(a.date) === mIdx);
+                const mEvGd = mGd.filter(a => (a.kind || 'Evento') === 'Evento').length;
+                const mLds = mGd.reduce((s, a) => s + parseNumericMetric(a.stats?.leads), 0);
+                return `
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                    <span class="text-[10px] font-gp-title font-extrabold text-slate-500 block">${MONTHS_ES[mIdx].slice(0, 3)}</span>
+                    <strong class="text-base font-extrabold text-[#2d2a26] block mt-1">${mGd.length} GD</strong>
+                    <span class="text-[10px] font-bold text-emerald-700 block">${mLds} leads</span>
+                    <span class="mt-1 inline-block px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[9px] font-extrabold">${mEvGd} Ev. GD</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-slate-400 block">INVERSIÓN TOTAL ACUMULADA</span>
+                <strong class="text-2xl font-extrabold text-[#2d2a26]">${formatCurrencyAmount(met.totalCost)}</strong>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-bold text-slate-400 block">COSTO PROMEDIO POR ACCIÓN</span>
+                <strong class="text-2xl font-extrabold text-[#2d2a26]">${formatCurrencyAmount(met.avgCostPerActivity)}</strong>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#86dd30]/30 border-2 border-[#86dd30]">
+                <span class="text-xs font-extrabold text-[#2d2a26] block">COSTO POR LEAD (CPL)</span>
+                <strong class="text-2xl font-extrabold text-[#2d2a26]">${met.totalLeads > 0 && met.totalCost > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-xs text-slate-400 flex justify-between pt-3 border-t border-slate-200">
+            <span>3 / 4 · Evolución GD &amp; Costos</span>
+            <span>${escapeHtml(company.name)}</span>
+          </div>
+        </div>
+      `;
+
+      // Slide 4: Top Tracking de Actividades
+      const topActs = [...list]
+        .sort((a, b) => parseNumericMetric(b.stats?.leads) - parseNumericMetric(a.stats?.leads))
+        .slice(0, 8);
+      const slide4 = `
+        <div class="p-8 sm:p-10 flex-1 flex flex-col justify-between bg-white">
+          <div class="border-b-2 border-slate-200 pb-3 flex items-center justify-between">
+            <h2 class="font-gp-title text-xl font-extrabold text-[#2d2a26]">Tracking Destacado de Actividades</h2>
+            <span class="text-xs font-bold text-slate-400">${list.length} acciones totales</span>
+          </div>
+
+          <div class="my-4 overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-[#2d2a26] text-white">
+                  <th class="p-2.5">Actividad</th>
+                  <th class="p-2.5">Formato / Eje</th>
+                  <th class="p-2.5">Solución</th>
+                  <th class="p-2.5">Fecha</th>
+                  <th class="p-2.5 text-right">Leads</th>
+                  <th class="p-2.5 text-right">Costo</th>
+                  <th class="p-2.5 text-right">CPL</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${topActs.map(a => {
+                  const lds = parseNumericMetric(a.stats?.leads);
+                  const cst = getActivityTotalCost(a);
+                  return `
+                    <tr>
+                      <td class="p-2.5 font-bold text-[#2d2a26]">${escapeHtml(a.title)}</td>
+                      <td class="p-2.5">${escapeHtml(a.kind)} · ${escapeHtml(a.axis)}</td>
+                      <td class="p-2.5 font-bold">${escapeHtml(normalizeSolutionName(a.partner))}</td>
+                      <td class="p-2.5">${formatShortDate(a.date)}</td>
+                      <td class="p-2.5 text-right font-extrabold text-emerald-700">${lds}</td>
+                      <td class="p-2.5 text-right font-semibold">${formatCurrencyAmount(cst)}</td>
+                      <td class="p-2.5 text-right font-bold">${lds > 0 && cst > 0 ? formatCurrencyAmount(cst / lds) : '—'}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="text-xs text-slate-400 flex justify-between pt-3 border-t border-slate-200">
+            <span>4 / 4 · Tracking de Resultados</span>
+            <span>${escapeHtml(company.name)}</span>
+          </div>
+        </div>
+      `;
+
+      return [slide1, slide2, slide3, slide4];
+    }
+
+    function openReportPresentationModal() {
+      state.presSlideIndex = 0;
+      const modal = document.getElementById('modal-report-presentation');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      renderCurrentPresentationSlide();
+      refreshIcons();
+    }
+
+    function closeReportPresentationModal() {
+      const modal = document.getElementById('modal-report-presentation');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function changePresentationSlide(delta) {
+      const slides = buildPresentationSlidesHtmlArray();
+      state.presSlideIndex = (state.presSlideIndex + delta + slides.length) % slides.length;
+      renderCurrentPresentationSlide();
+    }
+
+    function renderCurrentPresentationSlide() {
+      const slides = buildPresentationSlidesHtmlArray();
+      const canvas = document.getElementById('pres-slide-canvas');
+      const ind = document.getElementById('pres-slide-indicator');
+      if (canvas) canvas.innerHTML = slides[state.presSlideIndex] || '';
+      if (ind) ind.textContent = `Diapositiva ${state.presSlideIndex + 1} de ${slides.length}`;
+      refreshIcons();
+    }
+
+    function downloadPresentationHtmlFile() {
+      const company = state.companies.find(c => c.id === state.activeCompanyId) || DEFAULT_COMPANIES[0];
+      const slides = buildPresentationSlidesHtmlArray();
+      const htmlDoc = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Presentación Reporte · ${escapeHtml(company.name)}</title>
+${'<scr' + 'ipt src="https://cdn.tailwindcss.com"></scr' + 'ipt>'}
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Teachers:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  body { font-family: 'Teachers', sans-serif; background: #18181b; margin: 0; padding: 24px; }
+  .font-gp-title { font-family: 'Poppins', sans-serif; text-transform: uppercase; }
+  .slide-page { max-width: 1120px; min-height: 620px; margin: 0 auto 32px auto; background: #fff; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 40px rgba(0,0,0,0.35); page-break-after: always; }
+  @media print { body { background: #fff; padding: 0; } .slide-page { box-shadow: none; border: 2px solid #2d2a26; margin: 0 0 16px 0; } }
+</style>
+</head>
+<body>
+${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
+</body>
+</html>`;
+      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `presentacion_reporte_${company.id}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Presentación de diapositivas descargada');
     }
 
     // ========================================================================
@@ -8924,6 +10089,14 @@ function jumpToCalendarMonth(monthIdx) {
     // ========================================================================
     // INICIALIZACIÓN SEGURA AL CARGAR EL DOM
     // ========================================================================
+    document.addEventListener('click', (ev) => {
+      const wrap = document.getElementById('stats-commercial-multi-wrap');
+      const dd = document.getElementById('stats-commercial-dropdown');
+      if (dd && !dd.classList.contains('hidden') && wrap && !wrap.contains(ev.target)) {
+        dd.classList.add('hidden');
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       // Asegurar inicialización de usuarios, selectores, empresas y sincronización multi-PC
       getUsers();
