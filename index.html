@@ -1009,6 +1009,10 @@
             <option value="En Proceso">En Proceso</option>
             <option value="Listo">Listo</option>
           </select>
+
+          <select id="ev-filter-commercial" onchange="renderEventsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 sm:col-span-2 lg:col-span-5">
+            <option value="ALL">👤 Comercial / Responsable Cliente: Todos</option>
+          </select>
         </div>
 
         <!-- Lista de Eventos y Campañas Creados -->
@@ -1244,6 +1248,21 @@
           </button>
         </div>
 
+        <!-- Bloque Separado: Pendientes de Eventos (Activados 1 mes antes del evento · Exclusivo Tobias Victory) -->
+        <div id="event-auto-tasks-section" class="hidden bg-white rounded-3xl p-5 border-2 border-[#2d2a26] shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-[#2d2a26] text-[#86dd30] font-gp-title text-[10px] font-extrabold">CHECKLIST EVENTOS</span>
+              <div>
+                <h3 class="font-gp-title text-sm font-extrabold text-[#2d2a26]">Pendientes Operativos de Eventos (1 mes antes)</h3>
+                <p class="text-[11px] text-slate-500">Aparecen automáticamente desde 1 mes antes de cada evento asignado a Tobias Victory. Podés tildar o sumar ítems.</p>
+              </div>
+            </div>
+            <span id="count-event-auto-tasks" class="px-2.5 py-1 rounded-full bg-[#86dd30]/30 text-[#2d2a26] text-xs font-extrabold">0</span>
+          </div>
+          <div id="event-auto-tasks-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </div>
+
         <!-- Tablero Activo: Solo Pendiente y En Proceso (las marcadas como Listo se archivan/ocultan) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <!-- Columna: Pendiente -->
@@ -1292,6 +1311,75 @@
       </div>
 
       <!-- ====================================================================
+           MODAL: EDITAR TAREA / PENDIENTE EXISTENTE
+           ==================================================================== -->
+      <div id="modal-edit-task" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 font-gp-body">
+          <div class="bg-[#2d2a26] text-white px-6 py-4 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-gp-title text-[#86dd30] font-bold">Pendientes &amp; Responsables</span>
+              <h3 class="font-gp-title text-base font-extrabold">Editar Tarea</h3>
+            </div>
+            <button type="button" onclick="closeEditTaskModal()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <form id="form-edit-task" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+            <input type="hidden" id="edit-task-id" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-6">
+                <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Título de la Tarea *</label>
+                <input id="edit-task-title" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" required />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">País</label>
+                <select id="edit-task-country" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+                  <option value="CH">🇨🇱 Chile</option>
+                  <option value="MX">🇲🇽 México</option>
+                  <option value="AMBOS">🌎 Ambos</option>
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Fecha Límite</label>
+                <input id="edit-task-due" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Responsables Asignados *</label>
+              <div id="edit-task-owners-checkboxes" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-gp-title font-bold text-[#2d2a26]">Subtareas / Ítems internos</span>
+                <button
+                  type="button"
+                  onclick="addEditTaskSubitemRow()"
+                  class="px-3 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#86dd30] text-xs font-bold text-[#2d2a26] inline-flex items-center gap-1"
+                >
+                  <i data-lucide="plus" class="w-3.5 h-3.5 text-[#5ea31d]"></i>
+                  <span>+ Agregar ítem</span>
+                </button>
+              </div>
+              <div id="edit-task-subitems-list" class="space-y-2"></div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+              <button type="button" onclick="closeEditTaskModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                Cancelar
+              </button>
+              <button type="submit" class="px-5 py-2.5 rounded-full bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-extrabold shadow-md transition">
+                Guardar Cambios
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ====================================================================
            TAB 5: REPORTE DE CRONOGRAMA, ACTIVIDADES, PROMEDIOS Y GRÁFICOS
            ==================================================================== -->
       <div id="tab-stats" class="gp-tab-panel hidden space-y-6">
@@ -1301,7 +1389,7 @@
             <div>
               <span class="text-[11px] font-gp-title font-bold text-[#2d2a26] bg-[#86dd30]/30 px-2.5 py-0.5 rounded-full">Tracking &amp; Cierre Anual</span>
               <h2 class="font-gp-title text-lg font-extrabold text-[#2d2a26] mt-1">Reporte de Gestión y Resultados</h2>
-              <p class="text-xs text-slate-500">Basado en el cronograma: hacé clic en cualquier bloque para abrir el desglose evento por evento, leads, prospectos, asistentes y promedios.</p>
+              <p class="text-xs text-slate-500">Basado en el cronograma: hacé clic en cualquier bloque para abrir el desglose actividad por actividad, leads generados para CRM, asistencia y promedios.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs">
@@ -1325,6 +1413,9 @@
                 <option value="Datadog">Datadog</option>
                 <option value="Oracle">Oracle</option>
                 <option value="Interno">Interno</option>
+              </select>
+              <select id="stats-filter-commercial" onchange="renderStatsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 outline-none focus:border-[#86dd30]">
+                <option value="ALL">👤 Comercial: Todos</option>
               </select>
             </div>
           </div>
@@ -1567,6 +1658,49 @@
             <div id="act-owners-checkboxes" class="flex flex-wrap items-center gap-2"></div>
           </div>
 
+          <!-- Comercial / Responsable GPNET (Opcional) -->
+          <div class="sm:col-span-2 rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="act-commercial" class="text-xs font-gp-title font-bold text-[#2d2a26]">
+                Comercial / Responsable Cliente <span class="text-slate-400 font-normal">(Opcional)</span>
+              </label>
+              <button
+                type="button"
+                onclick="toggleQuickAddCommercialBox()"
+                class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#86dd30] text-[11px] font-bold text-[#2d2a26] inline-flex items-center gap-1 transition"
+              >
+                <i data-lucide="user-plus" class="w-3.5 h-3.5 text-[#5ea31d]"></i>
+                <span>+ Agregar nuevo comercial</span>
+              </button>
+            </div>
+
+            <select id="act-commercial" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
+              <option value="">— Sin comercial asignado (Opcional) —</option>
+            </select>
+
+            <!-- Mini formulario inline para agregar un nuevo comercial/responsable -->
+            <div id="quick-add-commercial-box" class="hidden pt-2 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+              <input
+                id="new-commercial-name"
+                type="text"
+                placeholder="Nombre y apellido del comercial..."
+                class="sm:col-span-6 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-[#86dd30]"
+              />
+              <select id="new-commercial-country" class="sm:col-span-3 px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="CH">🇨🇱 Chile</option>
+                <option value="MX">🇲🇽 México</option>
+                <option value="AMBOS">🌎 Regional</option>
+              </select>
+              <button
+                type="button"
+                onclick="saveNewCommercialInline()"
+                class="sm:col-span-3 py-2 px-3 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] text-xs font-bold transition"
+              >
+                Guardar Comercial
+              </button>
+            </div>
+          </div>
+
           <!-- Secuencia de Toques / Envíos en Distintos Días (3 toques o más) -->
           <div class="sm:col-span-2 rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1642,8 +1776,8 @@
         </div>
 
         <div class="space-y-3.5">
-          <!-- Métricas de Evento (Invitados, Confirmados, Asistentes) -->
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+          <!-- Métricas de Evento (Solo visible cuando el formato es Evento) -->
+          <div id="stats-group-evento" class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
             <p class="text-[11px] font-gp-title font-extrabold text-[#2d2a26]">Métricas de Evento (Asistencia)</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
@@ -1661,8 +1795,8 @@
             </div>
           </div>
 
-          <!-- Métricas de Campaña / Emailing / Outbound -->
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+          <!-- Métricas de Campaña / Envíos (Solo visible cuando el formato es Campaña / Acción Interna) -->
+          <div id="stats-group-campana" class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
             <p class="text-[11px] font-gp-title font-extrabold text-[#2d2a26]">Métricas de Campaña / Envíos</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
@@ -1680,27 +1814,15 @@
             </div>
           </div>
 
-          <!-- Resultados Comerciales (Prospectos, Leads, MQLs, Pipeline) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Resultado Final para CRM: Solo Leads Generados + Resumen -->
+          <div class="space-y-3">
             <div>
-              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Prospectos Generados</label>
-              <input id="stat-prospectos" type="number" min="0" placeholder="Ej: 60" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Leads Generados (Número final para CRM)</label>
+              <input id="stat-leads" type="number" min="0" placeholder="Ej: 35" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none focus:border-[#86dd30]" />
             </div>
             <div>
-              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Leads Generados</label>
-              <input id="stat-leads" type="text" placeholder="Ej: 35" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
-            </div>
-            <div>
-              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">MQLs / SQLs / Reuniones</label>
-              <input id="stat-mqls" type="text" placeholder="Ej: 12" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
-            </div>
-            <div>
-              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Pipeline / Conversión</label>
-              <input id="stat-pipeline" type="text" placeholder="Ej: USD 85.000" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" />
-            </div>
-            <div class="sm:col-span-2">
               <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Resumen de Resultados &amp; Aprendizajes *</label>
-              <textarea id="stat-resumen" rows="2" placeholder="Anotá métricas clave, feedback de asistentes, cuentas destacadas o próximos pasos..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" required></textarea>
+              <textarea id="stat-resumen" rows="2" placeholder="Anotá métricas clave, feedback o próximos pasos..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]" required></textarea>
             </div>
           </div>
         </div>
@@ -2157,6 +2279,7 @@
       PLAN_PREFIX: 'p3_plan2027_v4_',
       TASKS_PREFIX: 'p3_tasks2027_v4_',
       OTROS_PREFIX: 'p3_otros2027_v1_',
+      COMMERCIALS_PREFIX: 'p3_commercials2027_v1_',
       CLOUD_URL: 'p3_cloud_sync_url_v1',
       CLOUD_KEY: 'p3_cloud_sync_key_v1'
     };
@@ -2578,6 +2701,19 @@
       }
     ];
 
+    const INITIAL_GPNET_COMMERCIALS = [
+      { id: 'com-cl-1', name: 'Antonio Mejía', country: 'CH' },
+      { id: 'com-cl-2', name: 'Mabel Contreras', country: 'CH' },
+      { id: 'com-cl-3', name: 'Freddy Chancapán', country: 'CH' },
+      { id: 'com-cl-4', name: 'Matías Rodríguez', country: 'CH' },
+      { id: 'com-cl-5', name: 'Ivana Castellino', country: 'CH' },
+      { id: 'com-mx-1', name: 'Ana María Vals', country: 'MX' },
+      { id: 'com-mx-2', name: 'Fernando Díaz', country: 'MX' },
+      { id: 'com-mx-3', name: 'Nicolás Vincet', country: 'MX' },
+      { id: 'com-mx-4', name: 'Katia Martínez', country: 'MX' },
+      { id: 'com-mx-5', name: 'Antonio Chávez', country: 'MX' }
+    ];
+
     // Estado en memoria
     let state = {
       currentUser: null,
@@ -2586,6 +2722,7 @@
       activities: [],
       tasks: [],
       otros: [],
+      commercials: [],
       roadmapMode: 'quarters',    // 'quarters' | 'matrix'
       roadmapHorizon: 12,         // 3 | 6 | 9 | 12 meses
       roadmapStartMonth: 0,       // 0..11 mes de inicio del horizonte
@@ -3124,6 +3261,17 @@
         state.otros = cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_OTROS)) : [];
       }
 
+      try {
+        const rawCom = localStorage.getItem(STORAGE_KEYS.COMMERCIALS_PREFIX + cid);
+        if (rawCom) {
+          state.commercials = JSON.parse(rawCom);
+        } else {
+          state.commercials = cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_COMMERCIALS)) : [];
+        }
+      } catch (e) {
+        state.commercials = cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_COMMERCIALS)) : [];
+      }
+
       persistData();
     }
 
@@ -3132,6 +3280,7 @@
       localStorage.setItem(STORAGE_KEYS.PLAN_PREFIX + cid, JSON.stringify(state.activities));
       localStorage.setItem(STORAGE_KEYS.TASKS_PREFIX + cid, JSON.stringify(state.tasks));
       localStorage.setItem(STORAGE_KEYS.OTROS_PREFIX + cid, JSON.stringify(state.otros));
+      localStorage.setItem(STORAGE_KEYS.COMMERCIALS_PREFIX + cid, JSON.stringify(state.commercials));
       scheduleCloudPush();
     }
 
@@ -4162,6 +4311,7 @@
     }
 
     function renderAllGPNET() {
+      populateCommercialSelectors();
       updateKpis();
       renderWorkspaceRemindersBanner();
       renderRoadmap();
@@ -4177,7 +4327,7 @@
       const total = state.activities.length;
       const chCount = state.activities.filter(a => a.country === 'CH' || a.country === 'AMBOS').length;
       const mxCount = state.activities.filter(a => a.country === 'MX' || a.country === 'AMBOS').length;
-      const pendingTasks = state.tasks.filter(t => t.status !== 'Listo').length;
+      const pendingTasks = state.tasks.filter(t => t.status !== 'Listo' && isEventAutoTaskVisibleNow(t)).length;
 
       const elTotal = document.getElementById('kpi-total');
       const elCh = document.getElementById('kpi-ch');
@@ -4653,6 +4803,10 @@ function jumpToCalendarMonth(monthIdx) {
         .filter(a => fKind === 'ALL' || a.kind === fKind)
         .filter(a => fPaid === 'ALL' || a.paid === fPaid)
         .filter(a => fStatus === 'ALL' || a.status === fStatus)
+        .filter(a => {
+          const fCom = document.getElementById('ev-filter-commercial')?.value || 'ALL';
+          return fCom === 'ALL' || (a.commercial || '') === fCom;
+        })
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
       if (filtered.length === 0) {
@@ -4708,6 +4862,12 @@ function jumpToCalendarMonth(monthIdx) {
                   <span class="text-slate-400 shrink-0">Responsables:</span>
                   <span class="font-semibold text-[#2d2a26] text-right">${escapeHtml(formatItemOwnersLabel(a))}</span>
                 </div>
+                ${a.commercial ? `
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-400 shrink-0">Comercial GPNET:</span>
+                    <span class="font-bold text-[#2d2a26] bg-[#86dd30]/20 px-2 py-0.5 rounded-md text-right">${escapeHtml(a.commercial)}</span>
+                  </div>
+                ` : ''}
                 ${a.status === 'Listo' && a.completedBy ? `
                   <div class="flex items-center justify-between text-emerald-800 bg-emerald-50/80 px-2 py-1 rounded-lg">
                     <span>Completado por:</span>
@@ -4855,6 +5015,92 @@ function jumpToCalendarMonth(monthIdx) {
       return checked.length > 0 ? checked : ['LinkedIn'];
     }
 
+    function getActiveCompanyCommercials() {
+      if (Array.isArray(state.commercials) && state.commercials.length > 0) return state.commercials;
+      return state.activeCompanyId === 'gpnet' ? INITIAL_GPNET_COMMERCIALS : [];
+    }
+
+    function populateCommercialSelectors() {
+      const list = getActiveCompanyCommercials();
+      const chList = list.filter(c => c.country === 'CH');
+      const mxList = list.filter(c => c.country === 'MX');
+      const otherList = list.filter(c => c.country !== 'CH' && c.country !== 'MX');
+
+      const buildGroupedOptions = (emptyLabel) => {
+        let html = `<option value="">${emptyLabel}</option>`;
+        if (chList.length > 0) {
+          html += `<optgroup label="🇨🇱 Chile">${chList.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (CL)</option>`).join('')}</optgroup>`;
+        }
+        if (mxList.length > 0) {
+          html += `<optgroup label="🇲🇽 México">${mxList.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (MX)</option>`).join('')}</optgroup>`;
+        }
+        if (otherList.length > 0) {
+          html += `<optgroup label="🌎 Regional">${otherList.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('')}</optgroup>`;
+        }
+        return html;
+      };
+
+      const actSel = document.getElementById('act-commercial');
+      if (actSel) {
+        const prev = actSel.value;
+        actSel.innerHTML = buildGroupedOptions('— Sin comercial asignado (Opcional) —');
+        if (prev) actSel.value = prev;
+      }
+
+      const evSel = document.getElementById('ev-filter-commercial');
+      if (evSel) {
+        const prevEv = evSel.value || 'ALL';
+        evSel.innerHTML = buildGroupedOptions('👤 Comercial / Responsable Cliente: Todos').replace('value=""', 'value="ALL"');
+        evSel.value = prevEv;
+      }
+
+      const stSel = document.getElementById('stats-filter-commercial');
+      if (stSel) {
+        const prevSt = stSel.value || 'ALL';
+        stSel.innerHTML = buildGroupedOptions('👤 Comercial: Todos').replace('value=""', 'value="ALL"');
+        stSel.value = prevSt;
+      }
+    }
+
+    function toggleQuickAddCommercialBox() {
+      const box = document.getElementById('quick-add-commercial-box');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        const actCountry = document.getElementById('act-country')?.value || 'CH';
+        const cSel = document.getElementById('new-commercial-country');
+        if (cSel) cSel.value = actCountry;
+        document.getElementById('new-commercial-name')?.focus();
+      }
+    }
+
+    function saveNewCommercialInline() {
+      const nameInp = document.getElementById('new-commercial-name');
+      const countrySel = document.getElementById('new-commercial-country');
+      if (!nameInp || !countrySel) return;
+      const name = nameInp.value.trim();
+      if (!name) {
+        showToast('Escribí el nombre del comercial para agregarlo');
+        return;
+      }
+      if (!Array.isArray(state.commercials)) state.commercials = [];
+      const exists = state.commercials.find(c => c.name.toLowerCase() === name.toLowerCase());
+      if (!exists) {
+        state.commercials.push({
+          id: 'com-' + Date.now(),
+          name,
+          country: countrySel.value || 'CH'
+        });
+        persistData();
+      }
+      populateCommercialSelectors();
+      const actSel = document.getElementById('act-commercial');
+      if (actSel) actSel.value = exists ? exists.name : name;
+      nameInp.value = '';
+      document.getElementById('quick-add-commercial-box')?.classList.add('hidden');
+      showToast('Comercial agregado: ' + name);
+    }
+
     function openActivityModal(activityId = null, presetDate = null) {
       const modal = document.getElementById('modal-activity');
       const heading = document.getElementById('modal-activity-heading');
@@ -4866,6 +5112,10 @@ function jumpToCalendarMonth(monthIdx) {
       form.reset();
       document.getElementById('act-id').value = '';
       if (touchesList) touchesList.innerHTML = '';
+
+      const qBox = document.getElementById('quick-add-commercial-box');
+      if (qBox) qBox.classList.add('hidden');
+      populateCommercialSelectors();
 
       if (activityId) {
         const existing = state.activities.find(a => a.id === activityId);
@@ -4883,6 +5133,16 @@ function jumpToCalendarMonth(monthIdx) {
           document.getElementById('act-axis').value = existing.axis || 'GD';
           document.getElementById('act-date').value = existing.date || '2027-03-15';
           renderMultiOwnerCheckboxes('act-owners-checkboxes', 'act-owner-cb', getItemOwnersList(existing));
+          const comSel = document.getElementById('act-commercial');
+          if (comSel) {
+            if (existing.commercial && !Array.from(comSel.options).some(o => o.value === existing.commercial)) {
+              const opt = document.createElement('option');
+              opt.value = existing.commercial;
+              opt.textContent = existing.commercial;
+              comSel.appendChild(opt);
+            }
+            comSel.value = existing.commercial || '';
+          }
           document.getElementById('act-status').value = existing.status || 'Pendiente';
           document.getElementById('act-notes').value = existing.notes || '';
           getActivityTouchesList(existing).forEach(t => addActivityTouchRow(t));
@@ -4896,6 +5156,8 @@ function jumpToCalendarMonth(monthIdx) {
         setSelectedActivityChannels(['LinkedIn']);
         document.getElementById('act-paid').value = 'No especificado';
         renderMultiOwnerCheckboxes('act-owners-checkboxes', 'act-owner-cb', ['Todos']);
+        const comSel = document.getElementById('act-commercial');
+        if (comSel) comSel.value = '';
       }
 
       modal.classList.remove('hidden');
@@ -4935,6 +5197,7 @@ function jumpToCalendarMonth(monthIdx) {
         date: document.getElementById('act-date').value,
         owners: selectedOwners,
         owner: selectedOwners.join(', '),
+        commercial: (document.getElementById('act-commercial')?.value || '').trim(),
         touches,
         status: document.getElementById('act-status').value,
         notes: document.getElementById('act-notes').value.trim()
@@ -4961,6 +5224,9 @@ function jumpToCalendarMonth(monthIdx) {
         payload.stats = null;
         state.activities.push(payload);
       }
+
+      // Crear o actualizar checklist operativa de Evento para Tobias Victory (se muestra 1 mes antes)
+      syncEventAutoChecklistForTobias(payload);
 
       // Sincronizar mes del calendario con la fecha elegida
       state.calendarMonth = getMonthFromDate(payload.date);
@@ -5199,6 +5465,169 @@ function jumpToCalendarMonth(monthIdx) {
       refreshIcons();
     }
 
+    const TOBIAS_EVENT_CHECKLIST_ITEMS = [
+      'Primera invitación',
+      'Recordatorio',
+      'Segundo envío de invitación',
+      'Envío de recordatorio',
+      'Envío de WhatsApp',
+      'Envío de email de agradecimiento',
+      'Catering'
+    ];
+
+    function getOneMonthBeforeIso(dateIso) {
+      if (!dateIso || typeof dateIso !== 'string') return '';
+      const parts = dateIso.split('-');
+      if (parts.length !== 3) return '';
+      let y = parseInt(parts[0], 10);
+      let m = parseInt(parts[1], 10) - 1;
+      const d = parseInt(parts[2], 10);
+      if (isNaN(y) || isNaN(m) || isNaN(d)) return '';
+      const dt = new Date(y, m - 1, d);
+      const yy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    function isEventAutoTaskVisibleNow(task) {
+      if (!task || !task.isEventChecklist) return true;
+      const todayDay = parseIsoDateToDayNumber(getTodayIsoLocal());
+      const showFromDay = parseIsoDateToDayNumber(task.visibleFromDate);
+      if (todayDay === null || showFromDay === null) return true;
+      return todayDay >= showFromDay;
+    }
+
+    function syncEventAutoChecklistForTobias(act) {
+      if (!act) return;
+      const isEventKind = (act.kind || 'Evento') === 'Evento';
+      const involvesTobias = itemInvolvesUser(act, 'Tobias Victory');
+      const linkedTaskIdx = state.tasks.findIndex(t => t.linkedActivityId === act.id && t.isEventChecklist);
+
+      if (!isEventKind || !involvesTobias) {
+        if (linkedTaskIdx !== -1) {
+          state.tasks.splice(linkedTaskIdx, 1);
+        }
+        return;
+      }
+
+      const visibleFromDate = getOneMonthBeforeIso(act.date);
+      if (linkedTaskIdx !== -1) {
+        state.tasks[linkedTaskIdx].title = `Checklist Evento: ${act.title}`;
+        state.tasks[linkedTaskIdx].country = act.country || 'CH';
+        state.tasks[linkedTaskIdx].dueDate = act.date || '';
+        state.tasks[linkedTaskIdx].visibleFromDate = visibleFromDate;
+      } else {
+        state.tasks.unshift({
+          id: 'tsk-ev-' + act.id,
+          linkedActivityId: act.id,
+          isEventChecklist: true,
+          visibleFromDate,
+          title: `Checklist Evento: ${act.title}`,
+          owners: ['Tobias Victory'],
+          owner: 'Tobias Victory',
+          subtasks: TOBIAS_EVENT_CHECKLIST_ITEMS.map((label, idx) => ({
+            id: `sub-ev-${act.id}-${idx}`,
+            owner: 'Tobias Victory',
+            text: label,
+            done: false
+          })),
+          country: act.country || 'CH',
+          dueDate: act.date || '',
+          status: 'Pendiente',
+          comments: []
+        });
+      }
+    }
+
+    function openEditTaskModal(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const modal = document.getElementById('modal-edit-task');
+      if (!modal) return;
+
+      document.getElementById('edit-task-id').value = task.id;
+      document.getElementById('edit-task-title').value = task.title || '';
+      document.getElementById('edit-task-country').value = task.country || 'CH';
+      document.getElementById('edit-task-due').value = task.dueDate || '';
+
+      renderMultiOwnerCheckboxes('edit-task-owners-checkboxes', 'edit-task-owner-cb', getItemOwnersList(task));
+
+      const subWrap = document.getElementById('edit-task-subitems-list');
+      if (subWrap) {
+        subWrap.innerHTML = '';
+        (Array.isArray(task.subtasks) ? task.subtasks : []).forEach(st => {
+          addEditTaskSubitemRow(st);
+        });
+      }
+
+      modal.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeEditTaskModal() {
+      const modal = document.getElementById('modal-edit-task');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function addEditTaskSubitemRow(subData = null) {
+      const container = document.getElementById('edit-task-subitems-list');
+      if (!container) return;
+      const users = getUsers();
+      const row = document.createElement('div');
+      row.className = 'edit-task-subitem-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200';
+      const selectedOwner = (subData && subData.owner) ? subData.owner : (users[0] ? users[0].fullName : 'Tobias Victory');
+      const textVal = (subData && subData.text) ? subData.text : '';
+      const doneVal = Boolean(subData && subData.done);
+      const idVal = (subData && subData.id) ? subData.id : ('sub-' + Date.now() + '-' + Math.floor(Math.random() * 1000));
+
+      row.innerHTML = `
+        <input type="hidden" class="edit-sub-id" value="${escapeHtml(idVal)}" />
+        <input type="hidden" class="edit-sub-done" value="${doneVal ? '1' : '0'}" />
+        <select class="edit-sub-owner sm:col-span-4 px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-bold bg-white">
+          ${users.map(u => `<option value="${escapeHtml(u.fullName)}" ${u.fullName === selectedOwner ? 'selected' : ''}>${escapeHtml(u.fullName)}</option>`).join('')}
+        </select>
+        <input type="text" class="edit-sub-text sm:col-span-7 px-3 py-2 rounded-lg border border-slate-200 text-xs" placeholder="Detalle del ítem..." value="${escapeHtml(textVal)}" />
+        <button type="button" onclick="this.closest('.edit-task-subitem-row').remove()" class="sm:col-span-1 p-1.5 rounded-lg text-slate-400 hover:text-red-600 flex justify-center" title="Quitar ítem">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      `;
+      container.appendChild(row);
+      refreshIcons();
+    }
+
+    function handleEditTaskSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-task-id').value;
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+
+      const title = document.getElementById('edit-task-title').value.trim();
+      if (!title) return;
+
+      const selectedOwners = getSelectedMultiOwners('edit-task-owners-checkboxes', 'edit-task-owner-cb');
+      const subtasks = Array.from(document.querySelectorAll('#edit-task-subitems-list .edit-task-subitem-row'))
+        .map(row => ({
+          id: row.querySelector('.edit-sub-id')?.value || ('sub-' + Date.now()),
+          owner: row.querySelector('.edit-sub-owner')?.value || '',
+          text: row.querySelector('.edit-sub-text')?.value.trim() || '',
+          done: row.querySelector('.edit-sub-done')?.value === '1'
+        }))
+        .filter(st => st.text);
+
+      task.title = title;
+      task.country = document.getElementById('edit-task-country').value;
+      task.dueDate = document.getElementById('edit-task-due').value || '';
+      task.owners = selectedOwners;
+      task.owner = selectedOwners.join(', ');
+      task.subtasks = subtasks;
+
+      persistData();
+      closeEditTaskModal();
+      renderTasksBoard();
+      showToast('Tarea actualizada');
+    }
+
     function handleNewTaskSubmit(e) {
       e.preventDefault();
       const titleInput = document.getElementById('task-title');
@@ -5367,14 +5796,29 @@ function jumpToCalendarMonth(monthIdx) {
       if (!colPendiente || !colProceso) return;
 
       const users = getUsers();
-      const byOwner = state.tasks.filter(t =>
+      const currentName = (state.currentUser && state.currentUser.fullName || '').trim().toLowerCase();
+      const isTobias = currentName === 'tobias victory';
+
+      // Pendientes de Eventos (Checklist automática 1 mes antes, visible solo para Tobias)
+      const eventChecklistSection = document.getElementById('event-auto-tasks-section');
+      const eventChecklistGrid = document.getElementById('event-auto-tasks-grid');
+      const countEventAutoEl = document.getElementById('count-event-auto-tasks');
+      const visibleEventAutoTasks = state.tasks.filter(t =>
+        t.isEventChecklist &&
+        t.status !== 'Listo' &&
+        isEventAutoTaskVisibleNow(t) &&
+        (isTobias || state.taskOwnerFilter === 'Tobias Victory')
+      );
+
+      const regularTasks = state.tasks.filter(t => !t.isEventChecklist);
+      const byOwner = regularTasks.filter(t =>
         state.taskOwnerFilter === 'ALL' || itemInvolvesUser(t, state.taskOwnerFilter)
       );
 
       const groups = {
         'Pendiente': byOwner.filter(t => t.status === 'Pendiente'),
         'En Proceso': byOwner.filter(t => t.status === 'En Proceso'),
-        'Listo': byOwner.filter(t => t.status === 'Listo')
+        'Listo': state.tasks.filter(t => t.status === 'Listo' && (state.taskOwnerFilter === 'ALL' || itemInvolvesUser(t, state.taskOwnerFilter)))
       };
 
       document.getElementById('count-col-pendiente').textContent = groups['Pendiente'].length;
@@ -5418,14 +5862,25 @@ function jumpToCalendarMonth(monthIdx) {
                   <span class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-400 text-xs">Sin fecha límite</span>
                 `}
               </div>
-              <button
-                type="button"
-                onclick="deleteTask('${escapeHtml(t.id)}')"
-                class="p-1.5 rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50 transition"
-                title="Eliminar pendiente"
-              >
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
+              <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  onclick="openEditTaskModal('${escapeHtml(t.id)}')"
+                  class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#86dd30] text-slate-700 hover:text-[#2d2a26] text-xs font-bold inline-flex items-center gap-1 transition"
+                  title="Editar tarea, responsables o ítems"
+                >
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  <span>Editar</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteTask('${escapeHtml(t.id)}')"
+                  class="p-1.5 rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50 transition"
+                  title="Eliminar pendiente"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
             </div>
 
             <!-- Título principal -->
@@ -5602,6 +6057,16 @@ function jumpToCalendarMonth(monthIdx) {
           </div>
         `;
       };
+
+      if (eventChecklistSection && eventChecklistGrid) {
+        if (visibleEventAutoTasks.length > 0) {
+          eventChecklistSection.classList.remove('hidden');
+          if (countEventAutoEl) countEventAutoEl.textContent = visibleEventAutoTasks.length;
+          eventChecklistGrid.innerHTML = visibleEventAutoTasks.map(renderCard).join('');
+        } else {
+          eventChecklistSection.classList.add('hidden');
+        }
+      }
 
       const emptyMsg = `<p class="text-xs text-slate-400 italic text-center py-6">Sin tareas en esta columna.</p>`;
       colPendiente.innerHTML = groups['Pendiente'].length ? groups['Pendiente'].map(renderCard).join('') : emptyMsg;
@@ -5819,6 +6284,12 @@ function jumpToCalendarMonth(monthIdx) {
           : `El evento "${act.title}" (fecha ${formatShortDate(act.date)} · ${getCountryCodeLabel(act.country)}) ya está en fecha/finalizado. Recordá cargar las estadísticas del evento.`;
       }
 
+      const isEvento = (act.kind || 'Evento') === 'Evento';
+      const grpEvento = document.getElementById('stats-group-evento');
+      const grpCampana = document.getElementById('stats-group-campana');
+      if (grpEvento) grpEvento.classList.toggle('hidden', !isEvento);
+      if (grpCampana) grpCampana.classList.toggle('hidden', isEvento);
+
       const st = act.stats || {};
       document.getElementById('stat-invitados').value = st.invitados || '';
       document.getElementById('stat-confirmados').value = st.confirmados || '';
@@ -5826,10 +6297,7 @@ function jumpToCalendarMonth(monthIdx) {
       document.getElementById('stat-envios').value = st.envios || '';
       document.getElementById('stat-apertura').value = st.apertura || '';
       document.getElementById('stat-respuestas').value = st.respuestas || '';
-      document.getElementById('stat-prospectos').value = st.prospectos || '';
       document.getElementById('stat-leads').value = st.leads || '';
-      document.getElementById('stat-mqls').value = st.mqls || '';
-      document.getElementById('stat-pipeline').value = st.pipeline || '';
       document.getElementById('stat-resumen').value = st.resumen || '';
 
       const modal = document.getElementById('modal-post-event-stats');
@@ -5870,17 +6338,15 @@ function jumpToCalendarMonth(monthIdx) {
         return;
       }
 
+      const isEvento = (act.kind || 'Evento') === 'Evento';
       act.stats = {
-        invitados: document.getElementById('stat-invitados').value.trim(),
-        confirmados: document.getElementById('stat-confirmados').value.trim(),
-        asistentes: document.getElementById('stat-asistentes').value.trim(),
-        envios: document.getElementById('stat-envios').value.trim(),
-        apertura: document.getElementById('stat-apertura').value.trim(),
-        respuestas: document.getElementById('stat-respuestas').value.trim(),
-        prospectos: document.getElementById('stat-prospectos').value.trim(),
+        invitados: isEvento ? document.getElementById('stat-invitados').value.trim() : '',
+        confirmados: isEvento ? document.getElementById('stat-confirmados').value.trim() : '',
+        asistentes: isEvento ? document.getElementById('stat-asistentes').value.trim() : '',
+        envios: !isEvento ? document.getElementById('stat-envios').value.trim() : '',
+        apertura: !isEvento ? document.getElementById('stat-apertura').value.trim() : '',
+        respuestas: !isEvento ? document.getElementById('stat-respuestas').value.trim() : '',
         leads: document.getElementById('stat-leads').value.trim(),
-        mqls: document.getElementById('stat-mqls').value.trim(),
-        pipeline: document.getElementById('stat-pipeline').value.trim(),
         resumen,
         updatedAt: getTodayIsoLocal()
       };
@@ -6104,7 +6570,6 @@ function jumpToCalendarMonth(monthIdx) {
                 <th class="px-3 py-2">País / Fecha</th>
                 <th class="px-3 py-2">Inv / Conf / Asist</th>
                 <th class="px-3 py-2">Envíos / Apert.</th>
-                <th class="px-3 py-2">Prospectos</th>
                 <th class="px-3 py-2">Leads</th>
                 <th class="px-3 py-2 text-right">Cargar</th>
               </tr>
@@ -6125,7 +6590,6 @@ function jumpToCalendarMonth(monthIdx) {
                     <td class="px-3 py-2 text-slate-600">${getCountryFlag(a.country)} · ${formatShortDate(a.date)}</td>
                     <td class="px-3 py-2 font-semibold">${escapeHtml(invTxt)}</td>
                     <td class="px-3 py-2 font-semibold">${escapeHtml(envTxt)}</td>
-                    <td class="px-3 py-2 font-bold text-slate-800">${escapeHtml(st.prospectos || '0')}</td>
                     <td class="px-3 py-2 font-extrabold text-emerald-700">${escapeHtml(st.leads || '0')}</td>
                     <td class="px-3 py-2 text-right">
                       <button type="button" onclick="openPostEventStatsModal('${escapeHtml(a.id)}', true)" class="px-2 py-1 rounded bg-[#86dd30]/30 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-[10px]">Editar</button>
@@ -6139,7 +6603,6 @@ function jumpToCalendarMonth(monthIdx) {
                 <td class="px-3 py-2" colspan="3">TOTAL DESGLOSE (${subset.filter(x => x.status === 'Listo').length} realizadas de ${subset.length})</td>
                 <td class="px-3 py-2">Asist: ${sumAsist.toLocaleString('es-AR')}</td>
                 <td class="px-3 py-2">Envíos: ${sumEnv.toLocaleString('es-AR')}</td>
-                <td class="px-3 py-2">${sumProsp.toLocaleString('es-AR')} prosp.</td>
                 <td class="px-3 py-2 text-[#86dd30]">${sumLeads.toLocaleString('es-AR')} leads</td>
                 <td></td>
               </tr>
@@ -6168,6 +6631,7 @@ function jumpToCalendarMonth(monthIdx) {
       const { mFrom, mTo } = ensureReportMonthSelectors('stats-month-from', 'stats-month-to');
       const fCountry = document.getElementById('stats-filter-country')?.value || 'ALL';
       const fPartner = document.getElementById('stats-filter-partner')?.value || 'ALL';
+      const fCommercial = document.getElementById('stats-filter-commercial')?.value || 'ALL';
 
       const monthRangeLbl = document.getElementById('chart-month-range-lbl');
       if (monthRangeLbl) monthRangeLbl.textContent = `${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]} 2027`;
@@ -6179,6 +6643,7 @@ function jumpToCalendarMonth(monthIdx) {
         })
         .filter(a => matchesCountryFilter(a.country, fCountry))
         .filter(a => fPartner === 'ALL' || a.partner === fPartner || (fPartner === 'GWS' && a.partner === 'Google'))
+        .filter(a => fCommercial === 'ALL' || (a.commercial || '') === fCommercial)
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
       window.__lastFilteredReportList = list;
@@ -6187,7 +6652,7 @@ function jumpToCalendarMonth(monthIdx) {
       // 1. Tarjetas interactivas "tantas de tantas" por Eje / Tipo (al hacer clic abre el desglose)
       const axisCards = [
         { key: 'ALL', title: 'Actividades Realizadas', done: met.byAxis.ALL.done, planned: met.byAxis.ALL.planned, sub: 'Clic para abrir cronograma', dark: true },
-        { key: 'GD', title: 'Generación Demanda', done: met.byAxis.GD.done, planned: met.byAxis.GD.planned, sub: `${met.byAxis.GD.prospectos} prosp. · ${met.byAxis.GD.leads} leads` },
+        { key: 'GD', title: 'Generación Demanda', done: met.byAxis.GD.done, planned: met.byAxis.GD.planned, sub: `${met.byAxis.GD.leads} leads generados` },
         { key: 'POS', title: 'Posicionamiento / Brand.', done: met.byAxis.POS.done, planned: met.byAxis.POS.planned, sub: 'Clic para ver detalle' },
         { key: 'RELAC', title: 'Relacionamiento', done: met.byAxis.RELAC.done, planned: met.byAxis.RELAC.planned, sub: 'Clic para ver detalle' },
         { key: 'TRANSV', title: 'Transversal / Otros', done: met.byAxis.TRANSV.done, planned: met.byAxis.TRANSV.planned, sub: 'Clic para ver detalle' }
@@ -6214,24 +6679,29 @@ function jumpToCalendarMonth(monthIdx) {
         </button>
       `).join('');
 
-      // 2. KPIs de Totales y Promedios
+      // 2. KPIs de Totales y Promedios (Solo Leads CRM + Asistencia + Campañas)
       const kpis = [
         {
-          label: 'Total Prospectos',
-          value: met.totalProspectos.toLocaleString('es-AR'),
-          sub: `Prom: ${met.avgProspectosPerActivity.toFixed(1)} por actividad`,
+          label: 'Total Leads Generados (CRM)',
+          value: met.totalLeads.toLocaleString('es-AR'),
+          sub: `Prom: ${met.avgLeadsPerWeek.toFixed(1)}/sem · ${met.avgLeadsPerActivity.toFixed(1)}/act.`,
           clickKey: 'LEADS'
         },
         {
-          label: 'Total Leads',
-          value: met.totalLeads.toLocaleString('es-AR'),
-          sub: `Prom: ${met.avgLeadsPerWeek.toFixed(1)}/sem · ${met.avgLeadsPerActivity.toFixed(1)}/act.`,
+          label: 'Promedio Leads x Realizada',
+          value: met.avgLeadsPerDone.toFixed(1),
+          sub: `Sobre ${met.totalDone} actividades listas`,
           clickKey: 'LEADS'
         },
         {
           label: 'Asistentes / Invitados',
           value: `${met.totalAsistentes.toLocaleString('es-AR')} / ${met.totalInvitados.toLocaleString('es-AR')}`,
           sub: `Prom. evento: ${met.avgAsistentes.toFixed(1)} asist. (${met.avgConfirmados.toFixed(1)} conf.)`
+        },
+        {
+          label: 'Promedio Invitados x Evento',
+          value: met.avgInvitados.toFixed(1),
+          sub: `Confirmados prom: ${met.avgConfirmados.toFixed(1)}`
         },
         {
           label: 'Envíos vs. Leads',
@@ -6242,21 +6712,6 @@ function jumpToCalendarMonth(monthIdx) {
           label: 'Ratio Apertura / Response',
           value: `${met.avgOpenRate.toFixed(1)}% apert.`,
           sub: `Response rate envíos: ${met.responseRateRespVsEnvios.toFixed(2)}%`
-        },
-        {
-          label: 'MQLs / Reuniones',
-          value: met.totalMqls.toLocaleString('es-AR'),
-          sub: `Pipeline: ${met.totalPipeline > 0 ? 'USD ' + met.totalPipeline.toLocaleString('es-AR') : '—'}`
-        },
-        {
-          label: 'Promedio Leads x Realizada',
-          value: met.avgLeadsPerDone.toFixed(1),
-          sub: `Sobre ${met.totalDone} actividades listas`
-        },
-        {
-          label: 'Promedio Invitados x Evento',
-          value: met.avgInvitados.toFixed(1),
-          sub: `Confirmados prom: ${met.avgConfirmados.toFixed(1)}`
         }
       ];
 
@@ -6342,12 +6797,8 @@ function jumpToCalendarMonth(monthIdx) {
             <span class="font-bold text-slate-600">3. Asistentes Reales (${asistRate}% de conf.)</span>
             <strong class="text-sm text-[#2d2a26]">${met.totalAsistentes.toLocaleString('es-AR')}</strong>
           </div>
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
-            <span class="font-bold text-amber-950">4. Prospectos Generados</span>
-            <strong class="text-sm text-amber-950">${met.totalProspectos.toLocaleString('es-AR')}</strong>
-          </div>
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#86dd30]/25 border border-[#86dd30]">
-            <span class="font-extrabold text-[#2d2a26]">5. Leads Generados</span>
+            <span class="font-extrabold text-[#2d2a26]">4. Leads Generados (CRM)</span>
             <strong class="text-sm font-extrabold text-[#2d2a26]">${met.totalLeads.toLocaleString('es-AR')}</strong>
           </div>
         </div>
@@ -6388,6 +6839,22 @@ function jumpToCalendarMonth(monthIdx) {
             <span class="text-sm font-gp-title font-extrabold text-[#2d2a26]">${mxCount}</span>
           </div>
         </div>
+        <div class="pt-2 border-t border-slate-100 space-y-1.5">
+          <p class="text-[11px] font-gp-title font-bold text-slate-500">Acciones por Comercial GPNET</p>
+          ${(() => {
+            const comCounts = {};
+            list.forEach(a => {
+              if (a.commercial) comCounts[a.commercial] = (comCounts[a.commercial] || 0) + 1;
+            });
+            const entries = Object.entries(comCounts).sort((a, b) => b[1] - a[1]);
+            if (entries.length === 0) return '<p class="text-xs text-slate-400 italic">Sin acciones con comercial asignado en este filtro.</p>';
+            return `<div class="flex flex-wrap gap-1.5">${entries.map(([cName, cnt]) => `
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-[#2d2a26]">
+                ${escapeHtml(cName)}: <span class="text-[#5ea31d] font-extrabold">${cnt}</span>
+              </span>
+            `).join('')}</div>`;
+          })()}
+        </div>
       `;
 
       // 7. Tabla completa actividad por actividad con sumatoria al pie
@@ -6400,10 +6867,10 @@ function jumpToCalendarMonth(monthIdx) {
                 <th class="px-4 py-3">Actividad / Evento</th>
                 <th class="px-3 py-3">Eje</th>
                 <th class="px-3 py-3">Partner</th>
+                <th class="px-3 py-3">Comercial</th>
                 <th class="px-3 py-3">País / Fecha</th>
                 <th class="px-3 py-3">Inv / Conf / Asist</th>
                 <th class="px-3 py-3">Envíos / Apert.</th>
-                <th class="px-3 py-3">Prospectos</th>
                 <th class="px-3 py-3">Leads</th>
                 <th class="px-3 py-3 text-right">Métricas</th>
               </tr>
@@ -6427,10 +6894,10 @@ function jumpToCalendarMonth(monthIdx) {
                     <td class="px-3 py-3">
                       <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${getPartnerBadgeClasses(a.partner)}">${escapeHtml(a.partner)}</span>
                     </td>
+                    <td class="px-3 py-3 font-semibold text-slate-700">${escapeHtml(a.commercial || '—')}</td>
                     <td class="px-3 py-3 text-slate-600">${getCountryFlag(a.country)} · ${formatShortDate(a.date)}</td>
                     <td class="px-3 py-3 font-semibold">${escapeHtml(invTxt)}</td>
                     <td class="px-3 py-3 font-semibold">${escapeHtml(envTxt)}</td>
-                    <td class="px-3 py-3 font-bold">${escapeHtml(st.prospectos || '0')}</td>
                     <td class="px-3 py-3 font-extrabold text-emerald-700">${escapeHtml(st.leads || '0')}</td>
                     <td class="px-3 py-3 text-right">
                       <button
@@ -6447,10 +6914,9 @@ function jumpToCalendarMonth(monthIdx) {
             </tbody>
             <tfoot>
               <tr class="bg-[#2d2a26] text-white font-extrabold text-xs">
-                <td class="px-4 py-3" colspan="4">SUMATORIA TOTAL (${met.totalDone} realizadas de ${met.totalPlanned} planificadas)</td>
+                <td class="px-4 py-3" colspan="5">SUMATORIA TOTAL (${met.totalDone} realizadas de ${met.totalPlanned} planificadas)</td>
                 <td class="px-3 py-3">${met.totalInvitados} / ${met.totalConfirmados} / ${met.totalAsistentes}</td>
                 <td class="px-3 py-3">${met.totalEnvios} env. (${met.avgOpenRate.toFixed(1)}%)</td>
-                <td class="px-3 py-3">${met.totalProspectos}</td>
                 <td class="px-3 py-3 text-[#86dd30]">${met.totalLeads}</td>
                 <td></td>
               </tr>
@@ -6535,7 +7001,7 @@ function jumpToCalendarMonth(monthIdx) {
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
             <p class="text-[10px] font-bold uppercase text-slate-500">Generación Demanda</p>
             <p class="text-2xl font-p3-title font-bold text-[#195150] mt-1">${tot.byAxis.GD.done} <span class="text-xs font-normal text-slate-500">de ${tot.byAxis.GD.planned}</span></p>
-            <p class="text-[11px] text-slate-600 font-semibold mt-0.5">${tot.totalProspectos} prosp. · ${tot.totalLeads} leads</p>
+            <p class="text-[11px] text-slate-600 font-semibold mt-0.5">${tot.totalLeads} leads</p>
           </div>
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
             <p class="text-[10px] font-bold uppercase text-slate-500">Posicionamiento</p>
@@ -6569,8 +7035,7 @@ function jumpToCalendarMonth(monthIdx) {
                   <th class="px-3 py-3">POS</th>
                   <th class="px-3 py-3">RELAC</th>
                   <th class="px-3 py-3">Asistentes</th>
-                  <th class="px-3 py-3">Prospectos</th>
-                  <th class="px-3 py-3">Leads</th>
+                    <th class="px-3 py-3">Leads</th>
                   <th class="px-3 py-3">Prom. Leads/Sem</th>
                 </tr>
               </thead>
@@ -6583,7 +7048,6 @@ function jumpToCalendarMonth(monthIdx) {
                     <td class="px-3 py-3">${metrics.byAxis.POS.done}/${metrics.byAxis.POS.planned}</td>
                     <td class="px-3 py-3">${metrics.byAxis.RELAC.done}/${metrics.byAxis.RELAC.planned}</td>
                     <td class="px-3 py-3 font-semibold">${metrics.totalAsistentes.toLocaleString('es-AR')}</td>
-                    <td class="px-3 py-3 font-semibold">${metrics.totalProspectos.toLocaleString('es-AR')}</td>
                     <td class="px-3 py-3 font-extrabold text-emerald-700">${metrics.totalLeads.toLocaleString('es-AR')}</td>
                     <td class="px-3 py-3 font-semibold">${metrics.avgLeadsPerWeek.toFixed(1)}</td>
                   </tr>
@@ -6597,7 +7061,6 @@ function jumpToCalendarMonth(monthIdx) {
                   <td class="px-3 py-3">${tot.byAxis.POS.done}/${tot.byAxis.POS.planned}</td>
                   <td class="px-3 py-3">${tot.byAxis.RELAC.done}/${tot.byAxis.RELAC.planned}</td>
                   <td class="px-3 py-3">${tot.totalAsistentes.toLocaleString('es-AR')}</td>
-                  <td class="px-3 py-3">${tot.totalProspectos.toLocaleString('es-AR')}</td>
                   <td class="px-3 py-3 text-[#00C5BB]">${tot.totalLeads.toLocaleString('es-AR')}</td>
                   <td class="px-3 py-3">${tot.avgLeadsPerWeek.toFixed(1)}</td>
                 </tr>
@@ -6685,14 +7148,17 @@ function jumpToCalendarMonth(monthIdx) {
       const plans = {};
       const tasks = {};
       const otros = {};
+      const commercials = {};
       companies.forEach(c => {
         try {
           const pRaw = localStorage.getItem(STORAGE_KEYS.PLAN_PREFIX + c.id);
           const tRaw = localStorage.getItem(STORAGE_KEYS.TASKS_PREFIX + c.id);
           const oRaw = localStorage.getItem(STORAGE_KEYS.OTROS_PREFIX + c.id);
+          const cRaw = localStorage.getItem(STORAGE_KEYS.COMMERCIALS_PREFIX + c.id);
           if (pRaw) plans[c.id] = JSON.parse(pRaw);
           if (tRaw) tasks[c.id] = JSON.parse(tRaw);
           if (oRaw) otros[c.id] = JSON.parse(oRaw);
+          if (cRaw) commercials[c.id] = JSON.parse(cRaw);
         } catch (e) {}
       });
       return {
@@ -6702,7 +7168,8 @@ function jumpToCalendarMonth(monthIdx) {
         companies,
         plans,
         tasks,
-        otros
+        otros,
+        commercials
       };
     }
 
@@ -6733,6 +7200,13 @@ function jumpToCalendarMonth(monthIdx) {
         Object.keys(snapshot.otros).forEach(cid => {
           if (Array.isArray(snapshot.otros[cid])) {
             localStorage.setItem(STORAGE_KEYS.OTROS_PREFIX + cid, JSON.stringify(snapshot.otros[cid]));
+          }
+        });
+      }
+      if (snapshot.commercials && typeof snapshot.commercials === 'object') {
+        Object.keys(snapshot.commercials).forEach(cid => {
+          if (Array.isArray(snapshot.commercials[cid])) {
+            localStorage.setItem(STORAGE_KEYS.COMMERCIALS_PREFIX + cid, JSON.stringify(snapshot.commercials[cid]));
           }
         });
       }
@@ -6770,6 +7244,12 @@ function jumpToCalendarMonth(monthIdx) {
         state.otros = rawOtros ? JSON.parse(rawOtros) : (cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_OTROS)) : []);
       } catch (e) {
         state.otros = [];
+      }
+      try {
+        const rawCom = localStorage.getItem(STORAGE_KEYS.COMMERCIALS_PREFIX + cid);
+        state.commercials = rawCom ? JSON.parse(rawCom) : (cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_COMMERCIALS)) : []);
+      } catch (e) {
+        state.commercials = [];
       }
     }
 
@@ -7055,6 +7535,9 @@ function jumpToCalendarMonth(monthIdx) {
 
       const fOtro = document.getElementById('form-otro');
       if (fOtro) fOtro.addEventListener('submit', handleOtroSubmit);
+
+      const fEditTask = document.getElementById('form-edit-task');
+      if (fEditTask) fEditTask.addEventListener('submit', handleEditTaskSubmit);
 
       // Restaurar sesión activa si existe
       try {
