@@ -541,7 +541,23 @@
           </div>
 
           <!-- Filtros Consolidado Punto3 -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-white/15 text-slate-900">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 border-t border-white/15 text-slate-900">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-[#00C5BB] mb-1">Año</label>
+              <select id="p3-rep-year" onchange="renderPunto3ConsolidatedReport()" class="w-full px-3 py-2 rounded-xl bg-white text-xs font-bold outline-none">
+                <option value="2026">2026</option>
+                <option value="2027">2027</option>
+                <option value="2028">2028</option>
+                <option value="2029">2029</option>
+                <option value="2030">2030</option>
+                <option value="2031">2031</option>
+                <option value="2032">2032</option>
+                <option value="2033">2033</option>
+                <option value="2034">2034</option>
+                <option value="2035">2035</option>
+                <option value="ALL">Todos los Años</option>
+              </select>
+            </div>
             <div>
               <label class="block text-[10px] font-bold uppercase tracking-wider text-[#00C5BB] mb-1">Empresa / Cliente</label>
               <select id="p3-rep-company" onchange="renderPunto3ConsolidatedReport()" class="w-full px-3 py-2 rounded-xl bg-white text-xs font-bold outline-none">
@@ -702,7 +718,7 @@
             class="gp-tab-btn px-4 py-3 text-xs font-gp-title font-bold border-b-2 border-[#86dd30] text-[#86dd30] whitespace-nowrap flex items-center gap-1.5 transition"
           >
             <i data-lucide="map" class="w-3.5 h-3.5"></i>
-            <span>Hoja de Ruta 2027</span>
+            <span id="nav-tab-roadmap-label">Hoja de Ruta</span>
           </button>
           <button
             type="button"
@@ -741,6 +757,28 @@
             <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
             <span>Reporte</span>
           </button>
+
+          <!-- Selector Global de Año (2026 / 2027 / 2028 / 2029 / 2030) -->
+          <div class="ml-auto flex items-center gap-1.5 py-1.5 pl-2">
+            <span class="text-[10px] font-gp-title font-bold text-white/60 hidden sm:inline">Año:</span>
+            <select
+              id="global-year-select"
+              onchange="setGlobalSelectedYear(this.value)"
+              class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[#86dd30] font-gp-title text-xs font-extrabold outline-none border border-white/15 cursor-pointer"
+              title="Cambiar año de planificación (2026, 2027, 2028...)"
+            >
+              <option value="2026" class="text-slate-900">2026</option>
+              <option value="2027" class="text-slate-900">2027</option>
+              <option value="2028" class="text-slate-900">2028</option>
+              <option value="2029" class="text-slate-900">2029</option>
+              <option value="2030" class="text-slate-900">2030</option>
+              <option value="2031" class="text-slate-900">2031</option>
+              <option value="2032" class="text-slate-900">2032</option>
+              <option value="2033" class="text-slate-900">2033</option>
+              <option value="2034" class="text-slate-900">2034</option>
+              <option value="2035" class="text-slate-900">2035</option>
+            </select>
+          </div>
         </div>
       </nav>
     </header>
@@ -765,7 +803,7 @@
       <div id="gpnet-kpi-bar" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6 hide-on-share">
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
           <div>
-            <p class="text-[11px] font-gp-title font-bold text-slate-400">Total Acciones 2027</p>
+            <p id="kpi-total-label" class="text-[11px] font-gp-title font-bold text-slate-400">Total Acciones 2026</p>
             <p id="kpi-total" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-[#86dd30]/20 text-[#2d2a26] flex items-center justify-center">
@@ -807,6 +845,20 @@
         <!-- Barra de Filtros Hoja de Ruta -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
+            <!-- Filtro Año de Planificación -->
+            <select id="roadmap-filter-year" onchange="setGlobalSelectedYear(this.value)" class="px-3 py-2 rounded-xl border-2 border-[#2d2a26] text-sm bg-[#2d2a26] text-[#86dd30] font-gp-title font-extrabold outline-none cursor-pointer" title="Elegí el año de planificación (2026, 2027, 2028, 2029...)">
+              <option value="2026" class="bg-white text-slate-900">📅 Año 2026</option>
+              <option value="2027" selected class="bg-white text-slate-900">📅 Año 2027</option>
+              <option value="2028" class="bg-white text-slate-900">📅 Año 2028</option>
+              <option value="2029" class="bg-white text-slate-900">📅 Año 2029</option>
+              <option value="2030" class="bg-white text-slate-900">📅 Año 2030</option>
+              <option value="2031" class="bg-white text-slate-900">📅 Año 2031</option>
+              <option value="2032" class="bg-white text-slate-900">📅 Año 2032</option>
+              <option value="2033" class="bg-white text-slate-900">📅 Año 2033</option>
+              <option value="2034" class="bg-white text-slate-900">📅 Año 2034</option>
+              <option value="2035" class="bg-white text-slate-900">📅 Año 2035</option>
+            </select>
+
             <!-- Filtro País -->
             <select id="filter-country" onchange="renderRoadmap()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 font-medium outline-none focus:border-[#86dd30]">
               <option value="ALL">🌎 País: Chile &amp; México</option>
@@ -958,7 +1010,7 @@
         <!-- Cabecera Eventos & Campañas -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 class="font-gp-title text-lg font-extrabold text-[#2d2a26]">Gestor de Eventos &amp; Campañas 2027</h2>
+            <h2 class="font-gp-title text-lg font-extrabold text-[#2d2a26]">Gestor de Eventos &amp; Campañas</h2>
             <p class="text-sm text-slate-600">Creá y filtrá eventos o campañas por país (Chile / México), partner (Google, Datadog, Oracle), industria, canal B2B y pauta.</p>
           </div>
           <button
@@ -972,7 +1024,21 @@
         </div>
 
         <!-- Filtros específicos de Eventos y Campañas -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <select id="ev-filter-year" onchange="renderEventsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50">
+            <option value="ALL">📅 Año: Todos</option>
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+            <option value="2029">2029</option>
+            <option value="2030">2030</option>
+            <option value="2031">2031</option>
+            <option value="2032">2032</option>
+            <option value="2033">2033</option>
+            <option value="2034">2034</option>
+            <option value="2035">2035</option>
+          </select>
+
           <select id="ev-filter-country" onchange="renderEventsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
             <option value="ALL">País: Todos (CH &amp; MX)</option>
             <option value="CH">🇨🇱 Chile</option>
@@ -1010,7 +1076,7 @@
             <option value="Listo">Listo</option>
           </select>
 
-          <select id="ev-filter-commercial" onchange="renderEventsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 sm:col-span-2 lg:col-span-5">
+          <select id="ev-filter-commercial" onchange="renderEventsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 sm:col-span-2 lg:col-span-6">
             <option value="ALL">👤 Comercial / Responsable Cliente: Todos</option>
           </select>
         </div>
@@ -1060,6 +1126,15 @@
               title="Mes siguiente"
             >
               <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+
+            <button
+              type="button"
+              onclick="jumpCalendarToToday()"
+              class="px-3 py-2 rounded-xl bg-[#86dd30]/25 hover:bg-[#86dd30] text-[#2d2a26] font-gp-title text-xs font-extrabold transition"
+              title="Ir al mes actual de hoy"
+            >
+              Hoy
             </button>
 
             <!-- Filtro País del Calendario -->
@@ -1392,6 +1467,33 @@
               <p class="text-xs text-slate-500">Basado en el cronograma: hacé clic en cualquier bloque para abrir el desglose actividad por actividad, leads generados para CRM, asistencia y promedios.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="btn-toggle-yoy-compare"
+                onclick="toggleYoYComparisonPanel()"
+                class="px-3.5 py-2 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] font-gp-title text-xs font-extrabold inline-flex items-center gap-1.5 shadow-xs transition"
+                title="Comparar resultados de cierre entre dos años (ej: 2027 vs 2028)"
+              >
+                <i data-lucide="git-compare" class="w-3.5 h-3.5"></i>
+                <span>Comparar Años (YoY)</span>
+              </button>
+
+              <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs">
+                <span class="font-bold text-slate-500">Año:</span>
+                <select id="stats-filter-year" onchange="onReportYearChange(this.value)" class="bg-transparent font-extrabold text-[#2d2a26] outline-none">
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                  <option value="2028">2028</option>
+                  <option value="2029">2029</option>
+                  <option value="2030">2030</option>
+                  <option value="2031">2031</option>
+                  <option value="2032">2032</option>
+                  <option value="2033">2033</option>
+                  <option value="2034">2034</option>
+                  <option value="2035">2035</option>
+                  <option value="ALL">Todos</option>
+                </select>
+              </div>
               <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs">
                 <span class="font-bold text-slate-500">Desde:</span>
                 <select id="stats-month-from" onchange="renderStatsTab()" class="bg-transparent font-extrabold text-[#2d2a26] outline-none"></select>
@@ -1418,6 +1520,59 @@
                 <option value="ALL">👤 Comercial: Todos</option>
               </select>
             </div>
+          </div>
+
+          <!-- Panel Comparativa Interanual (Año A vs Año B) para cierre de año -->
+          <div id="report-yoy-panel" class="hidden rounded-2xl bg-[#2d2a26] text-white p-5 border-2 border-[#86dd30] space-y-4 shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/15">
+              <div>
+                <span class="text-[10px] font-gp-title text-[#86dd30] font-extrabold tracking-widest">CIERRE ANUAL · BENCHMARK INTERANUAL</span>
+                <h3 class="font-gp-title text-base font-extrabold mt-0.5">Comparativa de Resultados: Año Base vs. Año Comparado</h3>
+                <p class="text-xs text-white/70">Compará actividades realizadas, leads generados, asistencia, promedios semanales y variación (%) entre dos años.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-slate-900">
+                <div class="flex items-center gap-1.5 bg-white rounded-xl px-3 py-1.5 text-xs">
+                  <span class="font-bold text-slate-500">Año Base:</span>
+                  <select id="yoy-year-a" onchange="renderYoYComparison()" class="font-extrabold text-[#2d2a26] outline-none">
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                  <option value="2028">2028</option>
+                  <option value="2029">2029</option>
+                  <option value="2030">2030</option>
+                  <option value="2031">2031</option>
+                  <option value="2032">2032</option>
+                  <option value="2033">2033</option>
+                  <option value="2034">2034</option>
+                  <option value="2035">2035</option>
+                  </select>
+                </div>
+                <span class="text-xs font-extrabold text-[#86dd30]">VS</span>
+                <div class="flex items-center gap-1.5 bg-white rounded-xl px-3 py-1.5 text-xs">
+                  <span class="font-bold text-slate-500">Año Comparado:</span>
+                  <select id="yoy-year-b" onchange="renderYoYComparison()" class="font-extrabold text-[#2d2a26] outline-none">
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                  <option value="2028">2028</option>
+                  <option value="2029">2029</option>
+                  <option value="2030">2030</option>
+                  <option value="2031">2031</option>
+                  <option value="2032">2032</option>
+                  <option value="2033">2033</option>
+                  <option value="2034">2034</option>
+                  <option value="2035">2035</option>
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  onclick="toggleYoYComparisonPanel(false)"
+                  class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold"
+                >
+                  Cerrar
+                </button>
+              </div>
+            </div>
+
+            <div id="report-yoy-content" class="space-y-4"></div>
           </div>
 
           <!-- Tarjetas Desplegables: Actividades Realizadas vs Planificadas por Tipo/Eje -->
@@ -1502,164 +1657,252 @@
   </section>
 
   <!-- ========================================================================
-       MODAL: CREAR / EDITAR EVENTO O CAMPAÑA (GPNET)
+       MODAL: CREAR / EDITAR EVENTO O CAMPAÑA (DISEÑO PREMIUM + SECUENCIA DE TOQUES)
        ======================================================================== -->
-  <div id="modal-activity" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 font-gp-body">
-      <div class="bg-[#2d2a26] text-white px-6 py-4 flex items-center justify-between">
-        <div>
-          <span class="text-[10px] font-gp-title text-[#86dd30] font-bold">Planificación 2027</span>
-          <h3 id="modal-activity-heading" class="font-gp-title text-base font-extrabold">Crear Evento / Campaña</h3>
+  <div id="modal-activity" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-[28px] max-w-3xl w-full shadow-2xl border border-slate-200/90 overflow-hidden my-6 font-gp-body">
+      <!-- Header Ejecutivo con Barra de Marca -->
+      <div class="bg-[#2d2a26] text-white px-6 sm:px-7 py-5 flex items-center justify-between gap-4 border-b-4 border-[#86dd30]">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-[#86dd30]/15 border border-[#86dd30]/40 text-[#86dd30] flex items-center justify-center shrink-0">
+            <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-gp-title text-[#86dd30] font-extrabold tracking-widest">PLANIFICACIÓN MULTIANUAL</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-white/30"></span>
+              <span class="text-[11px] text-white/70 font-medium">Cronograma &amp; Secuencia Multicanal</span>
+            </div>
+            <h3 id="modal-activity-heading" class="font-gp-title text-lg font-extrabold tracking-tight mt-0.5">Crear Evento / Campaña</h3>
+          </div>
         </div>
-        <button type="button" onclick="closeActivityModal()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+        <button
+          type="button"
+          onclick="closeActivityModal()"
+          class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition"
+          title="Cerrar ventana"
+        >
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <form id="form-activity" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+      <form id="form-activity" class="p-6 sm:p-7 space-y-6 max-h-[82vh] overflow-y-auto bg-slate-50/40">
         <input type="hidden" id="act-id" />
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Nombre del Evento o Campaña *</label>
-            <input
-              id="act-title"
-              type="text"
-              placeholder="Ej: Tech Talk Observabilidad Financiera"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
-              required
-            />
-          </div>
-
-          <!-- País -->
-          <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">País *</label>
-            <select id="act-country" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
-              <option value="CH">🇨🇱 Chile (CH)</option>
-              <option value="MX">🇲🇽 México (MX)</option>
-              <option value="AMBOS">🌎 Ambos (CH &amp; MX)</option>
-            </select>
-          </div>
-
-          <!-- Partner (Colores oficiales: GPNET Cross, Cloud, GWS, Datadog, Oracle) -->
-          <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Partner / Marca *</label>
-            <select id="act-partner" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
-              <option value="GPNET Cross">GPNET Cross (Verde)</option>
-              <option value="Cloud">Cloud (Amarillo)</option>
-              <option value="GWS">GWS (Azul)</option>
-              <option value="Datadog">Datadog (Violeta)</option>
-              <option value="Oracle">Oracle (Rojo)</option>
-              <option value="Interno">Interno / Comms</option>
-            </select>
-          </div>
-
-          <!-- Formato -->
-          <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Formato *</label>
-            <select id="act-kind" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
-              <option value="Evento">Evento</option>
-              <option value="Campaña">Campaña</option>
-              <option value="Acción Interna">Acción Interna / Proceso</option>
-            </select>
-          </div>
-
-          <!-- Tipo de Industria / Vertical -->
-          <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Tipo de Industria / Vertical *</label>
-            <select id="act-industry" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
-              <option value="Cross / Multi-industria">Cross / Multi-industria</option>
-              <option value="Servicios Financieros y Seguros">Servicios Financieros y Seguros</option>
-              <option value="Retail & eCommerce">Retail &amp; eCommerce</option>
-              <option value="Sector Público">Sector Público</option>
-              <option value="Digital Natives">Digital Natives</option>
-              <option value="Transporte y Logística">Transporte y Logística</option>
-              <option value="Minería & Energía">Minería &amp; Energía</option>
-              <option value="Salud">Salud</option>
-              <option value="Telecom & TIC">Telecom &amp; TIC</option>
-            </select>
-          </div>
-
-          <!-- Canal Principal (Selección múltiple) -->
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Canal Principal <span class="text-slate-400 font-normal">(Podés seleccionar más de uno)</span> *</label>
-            <div id="act-channels-group" class="flex flex-wrap gap-2">
-              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-[#86dd30] text-xs font-semibold cursor-pointer">
-                <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="LinkedIn" />
-                <span>LinkedIn</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-[#86dd30] text-xs font-semibold cursor-pointer">
-                <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="Emailing / Outbound" />
-                <span>Emailing / Outbound</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-[#86dd30] text-xs font-semibold cursor-pointer">
-                <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="Evento Presencial" />
-                <span>Evento Presencial</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-[#86dd30] text-xs font-semibold cursor-pointer">
-                <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="Webinar Online" />
-                <span>Webinar Online</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-[#86dd30] text-xs font-semibold cursor-pointer">
-                <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="Telemarketing" />
-                <span>Telemarketing</span>
-              </label>
+        <!-- SECCIÓN 1: IDENTIFICACIÓN Y SEGMENTACIÓN -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-4">
+          <div class="flex items-center gap-2 pb-2.5 border-b border-slate-100">
+            <span class="w-6 h-6 rounded-lg bg-[#2d2a26] text-[#86dd30] font-gp-title text-xs font-extrabold flex items-center justify-center">1</span>
+            <div>
+              <h4 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Información General &amp; Posicionamiento</h4>
+              <p class="text-[11px] text-slate-400">Definí el nombre, mercado, partner y vertical de negocio</p>
             </div>
           </div>
 
-          <!-- Inversión en Pauta (Opcional) -->
-          <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Inversión en Pauta <span class="text-slate-400 font-normal">(Opcional)</span></label>
-            <select id="act-paid" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
-              <option value="No especificado">No especificado / Opcional</option>
-              <option value="Con Pauta">Con Pauta Publicitaria</option>
-              <option value="Orgánico">Orgánico / Sin Pauta</option>
-            </select>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+            <div class="sm:col-span-12">
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Nombre del Evento o Campaña *</label>
+              <input
+                id="act-title"
+                type="text"
+                placeholder="Ej: Tech Talk Observabilidad Financiera · Q2"
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm font-semibold text-[#2d2a26] outline-none focus:border-[#86dd30] focus:ring-2 focus:ring-[#86dd30]/20 transition"
+                required
+              />
+            </div>
+
+            <!-- País -->
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">País / Mercado *</label>
+              <select id="act-country" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none focus:border-[#86dd30] transition">
+                <option value="CH">🇨🇱 Chile (CH)</option>
+                <option value="MX">🇲🇽 México (MX)</option>
+                <option value="AMBOS">🌎 Ambos (CH &amp; MX)</option>
+              </select>
+            </div>
+
+            <!-- Partner (Colores oficiales) -->
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Partner / Marca *</label>
+              <select id="act-partner" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none focus:border-[#86dd30] transition">
+                <option value="GPNET Cross">🟢 GPNET Cross</option>
+                <option value="Cloud">🟡 Cloud</option>
+                <option value="GWS">🔵 GWS</option>
+                <option value="Datadog">🟣 Datadog</option>
+                <option value="Oracle">🔴 Oracle</option>
+                <option value="Interno">⚪ Interno / Comms</option>
+              </select>
+            </div>
+
+            <!-- Formato -->
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Formato *</label>
+              <select id="act-kind" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none focus:border-[#86dd30] transition">
+                <option value="Evento">Evento</option>
+                <option value="Campaña">Campaña</option>
+                <option value="Acción Interna">Acción Interna / Proceso</option>
+              </select>
+            </div>
+
+            <!-- Eje Hoja de Ruta -->
+            <div class="sm:col-span-6">
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Eje Hoja de Ruta *</label>
+              <select id="act-axis" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white outline-none focus:border-[#86dd30] transition">
+                <option value="GD">GD · Generación de Demanda</option>
+                <option value="POS">POS · Posicionamiento</option>
+                <option value="RELAC">RELAC · Relacionamiento</option>
+                <option value="TRANSV">Transversal / Comms / Interno</option>
+              </select>
+            </div>
+
+            <!-- Tipo de Industria / Vertical -->
+            <div class="sm:col-span-6">
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Industria / Vertical *</label>
+              <select id="act-industry" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white outline-none focus:border-[#86dd30] transition">
+                <option value="Cross / Multi-industria">Cross / Multi-industria</option>
+                <option value="Servicios Financieros y Seguros">Servicios Financieros y Seguros</option>
+                <option value="Retail & eCommerce">Retail &amp; eCommerce</option>
+                <option value="Sector Público">Sector Público</option>
+                <option value="Digital Natives">Digital Natives</option>
+                <option value="Transporte y Logística">Transporte y Logística</option>
+                <option value="Minería & Energía">Minería &amp; Energía</option>
+                <option value="Salud">Salud</option>
+                <option value="Telecom & TIC">Telecom &amp; TIC</option>
+              </select>
+            </div>
+
+            <!-- Inversión en Pauta (Opcional) -->
+            <div class="sm:col-span-6">
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Inversión en Pauta <span class="text-slate-400 font-normal">(Opcional)</span></label>
+              <select id="act-paid" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30] transition">
+                <option value="No especificado">No especificado / Opcional</option>
+                <option value="Con Pauta">Con Pauta Publicitaria</option>
+                <option value="Orgánico">Orgánico / Sin Pauta</option>
+              </select>
+            </div>
+
+            <!-- Estado General -->
+            <div class="sm:col-span-6">
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Estado General</label>
+              <select id="act-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none focus:border-[#86dd30] transition">
+                <option value="Pendiente">🟡 Pendiente</option>
+                <option value="En Proceso">🔵 En Proceso</option>
+                <option value="Listo">🟢 Listo</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN 2: CRONOGRAMA Y SECUENCIA DE TOQUES (EDICIÓN VISUAL COMPLETA) -->
+        <div class="bg-white rounded-2xl p-5 border-2 border-slate-200/90 shadow-2xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-[#2d2a26] text-[#86dd30] font-gp-title text-xs font-extrabold flex items-center justify-center">2</span>
+              <div>
+                <h4 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Cronograma &amp; Secuencia de Toques</h4>
+                <p class="text-[11px] text-slate-400">Configurá el Toque 1 y agregá, editá, reordená o duplicá los próximos toques en otros días</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="addActivityTouchRow()"
+                class="px-3.5 py-2 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] font-gp-title text-[11px] font-bold inline-flex items-center gap-1.5 shadow-xs transition"
+              >
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                <span>+ Agregar Próximo Toque</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Eje Hoja de Ruta -->
-          <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Eje Hoja de Ruta *</label>
-            <select id="act-axis" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
-              <option value="GD">GD · Generación de Demanda</option>
-              <option value="POS">POS · Posicionamiento</option>
-              <option value="RELAC">RELAC · Relacionamiento</option>
-              <option value="TRANSV">Transversal / Comms / Interno</option>
-            </select>
+          <!-- Tarjeta Destacada: Toque 1 / Fecha Principal -->
+          <div class="rounded-2xl bg-gradient-to-br from-[#86dd30]/15 via-white to-slate-50 border-2 border-[#86dd30]/60 p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-[#2d2a26] text-[#86dd30] font-gp-title text-[11px] font-extrabold">TOQUE 1 · INICIAL</span>
+                <span class="text-xs font-bold text-[#2d2a26]">Fecha Principal en Hoja de Ruta y Calendario</span>
+              </div>
+              <button
+                type="button"
+                onclick="duplicateTouchFromBase()"
+                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-[#86dd30] text-[11px] font-bold text-[#2d2a26] inline-flex items-center gap-1 transition"
+                title="Crear Toque 2 sumando 4 días automáticamente"
+              >
+                <i data-lucide="copy-plus" class="w-3 h-3 text-[#5ea31d]"></i>
+                <span>+ Toque siguiente (+4 días)</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-gp-title font-bold text-[#2d2a26] mb-1">Fecha Toque 1 *</label>
+                <input
+                  id="act-date"
+                  type="date"
+                  min="2025-01-01"
+                  max="2035-12-31"
+                  value="2027-03-18"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-[#2d2a26] outline-none focus:border-[#86dd30]"
+                  required
+                />
+              </div>
+
+              <div class="sm:col-span-8">
+                <label class="block text-[11px] font-gp-title font-bold text-[#2d2a26] mb-1">Canales Toque 1 <span class="text-slate-400 font-normal">(Podés marcar varios)</span> *</label>
+                <div id="act-channels-group" class="flex flex-wrap gap-1.5">
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-[#86dd30] text-xs font-semibold cursor-pointer shadow-2xs">
+                    <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="LinkedIn" />
+                    <span>LinkedIn</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-[#86dd30] text-xs font-semibold cursor-pointer shadow-2xs">
+                    <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="Emailing / Outbound" />
+                    <span>Emailing</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-[#86dd30] text-xs font-semibold cursor-pointer shadow-2xs">
+                    <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="Evento Presencial" />
+                    <span>Presencial</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-[#86dd30] text-xs font-semibold cursor-pointer shadow-2xs">
+                    <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="Webinar Online" />
+                    <span>Webinar</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-[#86dd30] text-xs font-semibold cursor-pointer shadow-2xs">
+                    <input type="checkbox" class="act-channel-cb rounded border-slate-300" value="Telemarketing" />
+                    <span>Telemarketing</span>
+                  </label>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <!-- Fecha Principal / Toque 1 en 2027 -->
-          <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Fecha Principal / Toque 1 *</label>
-            <input
-              id="act-date"
-              type="date"
-              min="2026-01-01"
-              max="2028-12-31"
-              value="2027-03-18"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
-              required
-            />
+          <!-- Lista Visual de Próximos Toques (Toque 2, Toque 3, Toque 4...) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-gp-title font-bold text-slate-500">Próximos Toques / Envíos Programados</span>
+              <span id="act-touches-counter" class="px-2 py-0.5 rounded-full bg-slate-100 font-bold text-slate-600">Solo 1 toque</span>
+            </div>
+            <div id="act-touches-list" class="space-y-2.5"></div>
           </div>
+        </div>
 
-          <!-- Estado -->
-          <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Estado</label>
-            <select id="act-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
-              <option value="Pendiente">Pendiente</option>
-              <option value="En Proceso">En Proceso</option>
-              <option value="Listo">Listo</option>
-            </select>
+        <!-- SECCIÓN 3: EQUIPO RESPONSABLE, COMERCIAL Y NOTAS -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-4">
+          <div class="flex items-center gap-2 pb-2.5 border-b border-slate-100">
+            <span class="w-6 h-6 rounded-lg bg-[#2d2a26] text-[#86dd30] font-gp-title text-xs font-extrabold flex items-center justify-center">3</span>
+            <div>
+              <h4 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Equipo Responsable &amp; Observaciones</h4>
+              <p class="text-[11px] text-slate-400">Asigná responsables internos, comercial del cliente y detalles operativos</p>
+            </div>
           </div>
 
           <!-- Responsables (Múltiples o Todos) -->
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Responsables <span class="text-slate-400 font-normal">(Elegí "Todos" o marcá los responsables)</span> *</label>
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Responsables Equipo <span class="text-slate-400 font-normal">(Elegí "Todos" o marcá los responsables)</span> *</label>
             <div id="act-owners-checkboxes" class="flex flex-wrap items-center gap-2"></div>
           </div>
 
           <!-- Comercial / Responsable GPNET (Opcional) -->
-          <div class="sm:col-span-2 rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <label for="act-commercial" class="text-xs font-gp-title font-bold text-[#2d2a26]">
                 Comercial / Responsable Cliente <span class="text-slate-400 font-normal">(Opcional)</span>
@@ -1669,8 +1912,8 @@
                 onclick="toggleQuickAddCommercialBox()"
                 class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#86dd30] text-[11px] font-bold text-[#2d2a26] inline-flex items-center gap-1 transition"
               >
-                <i data-lucide="user-plus" class="w-3.5 h-3.5 text-[#5ea31d]"></i>
-                <span>+ Agregar nuevo comercial</span>
+                <i data-lucide="user-cog" class="w-3.5 h-3.5 text-[#5ea31d]"></i>
+                <span>Agregar / Eliminar comercial</span>
               </button>
             </div>
 
@@ -1678,75 +1921,66 @@
               <option value="">— Sin comercial asignado (Opcional) —</option>
             </select>
 
-            <!-- Mini formulario inline para agregar un nuevo comercial/responsable -->
-            <div id="quick-add-commercial-box" class="hidden pt-2 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-              <input
-                id="new-commercial-name"
-                type="text"
-                placeholder="Nombre y apellido del comercial..."
-                class="sm:col-span-6 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-[#86dd30]"
-              />
-              <select id="new-commercial-country" class="sm:col-span-3 px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-                <option value="CH">🇨🇱 Chile</option>
-                <option value="MX">🇲🇽 México</option>
-                <option value="AMBOS">🌎 Regional</option>
-              </select>
-              <button
-                type="button"
-                onclick="saveNewCommercialInline()"
-                class="sm:col-span-3 py-2 px-3 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] text-xs font-bold transition"
-              >
-                Guardar Comercial
-              </button>
-            </div>
-          </div>
-
-          <!-- Secuencia de Toques / Envíos en Distintos Días (3 toques o más) -->
-          <div class="sm:col-span-2 rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p class="text-xs font-gp-title font-bold text-[#2d2a26]">Secuencia de Toques / Repeticiones en otros días <span class="text-slate-400 font-normal">(Opcional · ej: Toque 2 email, Toque 3 LinkedIn)</span></p>
-                <p class="text-[11px] text-slate-500">Cada toque adicional que agregues también se mostrará en su fecha correspondiente del Calendario Mensual.</p>
+            <!-- Panel inline para agregar o eliminar comerciales -->
+            <div id="quick-add-commercial-box" class="hidden pt-2.5 border-t border-slate-200/80 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                <input
+                  id="new-commercial-name"
+                  type="text"
+                  placeholder="Nombre y apellido del nuevo comercial..."
+                  class="sm:col-span-6 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-[#86dd30]"
+                />
+                <select id="new-commercial-country" class="sm:col-span-3 px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                  <option value="CH">🇨🇱 Chile</option>
+                  <option value="MX">🇲🇽 México</option>
+                  <option value="AMBOS">🌎 Regional</option>
+                </select>
+                <button
+                  type="button"
+                  onclick="saveNewCommercialInline()"
+                  class="sm:col-span-3 py-2 px-3 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] text-xs font-bold transition"
+                >
+                  + Agregar
+                </button>
               </div>
-              <button
-                type="button"
-                onclick="addActivityTouchRow()"
-                class="px-3 py-1.5 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] font-gp-title text-[11px] font-bold inline-flex items-center gap-1 transition"
-              >
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                <span>+ Agregar Toque</span>
-              </button>
+
+              <div class="space-y-1.5">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Comerciales cargados (tocá la × para eliminar si alguno se baja):</p>
+                <div id="manage-commercials-chips" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
+              </div>
             </div>
-            <div id="act-touches-list" class="space-y-2"></div>
           </div>
 
           <!-- Notas / Comentarios -->
-          <div class="sm:col-span-2">
+          <div>
             <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Observaciones / Comentarios</label>
             <textarea
               id="act-notes"
               rows="2"
               placeholder="Objetivo, cuentas target, requerimientos de speakers o piezas..."
-              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
             ></textarea>
           </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+        <!-- Footer de Acciones -->
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             id="btn-delete-activity"
             onclick="deleteCurrentActivity()"
-            class="hidden px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition"
+            class="hidden px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold inline-flex items-center gap-1.5 transition"
           >
-            Eliminar Actividad
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Eliminar Actividad</span>
           </button>
-          <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="closeActivityModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
+          <div class="flex items-center gap-2.5 ml-auto">
+            <button type="button" onclick="closeActivityModal()" class="px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
               Cancelar
             </button>
-            <button type="submit" class="px-6 py-2.5 rounded-full bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-extrabold shadow-md transition">
-              Guardar en Plan 2027
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-gp-title text-xs font-extrabold shadow-md inline-flex items-center gap-1.5 transition">
+              <i data-lucide="check" class="w-4 h-4 stroke-[2.5]"></i>
+              <span>Guardar Actividad</span>
             </button>
           </div>
         </div>
@@ -2714,7 +2948,16 @@
       { id: 'com-mx-5', name: 'Antonio Chávez', country: 'MX' }
     ];
 
-    // Estado en memoria
+    // Estado en memoria (Multi-Año: 2026 a 2035 + cualquier año cargado en actividades)
+    const AVAILABLE_YEARS = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
+
+    function getDefaultPlanningYear() {
+      const now = new Date();
+      // En diciembre se planifica el año entrante (ej: en dic 2026 -> 2027), pero 2026 sigue disponible en el filtro
+      if (now.getMonth() === 11) return now.getFullYear() + 1;
+      return now.getFullYear() >= 2026 ? now.getFullYear() : 2027;
+    }
+
     let state = {
       currentUser: null,
       companies: [],
@@ -2723,10 +2966,12 @@
       tasks: [],
       otros: [],
       commercials: [],
+      selectedYear: getDefaultPlanningYear(),
       roadmapMode: 'quarters',    // 'quarters' | 'matrix'
       roadmapHorizon: 12,         // 3 | 6 | 9 | 12 meses
       roadmapStartMonth: 0,       // 0..11 mes de inicio del horizonte
-      calendarMonth: 0,           // 0 = Enero ... 11 = Diciembre
+      calendarYear: new Date().getFullYear() >= 2026 ? new Date().getFullYear() : 2026,
+      calendarMonth: new Date().getMonth(), // Arranca en el mes actual (Diciembre 2026) para ver la fecha de hoy
       calendarCountry: 'ALL',
       taskOwnerFilter: 'ALL',
       showCompletedTasks: false,
@@ -3674,6 +3919,8 @@
       updateAdminButtonsVisibility();
       syncUserSelectsAndFilters();
       loadPlanData(state.activeCompanyId);
+      const stYr = document.getElementById('stats-filter-year');
+      if (stYr) stYr.value = String(state.selectedYear || 2026);
       initMonthSelector();
       renderAllGPNET();
       refreshIcons();
@@ -4290,12 +4537,43 @@
       return '🌎 CH & MX';
     }
 
+    function getYearFromDate(dateStr) {
+      if (!dateStr) return state.selectedYear || 2026;
+      const parts = dateStr.split('-');
+      const y = parseInt(parts[0], 10);
+      return isNaN(y) ? (state.selectedYear || 2026) : y;
+    }
+
     function getMonthFromDate(dateStr) {
       if (!dateStr) return 0;
       const parts = dateStr.split('-');
       if (parts.length < 2) return 0;
       const m = parseInt(parts[1], 10) - 1;
       return isNaN(m) ? 0 : Math.max(0, Math.min(11, m));
+    }
+
+    function jumpCalendarToToday() {
+      const now = new Date();
+      state.calendarYear = now.getFullYear() >= 2026 ? now.getFullYear() : 2026;
+      state.calendarMonth = now.getMonth();
+      initMonthSelector();
+      renderCalendar();
+      showToast('Calendario ubicado en el mes actual (' + MONTHS_ES[state.calendarMonth] + ' ' + state.calendarYear + ')');
+    }
+
+    function setGlobalSelectedYear(yearVal) {
+      const y = parseInt(yearVal, 10);
+      if (isNaN(y)) return;
+      state.selectedYear = y;
+      state.calendarYear = y;
+      const gSel = document.getElementById('global-year-select');
+      if (gSel) gSel.value = String(y);
+      const rmSel = document.getElementById('roadmap-filter-year');
+      if (rmSel) rmSel.value = String(y);
+      const stYearSel = document.getElementById('stats-filter-year');
+      if (stYearSel) stYearSel.value = String(y);
+      initMonthSelector();
+      renderAllGPNET();
     }
 
     function formatShortDate(dateStr) {
@@ -4324,10 +4602,21 @@
     }
 
     function updateKpis() {
-      const total = state.activities.length;
-      const chCount = state.activities.filter(a => a.country === 'CH' || a.country === 'AMBOS').length;
-      const mxCount = state.activities.filter(a => a.country === 'MX' || a.country === 'AMBOS').length;
+      const yr = state.selectedYear || 2026;
+      const yearActs = state.activities.filter(a => getYearFromDate(a.date) === yr);
+      const total = yearActs.length;
+      const chCount = yearActs.filter(a => a.country === 'CH' || a.country === 'AMBOS').length;
+      const mxCount = yearActs.filter(a => a.country === 'MX' || a.country === 'AMBOS').length;
       const pendingTasks = state.tasks.filter(t => t.status !== 'Listo' && isEventAutoTaskVisibleNow(t)).length;
+
+      const elTotalLbl = document.getElementById('kpi-total-label');
+      const navRmLbl = document.getElementById('nav-tab-roadmap-label');
+      const gYearSel = document.getElementById('global-year-select');
+      const rmYearSel = document.getElementById('roadmap-filter-year');
+      if (elTotalLbl) elTotalLbl.textContent = `Total Acciones ${yr}`;
+      if (navRmLbl) navRmLbl.textContent = `Hoja de Ruta ${yr}`;
+      if (gYearSel) gYearSel.value = String(yr);
+      if (rmYearSel) rmYearSel.value = String(yr);
 
       const elTotal = document.getElementById('kpi-total');
       const elCh = document.getElementById('kpi-ch');
@@ -4415,20 +4704,23 @@
     }
 
     function getHorizonSummaryTitle() {
+      const yr = state.selectedYear || 2026;
       const months = getActiveHorizonMonths();
-      if (state.roadmapHorizon === 12) return 'Planning Anual 2027 (12 Meses · Ene–Dic)';
+      if (state.roadmapHorizon === 12) return `Planning Anual ${yr} (12 Meses · Ene–Dic)`;
       const firstName = MONTHS_ES[months[0]];
       const lastName = MONTHS_ES[months[months.length - 1]];
-      return `Planning ${state.roadmapHorizon} Meses (${firstName} – ${lastName} 2027)`;
+      return `Planning ${state.roadmapHorizon} Meses (${firstName} – ${lastName} ${yr})`;
     }
 
     function getFilteredRoadmapActivities() {
+      const yr = state.selectedYear || 2026;
       const country = document.getElementById('filter-country')?.value || 'ALL';
       const partner = document.getElementById('filter-partner')?.value || 'ALL';
       const axis = document.getElementById('filter-axis')?.value || 'ALL';
       const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
 
       return state.activities
+        .filter(a => getYearFromDate(a.date) === yr)
         .filter(a => matchesCountryFilter(a.country, country))
         .filter(a => partner === 'ALL' || a.partner === partner || (partner === 'GWS' && a.partner === 'Google'))
         .filter(a => axis === 'ALL' || a.axis === axis)
@@ -4470,7 +4762,7 @@
           <div class="mb-6 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="bg-[#2d2a26] text-white px-5 py-3 flex items-center justify-between">
               <h3 class="font-gp-title text-xs font-extrabold text-[#86dd30]">${q.label}</h3>
-              <span class="text-[11px] text-white/60">2027</span>
+              <span class="text-[11px] text-white/60">${state.selectedYear || 2026}</span>
             </div>
             <div class="grid grid-cols-1 ${q.months.length === 3 ? 'lg:grid-cols-3' : q.months.length === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-1'} divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
               ${q.months.map(mIdx => {
@@ -4515,7 +4807,7 @@
 
                     <button
                       type="button"
-                      onclick="openActivityModal(null, '2027-${String(mIdx + 1).padStart(2, '0')}-15')"
+                      onclick="openActivityModal(null, '${state.selectedYear || 2026}-${String(mIdx + 1).padStart(2, '0')}-15')"
                       class="mt-3 w-full py-1.5 rounded-xl border border-dashed border-slate-300 hover:border-[#86dd30] hover:bg-[#86dd30]/10 text-[11px] font-semibold text-slate-500 hover:text-[#2d2a26] transition"
                     >
                       + Agregar en ${MONTHS_ES[mIdx]}
@@ -4614,7 +4906,7 @@
             return `
               <div class="border border-slate-200 rounded-2xl p-3.5 print-break-avoid">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2.5">
-                  <h2 class="text-sm font-extrabold text-slate-900">${MONTHS_ES[mIdx]} 2027</h2>
+                  <h2 class="text-sm font-extrabold text-slate-900">${MONTHS_ES[mIdx]} ${state.selectedYear || 2026}</h2>
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${mActs.length}</span>
                 </div>
                 ${mActs.length === 0 ? `
@@ -4776,9 +5068,9 @@
     }
 
 function jumpToCalendarMonth(monthIdx) {
+      state.calendarYear = state.selectedYear || 2026;
       state.calendarMonth = monthIdx;
-      const sel = document.getElementById('cal-month-select');
-      if (sel) sel.value = String(monthIdx);
+      initMonthSelector();
       renderCalendar();
       switchGpnetTab('calendar');
     }
@@ -4797,7 +5089,9 @@ function jumpToCalendarMonth(monthIdx) {
       const fPaid = document.getElementById('ev-filter-paid')?.value || 'ALL';
       const fStatus = document.getElementById('ev-filter-status')?.value || 'ALL';
 
+      const fEvYear = document.getElementById('ev-filter-year')?.value || 'ALL';
       const filtered = state.activities
+        .filter(a => fEvYear === 'ALL' || String(getYearFromDate(a.date)) === fEvYear)
         .filter(a => matchesCountryFilter(a.country, fCountry))
         .filter(a => fPartner === 'ALL' || a.partner === fPartner || (fPartner === 'GWS' && a.partner === 'Google'))
         .filter(a => fKind === 'ALL' || a.kind === fKind)
@@ -4928,7 +5222,7 @@ function jumpToCalendarMonth(monthIdx) {
             onclick="scheduleRadarEvent(${idx})"
             class="shrink-0 px-3.5 py-2 rounded-full bg-[#2d2a26] hover:bg-[#86dd30] text-white hover:text-[#2d2a26] font-gp-title text-[11px] font-bold transition"
           >
-            + Agendar en 2027
+            + Agendar en Plan
           </button>
         </div>
       `).join('');
@@ -4963,42 +5257,137 @@ function jumpToCalendarMonth(monthIdx) {
     // ========================================================================
     // CREAR / EDITAR / ELIMINAR ACTIVIDAD (MODAL)
     // ========================================================================
+    function addDaysToIso(isoStr, daysToAdd) {
+      if (!isoStr || typeof isoStr !== 'string') return '2027-03-18';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      const dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10) + daysToAdd);
+      const yy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    function duplicateTouchFromBase() {
+      const list = document.getElementById('act-touches-list');
+      const rows = list ? list.querySelectorAll('.act-touch-row') : [];
+      const lastDate = rows.length > 0
+        ? (rows[rows.length - 1].querySelector('.act-touch-date')?.value || document.getElementById('act-date')?.value)
+        : document.getElementById('act-date')?.value;
+      const nextDate = addDaysToIso(lastDate, 4);
+      const defaultChan = rows.length % 2 === 0 ? 'Emailing / Outbound' : 'LinkedIn';
+      addActivityTouchRow({ date: nextDate, channel: defaultChan, status: 'Pendiente', note: '' });
+    }
+
+    function moveActivityTouchRow(btn, dir) {
+      const row = btn.closest('.act-touch-row');
+      const list = document.getElementById('act-touches-list');
+      if (!row || !list) return;
+      if (dir === -1 && row.previousElementSibling) {
+        list.insertBefore(row, row.previousElementSibling);
+      } else if (dir === 1 && row.nextElementSibling) {
+        list.insertBefore(row.nextElementSibling, row);
+      }
+      renumberActivityTouchRows();
+    }
+
+    function duplicateSpecificTouchRow(btn) {
+      const row = btn.closest('.act-touch-row');
+      if (!row) return;
+      const dateVal = row.querySelector('.act-touch-date')?.value || '2027-03-18';
+      const chanVal = row.querySelector('.act-touch-channel')?.value || 'Emailing / Outbound';
+      const noteVal = row.querySelector('.act-touch-note')?.value || '';
+      addActivityTouchRow({
+        date: addDaysToIso(dateVal, 4),
+        channel: chanVal,
+        status: 'Pendiente',
+        note: noteVal
+      });
+    }
+
     function addActivityTouchRow(touchData = null) {
       const list = document.getElementById('act-touches-list');
       if (!list) return;
       const idx = list.children.length + 2;
       const row = document.createElement('div');
-      row.className = 'act-touch-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200';
-      const baseDate = document.getElementById('act-date')?.value || '2027-03-18';
-      const tDate = (touchData && touchData.date) ? touchData.date : baseDate;
+      row.className = 'act-touch-row rounded-2xl bg-slate-50/90 hover:bg-white border border-slate-200 hover:border-[#86dd30] p-3.5 transition space-y-2.5 shadow-2xs';
+
+      const existingRows = list.querySelectorAll('.act-touch-row');
+      const prevDate = existingRows.length > 0
+        ? (existingRows[existingRows.length - 1].querySelector('.act-touch-date')?.value || document.getElementById('act-date')?.value || '2027-03-18')
+        : (document.getElementById('act-date')?.value || '2027-03-18');
+
+      const tDate = (touchData && touchData.date) ? touchData.date : addDaysToIso(prevDate, 4);
       const tChan = (touchData && touchData.channel) ? touchData.channel : 'Emailing / Outbound';
+      const tStatus = (touchData && touchData.status) ? touchData.status : 'Pendiente';
       const tNote = (touchData && touchData.note) ? touchData.note : '';
 
       row.innerHTML = `
-        <span class="sm:col-span-2 text-[11px] font-gp-title font-extrabold text-[#2d2a26] px-1">Toque ${idx}</span>
-        <input type="date" class="act-touch-date sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" value="${escapeHtml(tDate)}" required />
-        <select class="act-touch-channel sm:col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
-          <option value="LinkedIn" ${tChan === 'LinkedIn' ? 'selected' : ''}>LinkedIn</option>
-          <option value="Emailing / Outbound" ${tChan === 'Emailing / Outbound' ? 'selected' : ''}>Emailing / Outbound</option>
-          <option value="Evento Presencial" ${tChan === 'Evento Presencial' ? 'selected' : ''}>Evento Presencial</option>
-          <option value="Webinar Online" ${tChan === 'Webinar Online' ? 'selected' : ''}>Webinar Online</option>
-          <option value="Telemarketing" ${tChan === 'Telemarketing' ? 'selected' : ''}>Telemarketing</option>
-        </select>
-        <input type="text" class="act-touch-note sm:col-span-2 px-2 py-1.5 rounded-lg border border-slate-200 text-xs" placeholder="Nota..." value="${escapeHtml(tNote)}" />
-        <button type="button" onclick="this.closest('.act-touch-row').remove(); renumberActivityTouchRows();" class="sm:col-span-1 p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 flex justify-center" title="Quitar toque">
-          <i data-lucide="x" class="w-3.5 h-3.5"></i>
-        </button>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="touch-badge px-2.5 py-0.5 rounded-lg bg-[#2d2a26] text-[#86dd30] font-gp-title text-[10px] font-extrabold">TOQUE ${idx}</span>
+            <span class="text-[11px] font-semibold text-slate-500">Envío / Acción de seguimiento</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="moveActivityTouchRow(this, -1)" class="p-1 rounded-lg bg-white border border-slate-200 hover:border-[#86dd30] text-slate-500 hover:text-[#2d2a26]" title="Subir toque">
+              <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" onclick="moveActivityTouchRow(this, 1)" class="p-1 rounded-lg bg-white border border-slate-200 hover:border-[#86dd30] text-slate-500 hover:text-[#2d2a26]" title="Bajar toque">
+              <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" onclick="duplicateSpecificTouchRow(this)" class="p-1 rounded-lg bg-white border border-slate-200 hover:border-[#86dd30] text-slate-500 hover:text-[#2d2a26]" title="Duplicar toque (+4 días)">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" onclick="this.closest('.act-touch-row').remove(); renumberActivityTouchRows();" class="p-1 rounded-lg bg-red-50 hover:bg-red-500 text-red-600 hover:text-white transition" title="Eliminar toque">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+          <div class="sm:col-span-4">
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Fecha de envío *</label>
+            <input type="date" class="act-touch-date w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#2d2a26] outline-none focus:border-[#86dd30]" value="${escapeHtml(tDate)}" required />
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Canal del toque</label>
+            <select class="act-touch-channel w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#2d2a26] outline-none focus:border-[#86dd30]">
+              <option value="LinkedIn" ${tChan === 'LinkedIn' ? 'selected' : ''}>LinkedIn</option>
+              <option value="Emailing / Outbound" ${tChan === 'Emailing / Outbound' ? 'selected' : ''}>Emailing / Outbound</option>
+              <option value="Evento Presencial" ${tChan === 'Evento Presencial' ? 'selected' : ''}>Evento Presencial</option>
+              <option value="Webinar Online" ${tChan === 'Webinar Online' ? 'selected' : ''}>Webinar Online</option>
+              <option value="Telemarketing" ${tChan === 'Telemarketing' ? 'selected' : ''}>Telemarketing</option>
+            </select>
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Estado del toque</label>
+            <select class="act-touch-status w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#2d2a26] outline-none focus:border-[#86dd30]">
+              <option value="Pendiente" ${tStatus === 'Pendiente' ? 'selected' : ''}>🟡 Pendiente</option>
+              <option value="En Proceso" ${tStatus === 'En Proceso' ? 'selected' : ''}>🔵 En Proceso</option>
+              <option value="Listo" ${tStatus === 'Listo' ? 'selected' : ''}>🟢 Enviado / Listo</option>
+            </select>
+          </div>
+          <div class="sm:col-span-12">
+            <input type="text" class="act-touch-note w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-[#86dd30]" placeholder="Mensaje, asunto del correo o foco de este toque (ej: Recordatorio a registrados sin confirmar)..." value="${escapeHtml(tNote)}" />
+          </div>
+        </div>
       `;
       list.appendChild(row);
+      renumberActivityTouchRows();
       refreshIcons();
     }
 
     function renumberActivityTouchRows() {
       const rows = document.querySelectorAll('#act-touches-list .act-touch-row');
       rows.forEach((r, i) => {
-        const lbl = r.querySelector('span');
-        if (lbl) lbl.textContent = `Toque ${i + 2}`;
+        const lbl = r.querySelector('.touch-badge');
+        if (lbl) lbl.textContent = `TOQUE ${i + 2}`;
       });
+      const counter = document.getElementById('act-touches-counter');
+      if (counter) {
+        const total = 1 + rows.length;
+        counter.textContent = total === 1 ? 'Solo Toque 1' : `${total} toques programados`;
+      }
     }
 
     function setSelectedActivityChannels(channelsArr) {
@@ -5016,8 +5405,44 @@ function jumpToCalendarMonth(monthIdx) {
     }
 
     function getActiveCompanyCommercials() {
-      if (Array.isArray(state.commercials) && state.commercials.length > 0) return state.commercials;
+      if (Array.isArray(state.commercials)) return state.commercials;
       return state.activeCompanyId === 'gpnet' ? INITIAL_GPNET_COMMERCIALS : [];
+    }
+
+    function renderManageCommercialsChips() {
+      const wrap = document.getElementById('manage-commercials-chips');
+      if (!wrap) return;
+      const list = getActiveCompanyCommercials();
+      if (list.length === 0) {
+        wrap.innerHTML = `<span class="text-xs text-slate-400 italic">No hay comerciales cargados.</span>`;
+        return;
+      }
+      wrap.innerHTML = list.map(c => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-[#2d2a26]">
+          <span>${c.country === 'CH' ? '🇨🇱' : c.country === 'MX' ? '🇲🇽' : '🌎'} ${escapeHtml(c.name)}</span>
+          <button
+            type="button"
+            onclick="deleteCommercialById('${escapeHtml(c.id)}')"
+            class="w-4 h-4 rounded-full bg-red-50 hover:bg-red-500 text-red-600 hover:text-white flex items-center justify-center font-bold text-[10px] transition"
+            title="Eliminar a ${escapeHtml(c.name)}"
+          >×</button>
+        </span>
+      `).join('');
+    }
+
+    function deleteCommercialById(comId) {
+      if (!Array.isArray(state.commercials)) return;
+      const target = state.commercials.find(c => c.id === comId);
+      if (!target) return;
+      state.commercials = state.commercials.filter(c => c.id !== comId);
+      const actSel = document.getElementById('act-commercial');
+      if (actSel && actSel.value === target.name) {
+        actSel.value = '';
+      }
+      persistData();
+      populateCommercialSelectors();
+      renderManageCommercialsChips();
+      showToast('Comercial eliminado: ' + target.name);
     }
 
     function populateCommercialSelectors() {
@@ -5070,6 +5495,7 @@ function jumpToCalendarMonth(monthIdx) {
         const actCountry = document.getElementById('act-country')?.value || 'CH';
         const cSel = document.getElementById('new-commercial-country');
         if (cSel) cSel.value = actCountry;
+        renderManageCommercialsChips();
         document.getElementById('new-commercial-name')?.focus();
       }
     }
@@ -5094,10 +5520,10 @@ function jumpToCalendarMonth(monthIdx) {
         persistData();
       }
       populateCommercialSelectors();
+      renderManageCommercialsChips();
       const actSel = document.getElementById('act-commercial');
       if (actSel) actSel.value = exists ? exists.name : name;
       nameInp.value = '';
-      document.getElementById('quick-add-commercial-box')?.classList.add('hidden');
       showToast('Comercial agregado: ' + name);
     }
 
@@ -5112,6 +5538,7 @@ function jumpToCalendarMonth(monthIdx) {
       form.reset();
       document.getElementById('act-id').value = '';
       if (touchesList) touchesList.innerHTML = '';
+      renumberActivityTouchRows();
 
       const qBox = document.getElementById('quick-add-commercial-box');
       if (qBox) qBox.classList.add('hidden');
@@ -5151,7 +5578,8 @@ function jumpToCalendarMonth(monthIdx) {
       } else {
         heading.textContent = 'Crear Evento / Campaña';
         if (delBtn) delBtn.classList.add('hidden');
-        const defaultDate = presetDate || `2027-${String(state.calendarMonth + 1).padStart(2, '0')}-15`;
+        const baseYr = state.calendarYear || state.selectedYear || 2026;
+        const defaultDate = presetDate || `${baseYr}-${String(state.calendarMonth + 1).padStart(2, '0')}-15`;
         document.getElementById('act-date').value = defaultDate;
         setSelectedActivityChannels(['LinkedIn']);
         document.getElementById('act-paid').value = 'No especificado';
@@ -5180,6 +5608,7 @@ function jumpToCalendarMonth(monthIdx) {
       const touches = Array.from(document.querySelectorAll('#act-touches-list .act-touch-row')).map(row => ({
         date: row.querySelector('.act-touch-date')?.value || '',
         channel: row.querySelector('.act-touch-channel')?.value || 'Emailing / Outbound',
+        status: row.querySelector('.act-touch-status')?.value || 'Pendiente',
         note: row.querySelector('.act-touch-note')?.value.trim() || ''
       })).filter(t => t.date);
 
@@ -5228,10 +5657,12 @@ function jumpToCalendarMonth(monthIdx) {
       // Crear o actualizar checklist operativa de Evento para Tobias Victory (se muestra 1 mes antes)
       syncEventAutoChecklistForTobias(payload);
 
-      // Sincronizar mes del calendario con la fecha elegida
+      // Sincronizar año y mes del calendario con la fecha elegida
+      const actYr = getYearFromDate(payload.date);
+      state.calendarYear = actYr;
+      state.selectedYear = actYr;
       state.calendarMonth = getMonthFromDate(payload.date);
-      const sel = document.getElementById('cal-month-select');
-      if (sel) sel.value = String(state.calendarMonth);
+      initMonthSelector();
 
       persistData();
       closeActivityModal();
@@ -5268,22 +5699,51 @@ function jumpToCalendarMonth(monthIdx) {
     function initMonthSelector() {
       const sel = document.getElementById('cal-month-select');
       if (!sel) return;
-      sel.innerHTML = MONTHS_ES.map((m, idx) => `<option value="${idx}">${m.toUpperCase()} 2027</option>`).join('');
-      sel.value = String(state.calendarMonth);
+      const opts = [];
+      AVAILABLE_YEARS.forEach(yr => {
+        MONTHS_ES.forEach((m, idx) => {
+          opts.push(`<option value="${yr}-${idx}">${m.toUpperCase()} ${yr}</option>`);
+        });
+      });
+      sel.innerHTML = opts.join('');
+      const activeYr = state.calendarYear || state.selectedYear || 2026;
+      const activeMo = typeof state.calendarMonth === 'number' ? state.calendarMonth : 11;
+      sel.value = `${activeYr}-${activeMo}`;
     }
 
     function onSelectCalendarMonth(val) {
-      const m = parseInt(val, 10);
+      if (!val || !val.includes('-')) return;
+      const [yStr, mStr] = val.split('-');
+      const y = parseInt(yStr, 10);
+      const m = parseInt(mStr, 10);
+      if (!isNaN(y)) {
+        state.calendarYear = y;
+        state.selectedYear = y;
+      }
       if (!isNaN(m)) {
         state.calendarMonth = m;
-        renderCalendar();
       }
+      updateKpis();
+      renderRoadmap();
+      renderCalendar();
     }
 
     function changeCalendarMonth(delta) {
-      state.calendarMonth = (state.calendarMonth + delta + 12) % 12;
-      const sel = document.getElementById('cal-month-select');
-      if (sel) sel.value = String(state.calendarMonth);
+      let y = state.calendarYear || state.selectedYear || 2026;
+      let m = state.calendarMonth + delta;
+      if (m < 0) {
+        m = 11;
+        y = Math.max(AVAILABLE_YEARS[0], y - 1);
+      } else if (m > 11) {
+        m = 0;
+        y = Math.min(AVAILABLE_YEARS[AVAILABLE_YEARS.length - 1], y + 1);
+      }
+      state.calendarYear = y;
+      state.selectedYear = y;
+      state.calendarMonth = m;
+      initMonthSelector();
+      updateKpis();
+      renderRoadmap();
       renderCalendar();
     }
 
@@ -5304,7 +5764,7 @@ function jumpToCalendarMonth(monthIdx) {
       const regionEl = document.getElementById('cal-region-badge');
       if (!grid) return;
 
-      const year = 2027;
+      const year = state.calendarYear || state.selectedYear || 2026;
       const month = state.calendarMonth;
 
       if (titleEl) titleEl.textContent = `${MONTHS_ES[month].toUpperCase()} ${year}`;
@@ -5327,12 +5787,13 @@ function jumpToCalendarMonth(monthIdx) {
       const monthOccurrences = [];
       countryActivities.forEach(a => {
         getAllActivityOccurrences(a).forEach(occ => {
-          if (getMonthFromDate(occ.date) === month) {
+          if (getYearFromDate(occ.date) === year && getMonthFromDate(occ.date) === month) {
             monthOccurrences.push({ act: a, occ });
           }
         });
       });
 
+      const todayIso = getTodayIsoLocal();
       const cells = [];
 
       // Celdas previas vacías
@@ -5343,16 +5804,17 @@ function jumpToCalendarMonth(monthIdx) {
       // Días del mes
       for (let day = 1; day <= daysInMonth; day++) {
         const dateIso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const isToday = dateIso === todayIso;
         const dayItems = monthOccurrences.filter(item => item.occ.date === dateIso);
 
         cells.push(`
           <div
             onclick="openActivityModal(null, '${dateIso}')"
-            class="group min-h-[115px] p-2 hover:bg-slate-50/80 transition cursor-pointer flex flex-col justify-between"
+            class="group min-h-[115px] p-2 ${isToday ? 'bg-[#86dd30]/15 ring-2 ring-inset ring-[#86dd30]' : 'hover:bg-slate-50/80'} transition cursor-pointer flex flex-col justify-between"
           >
             <div>
               <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-gp-title font-bold text-slate-700">${day}</span>
+                <span class="text-xs font-gp-title font-bold ${isToday ? 'px-2 py-0.5 rounded-full bg-[#2d2a26] text-[#86dd30]' : 'text-slate-700'}">${day}${isToday ? ' · HOY' : ''}</span>
                 <span class="hide-on-share opacity-0 group-hover:opacity-100 text-[10px] font-bold text-[#5ea31d] transition">+ Crear</span>
               </div>
               <div class="space-y-1">
@@ -5397,13 +5859,16 @@ function jumpToCalendarMonth(monthIdx) {
 
     function copyMonthlyAgenda() {
       const month = state.calendarMonth;
+      const calYrFilter = state.calendarYear || state.selectedYear || 2027;
       const monthActs = state.activities
+        .filter(a => getYearFromDate(a.date) === calYrFilter)
         .filter(a => getMonthFromDate(a.date) === month)
         .filter(a => matchesCountryFilter(a.country, state.calendarCountry))
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
+      const calYr = state.calendarYear || state.selectedYear || 2027;
       const lines = [
-        `GPNET · AGENDA ${MONTHS_ES[month].toUpperCase()} 2027 (${state.calendarCountry === 'ALL' ? 'CH & MX' : state.calendarCountry})`,
+        `GPNET · AGENDA ${MONTHS_ES[month].toUpperCase()} ${calYr} (${state.calendarCountry === 'ALL' ? 'CH & MX' : state.calendarCountry})`,
         '--------------------------------------------------'
       ];
 
@@ -6618,6 +7083,131 @@ function jumpToCalendarMonth(monthIdx) {
       if (panel) panel.classList.add('hidden');
     }
 
+    function onReportYearChange(val) {
+      if (val !== 'ALL') {
+        const y = parseInt(val, 10);
+        if (!isNaN(y)) {
+          state.selectedYear = y;
+          state.calendarYear = y;
+          const gSel = document.getElementById('global-year-select');
+          if (gSel) gSel.value = String(y);
+          const rmSel = document.getElementById('roadmap-filter-year');
+          if (rmSel) rmSel.value = String(y);
+          initMonthSelector();
+          updateKpis();
+          renderRoadmap();
+          renderCalendar();
+        }
+      }
+      renderStatsTab();
+    }
+
+    function toggleYoYComparisonPanel(forceState = null) {
+      const panel = document.getElementById('report-yoy-panel');
+      if (!panel) return;
+      const show = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !show);
+      if (show) {
+        const selA = document.getElementById('yoy-year-a');
+        const selB = document.getElementById('yoy-year-b');
+        const curY = state.selectedYear || 2027;
+        if (selA && !selA.dataset.initialized) {
+          selA.value = String(curY);
+          selA.dataset.initialized = '1';
+        }
+        if (selB && !selB.dataset.initialized) {
+          selB.value = String(Math.min(2035, curY + 1));
+          selB.dataset.initialized = '1';
+        }
+        renderYoYComparison();
+      }
+      refreshIcons();
+    }
+
+    function formatYoYDeltaBadge(valA, valB, suffix = '') {
+      const diff = valB - valA;
+      if (valA === 0 && valB === 0) {
+        return `<span class="px-2 py-0.5 rounded-full bg-white/10 text-white/70 text-[11px] font-bold">Sin variación</span>`;
+      }
+      if (valA === 0 && valB > 0) {
+        return `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-[#86dd30] text-[11px] font-extrabold">+${valB.toLocaleString('es-AR')}${suffix} (Nuevo)</span>`;
+      }
+      const pct = ((diff / valA) * 100).toFixed(1);
+      if (diff > 0) {
+        return `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-[#86dd30] text-[11px] font-extrabold">▲ +${diff.toLocaleString('es-AR')}${suffix} (+${pct}%)</span>`;
+      }
+      if (diff < 0) {
+        return `<span class="px-2 py-0.5 rounded-full bg-red-500/25 text-red-300 text-[11px] font-extrabold">▼ ${diff.toLocaleString('es-AR')}${suffix} (${pct}%)</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-full bg-white/10 text-white/80 text-[11px] font-bold">= 0%</span>`;
+    }
+
+    function renderYoYComparison() {
+      const wrap = document.getElementById('report-yoy-content');
+      if (!wrap) return;
+
+      const yearA = parseInt(document.getElementById('yoy-year-a')?.value || '2027', 10);
+      const yearB = parseInt(document.getElementById('yoy-year-b')?.value || '2028', 10);
+      const { mFrom, mTo } = ensureReportMonthSelectors('stats-month-from', 'stats-month-to');
+      const fCountry = document.getElementById('stats-filter-country')?.value || 'ALL';
+      const fPartner = document.getElementById('stats-filter-partner')?.value || 'ALL';
+      const fCommercial = document.getElementById('stats-filter-commercial')?.value || 'ALL';
+
+      const filterByYear = (yr) => state.activities
+        .filter(a => getYearFromDate(a.date) === yr)
+        .filter(a => {
+          const m = getMonthFromDate(a.date);
+          return m >= mFrom && m <= mTo;
+        })
+        .filter(a => matchesCountryFilter(a.country, fCountry))
+        .filter(a => fPartner === 'ALL' || a.partner === fPartner || (fPartner === 'GWS' && a.partner === 'Google'))
+        .filter(a => fCommercial === 'ALL' || (a.commercial || '') === fCommercial);
+
+      const listA = filterByYear(yearA);
+      const listB = filterByYear(yearB);
+      const metA = computeReportMetrics(listA, mFrom, mTo);
+      const metB = computeReportMetrics(listB, mFrom, mTo);
+
+      const rows = [
+        { label: 'Actividades Planificadas', a: metA.totalPlanned, b: metB.totalPlanned },
+        { label: 'Actividades Realizadas (Listo)', a: metA.totalDone, b: metB.totalDone },
+        { label: 'Generación de Demanda (GD)', a: metA.byAxis.GD.planned, b: metB.byAxis.GD.planned },
+        { label: 'Posicionamiento / Branding (POS)', a: metA.byAxis.POS.planned, b: metB.byAxis.POS.planned },
+        { label: 'Relacionamiento (RELAC)', a: metA.byAxis.RELAC.planned, b: metB.byAxis.RELAC.planned },
+        { label: 'Total Leads Generados (CRM)', a: metA.totalLeads, b: metB.totalLeads },
+        { label: 'Promedio Leads por Semana', a: Number(metA.avgLeadsPerWeek.toFixed(1)), b: Number(metB.avgLeadsPerWeek.toFixed(1)) },
+        { label: 'Promedio Leads por Actividad', a: Number(metA.avgLeadsPerActivity.toFixed(1)), b: Number(metB.avgLeadsPerActivity.toFixed(1)) },
+        { label: 'Invitados Totales Eventos', a: metA.totalInvitados, b: metB.totalInvitados },
+        { label: 'Asistentes Reales Eventos', a: metA.totalAsistentes, b: metB.totalAsistentes },
+        { label: 'Envíos / Impactos Campañas', a: metA.totalEnvios, b: metB.totalEnvios }
+      ];
+
+      wrap.innerHTML = `
+        <div class="overflow-x-auto rounded-2xl border border-white/15 bg-black/25">
+          <table class="min-w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-white/15 text-[#86dd30] font-gp-title text-[10px]">
+                <th class="px-4 py-3">Indicador / Métrica (${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]})</th>
+                <th class="px-4 py-3 text-right">Año ${yearA}</th>
+                <th class="px-4 py-3 text-right">Año ${yearB}</th>
+                <th class="px-4 py-3 text-right">Diferencia / Evolución</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10">
+              ${rows.map(r => `
+                <tr class="hover:bg-white/5">
+                  <td class="px-4 py-2.5 font-semibold text-white">${escapeHtml(r.label)}</td>
+                  <td class="px-4 py-2.5 text-right font-bold text-white/85">${r.a.toLocaleString('es-AR')}</td>
+                  <td class="px-4 py-2.5 text-right font-extrabold text-white">${r.b.toLocaleString('es-AR')}</td>
+                  <td class="px-4 py-2.5 text-right">${formatYoYDeltaBadge(r.a, r.b)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
     function renderStatsTab() {
       const axisWrap = document.getElementById('report-axis-summary');
       const kpisGrid = document.getElementById('stats-kpis-grid');
@@ -6629,14 +7219,16 @@ function jumpToCalendarMonth(monthIdx) {
       if (!axisWrap || !kpisGrid || !partnerChart || !monthChart || !statusCountryChart || !channelsChart || !tableWrap) return;
 
       const { mFrom, mTo } = ensureReportMonthSelectors('stats-month-from', 'stats-month-to');
+      const fYear = document.getElementById('stats-filter-year')?.value || String(state.selectedYear || 2026);
       const fCountry = document.getElementById('stats-filter-country')?.value || 'ALL';
       const fPartner = document.getElementById('stats-filter-partner')?.value || 'ALL';
       const fCommercial = document.getElementById('stats-filter-commercial')?.value || 'ALL';
 
       const monthRangeLbl = document.getElementById('chart-month-range-lbl');
-      if (monthRangeLbl) monthRangeLbl.textContent = `${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]} 2027`;
+      if (monthRangeLbl) monthRangeLbl.textContent = `${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]} ${fYear === 'ALL' ? '(Todos los años)' : fYear}`;
 
       const list = state.activities
+        .filter(a => fYear === 'ALL' || String(getYearFromDate(a.date)) === fYear)
         .filter(a => {
           const m = getMonthFromDate(a.date);
           return m >= mFrom && m <= mTo;
@@ -6924,6 +7516,10 @@ function jumpToCalendarMonth(monthIdx) {
           </table>
         `;
 
+      const yoyPanel = document.getElementById('report-yoy-panel');
+      if (yoyPanel && !yoyPanel.classList.contains('hidden')) {
+        renderYoYComparison();
+      }
       refreshIcons();
     }
 
@@ -6953,6 +7549,7 @@ function jumpToCalendarMonth(monthIdx) {
       if (!body) return;
 
       const selectedCompId = document.getElementById('p3-rep-company')?.value || 'ALL';
+      const selectedYear = document.getElementById('p3-rep-year')?.value || String(state.selectedYear || 2026);
       const selectedCountry = document.getElementById('p3-rep-country')?.value || 'ALL';
       const { mFrom, mTo } = ensureReportMonthSelectors('p3-rep-month-from', 'p3-rep-month-to');
 
@@ -6976,6 +7573,7 @@ function jumpToCalendarMonth(monthIdx) {
         } catch (e) {}
 
         const filteredCompActs = compActs
+          .filter(a => selectedYear === 'ALL' || String(getYearFromDate(a.date)) === selectedYear)
           .filter(a => {
             const m = getMonthFromDate(a.date);
             return m >= mFrom && m <= mTo;
@@ -7023,7 +7621,7 @@ function jumpToCalendarMonth(monthIdx) {
         <!-- Comparativa por Empresa dentro de Punto3 -->
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-3.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
-            <h3 class="font-p3-title text-xs font-bold text-[#195150]">Desglose Consolidado por Cliente (${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]} 2027)</h3>
+            <h3 class="font-p3-title text-xs font-bold text-[#195150]">Desglose Consolidado por Cliente (${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]} ${selectedYear === "ALL" ? "Todos los años" : selectedYear})</h3>
           </div>
           <div class="overflow-x-auto">
             <table class="min-w-full text-left text-xs border-collapse">
