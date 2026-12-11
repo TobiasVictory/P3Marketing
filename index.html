@@ -4825,8 +4825,7 @@
 
       // 1. NOMBRE DE EMPRESA
       const nameInput = document.getElementById('comp-name');
-      const nameMatch = msg.match(/(?:empresa|marca|cliente|se llama|llamada)\s*[:\-]?\s*([A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ&.\- ]{1,35}?)(?=[.,;
-]|$)/i);
+      const nameMatch = msg.match(/(?:empresa|marca|cliente|se llama|llamada)\s*[:\-]?\s*([A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ&.\- ]{1,35}?)(?=[.,;\n]|$)/i);
       if (nameMatch && nameMatch[1]) {
         nameInput.value = nameMatch[1].trim();
         aiAgentState.collected.name = true;
@@ -4870,8 +4869,7 @@
 
       // 3. LÍNEAS / UNIDADES / PRODUCTOS / MARCAS
       const linesInp = document.getElementById('comp-cfg-lines');
-      const linesMatch = msg.match(/(?:líneas(?:\s+de\s+negocio)?|lineas|unidades|marcas|categorías|categorias|servicios|productos|áreas|areas)\s*[:\-]?\s*([^
-.;]+)/i);
+      const linesMatch = msg.match(/(?:líneas(?:\s+de\s+negocio)?|lineas|unidades|marcas|categorías|categorias|servicios|productos|áreas|areas)\s*[:\-]?\s*([^\n.;]+)/i);
       if (linesMatch && linesMatch[1]) {
         const parsedL = linesMatch[1].split(/,| y /i).map(x => x.trim()).filter(Boolean);
         if (parsedL.length > 0) {
@@ -4904,8 +4902,7 @@
         { keys: ['telemarketing', 'llamados'], label: 'Telemarketing' }
       ];
       const detectedChans = knownChannels.filter(c => c.keys.some(k => lower.includes(k))).map(c => c.label);
-      const chanExplicit = msg.match(/(?:canales|acciones)\s*[:\-]\s*([^
-.;]+)/i);
+      const chanExplicit = msg.match(/(?:canales|acciones)\s*[:\-]\s*([^\n.;]+)/i);
       if (chanExplicit && chanExplicit[1]) {
         const extraC = chanExplicit[1].split(/,| y /i).map(x => x.trim()).filter(Boolean);
         extraC.forEach(x => { if (!detectedChans.includes(x)) detectedChans.push(x); });
@@ -4927,8 +4924,7 @@
 
       // 5. COMERCIALES / EJECUTIVOS
       const comInp = document.getElementById('comp-cfg-commercials');
-      const comMatch = msg.match(/(?:comerciales|asesor[ae]s(?:\s+comerciales)?|ejecutivos|vendedores)\s*[:\-]\s*([^
-.;]+)/i);
+      const comMatch = msg.match(/(?:comerciales|asesor[ae]s(?:\s+comerciales)?|ejecutivos|vendedores)\s*[:\-]\s*([^\n.;]+)/i);
       if (comMatch && comMatch[1]) {
         const parsedCom = comMatch[1].split(/,| y /i).map(x => x.trim()).filter(Boolean);
         if (parsedCom.length > 0) {
@@ -4979,8 +4975,7 @@
         applyAiSuggestedPalette('#00C5BB', '#195150');
       }
 
-      const vertMatch = msg.match(/(?:verticales|segmentos|industrias|públicos|clientes)\s*[:\-]\s*([^
-.;]+)/i);
+      const vertMatch = msg.match(/(?:verticales|segmentos|industrias|públicos|clientes)\s*[:\-]\s*([^\n.;]+)/i);
       if (vertMatch && vertMatch[1]) {
         const parsedV = vertMatch[1].split(/,| y /i).map(x => x.trim()).filter(Boolean);
         indInp.value = (isEditingExisting || isAddingIntent)
