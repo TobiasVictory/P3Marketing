@@ -928,11 +928,12 @@
 
             <!-- Filtro Eje -->
             <select id="filter-axis" onchange="renderRoadmap()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 font-medium outline-none focus:border-[#86dd30]">
-              <option value="ALL">📌 Todos los Ejes (POS / GD / RELAC)</option>
-              <option value="POS">POS · Posicionamiento</option>
+              <option value="ALL">📌 Todos los Ejes</option>
               <option value="GD">GD · Generación de Demanda</option>
+              <option value="POS">POS · Posicionamiento</option>
               <option value="RELAC">RELAC · Relacionamiento</option>
-              <option value="TRANSV">Transversal / Interno</option>
+              <option value="INTERNO">INTERNO · Interno</option>
+              <option value="OTRO">OTRO · Otro</option>
             </select>
 
             <!-- Buscador -->
@@ -1716,7 +1717,7 @@
               <h3 class="font-gp-title text-sm font-extrabold text-[#2d2a26]">1. Resumen de Ejecución por Eje</h3>
               <span class="text-[11px] text-slate-400">Hacé clic en cualquier tarjeta para desplegar sus actividades</span>
             </div>
-            <div id="report-axis-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+            <div id="report-axis-summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
 
             <!-- Panel Desplegable Drilldown -->
             <div id="report-drilldown-panel" class="hidden rounded-2xl bg-slate-50 border-2 border-[#2d2a26] p-4 space-y-3">
@@ -1919,7 +1920,8 @@
                 <option value="GD">GD · Generación de Demanda</option>
                 <option value="POS">POS · Posicionamiento</option>
                 <option value="RELAC">RELAC · Relacionamiento</option>
-                <option value="TRANSV">Transversal / Comms / Interno</option>
+                <option value="INTERNO">INTERNO · Interno</option>
+                <option value="OTRO">OTRO · Otro</option>
               </select>
             </div>
 
@@ -2953,7 +2955,7 @@
         industry: 'Cross / Multi-industria',
         channel: 'Emailing / Outbound',
         paid: 'Orgánico',
-        axis: 'TRANSV',
+        axis: 'OTRO',
         date: '2027-02-23',
         owner: 'Anabella Manini',
         status: 'Pendiente',
@@ -4999,6 +5001,25 @@
       refreshIcons();
     }
 
+    function normalizeAxisCode(axis) {
+      if (!axis) return 'OTRO';
+      if (axis === 'TRANSV' || axis === 'COMMS') return 'OTRO';
+      const up = String(axis).trim().toUpperCase();
+      if (['GD', 'POS', 'RELAC', 'INTERNO', 'OTRO'].includes(up)) return up;
+      return 'OTRO';
+    }
+
+    function getAxisBadgeLabel(axis) {
+      const code = normalizeAxisCode(axis);
+      switch (code) {
+        case 'GD': return 'GD';
+        case 'POS': return 'POS';
+        case 'RELAC': return 'RELAC';
+        case 'INTERNO': return 'INTERNO';
+        default: return 'OTRO';
+      }
+    }
+
     function normalizeSolutionName(partner) {
       if (partner === 'Cloud') return 'GCP';
       if (partner === 'Google') return 'GWS';
@@ -5119,10 +5140,13 @@
         const pill = document.getElementById('stat-expenses-total-pill');
         const act = state.activities.find(a => a.id === state.currentPostEventActivityId);
         const isEv = (act?.kind || 'Evento') === 'Evento';
+        const axCode = normalizeAxisCode(act?.axis || 'GD');
         const leadsVal = parseNumericMetric(
           document.getElementById(isEv ? 'stat-ev-leads' : 'stat-camp-leads')?.value || 0
         );
-        const cplTxt = leadsVal > 0 && total > 0 ? formatCurrencyAmount(total / leadsVal) : '—';
+        const cplTxt = axCode !== 'GD'
+          ? `N/A (${axCode})`
+          : (leadsVal > 0 && total > 0 ? formatCurrencyAmount(total / leadsVal) : 'Sin leads aún');
         if (pill) pill.textContent = `Total: ${formatCurrencyAmount(total)} · CPL: ${cplTxt}`;
       }
     }
@@ -5452,7 +5476,7 @@
         .filter(a => getYearFromDate(a.date) === yr)
         .filter(a => matchesCountryFilter(a.country, country))
         .filter(a => matchesSolutionFilter(a.partner, partner))
-        .filter(a => axis === 'ALL' || a.axis === axis)
+        .filter(a => axis === 'ALL' || normalizeAxisCode(a.axis) === axis)
         .filter(a => {
           if (!search) return true;
           const haystack = `${a.title} ${a.industry} ${a.partner} ${a.channel} ${a.owner} ${a.notes || ''}`.toLowerCase();
@@ -5522,7 +5546,7 @@
                           >
                             <div class="flex items-center justify-between gap-1 text-[10px] font-bold mb-1">
                               <span>${getCountryFlag(a.country)} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
-                              <span class="px-1.5 py-0.5 rounded bg-white/70 text-[#2d2a26]">${escapeHtml(a.axis)}${getActivityTouchesList(a).length > 0 ? ` · ${1 + getActivityTouchesList(a).length} Toques` : ''}</span>
+                              <span class="px-1.5 py-0.5 rounded bg-white/70 text-[#2d2a26]">${escapeHtml(getAxisBadgeLabel(a.axis))}${getActivityTouchesList(a).length > 0 ? ` · ${1 + getActivityTouchesList(a).length} Toques` : ''}</span>
                             </div>
                             <p class="text-xs font-extrabold leading-snug text-[#2d2a26]">${escapeHtml(a.title)}</p>
                             <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[10px] opacity-90">
@@ -5548,10 +5572,11 @@
           </div>
         `).join('');
       } else {
+        const isCorpAxis = ax => ['INTERNO', 'OTRO'].includes(normalizeAxisCode(ax));
         const rows = [
-          { label: '🇨🇱 CL · CHILE', filterFn: a => (a.country === 'CH' || a.country === 'AMBOS') && a.axis !== 'TRANSV' },
-          { label: '🇲🇽 MX · MÉXICO', filterFn: a => (a.country === 'MX' || a.country === 'AMBOS') && a.axis !== 'TRANSV' },
-          { label: '⚙️ TRANSVERSAL / COMMS', filterFn: a => a.axis === 'TRANSV' }
+          { label: '🇨🇱 CL · CHILE', filterFn: a => (a.country === 'CH' || a.country === 'AMBOS') && !isCorpAxis(a.axis) },
+          { label: '🇲🇽 MX · MÉXICO', filterFn: a => (a.country === 'MX' || a.country === 'AMBOS') && !isCorpAxis(a.axis) },
+          { label: '⚙️ INTERNO / OTRO', filterFn: a => isCorpAxis(a.axis) }
         ];
 
         container.innerHTML = horizonBanner + `
@@ -5585,7 +5610,7 @@
                               >
                                 <div class="flex items-center justify-between text-[9px] font-bold opacity-80">
                                   <span>${escapeHtml(getCountryCodeLabel(a.country))} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
-                                  <span>${escapeHtml(a.axis)}</span>
+                                  <span>${escapeHtml(getAxisBadgeLabel(a.axis))}</span>
                                 </div>
                                 <p class="font-bold leading-tight mt-0.5">${escapeHtml(a.title)}</p>
                               </div>
@@ -6388,7 +6413,7 @@ function jumpToCalendarMonth(monthIdx) {
           document.getElementById('act-industry').value = existing.industry || 'Cross / Multi-industria';
           setSelectedActivityChannels(getActivityChannelsList(existing));
           document.getElementById('act-paid').value = existing.paid || 'No especificado';
-          document.getElementById('act-axis').value = existing.axis || 'GD';
+          document.getElementById('act-axis').value = normalizeAxisCode(existing.axis || 'GD');
           document.getElementById('act-date').value = existing.date || '2027-03-15';
           renderMultiOwnerCheckboxes('act-owners-checkboxes', 'act-owner-cb', getItemOwnersList(existing));
           const comSel = document.getElementById('act-commercial');
@@ -8011,7 +8036,7 @@ function jumpToCalendarMonth(monthIdx) {
         ${(() => {
           const exList = getActivityExpensesList(act);
           const totalCost = getActivityTotalCost(act);
-          const cplVal = leads > 0 && totalCost > 0 ? formatCurrencyAmount(totalCost / leads) : '—';
+          const isGdAct = normalizeAxisCode(act.axis) === 'GD'; const cplVal = !isGdAct ? ('No aplica (' + getAxisBadgeLabel(act.axis) + ')') : (leads > 0 && totalCost > 0 ? formatCurrencyAmount(totalCost / leads) : 'Pendiente de leads');
           return `
             <div class="rounded-2xl bg-emerald-50/60 border border-emerald-200 p-4 space-y-2 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -8137,16 +8162,20 @@ function jumpToCalendarMonth(monthIdx) {
       let totalDone = 0;
       let totalTouches = 0;
       let totalCost = 0;
+      let gdCostTotal = 0;
+      let gdLeadsTotal = 0;
 
       const byAxis = {
         ALL: { label: 'Total Cronograma', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 },
         GD: { label: 'Generación de Demanda', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 },
-        POS: { label: 'Posicionamiento / Branding', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 },
+        POS: { label: 'Posicionamiento', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 },
         RELAC: { label: 'Relacionamiento', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 },
-        TRANSV: { label: 'Transversal / Otros', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 }
+        INTERNO: { label: 'Interno', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 },
+        OTRO: { label: 'Otro', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 }
       };
 
-      // Separación estricta: EVENTOS vs CAMPAÑAS
+      // EVENTOS: Todos los eventos (GD + RELAC + POS...) suman asistencia e inversión general,
+      // pero Leads y Costo por Lead (CPL) de Eventos se calculan EXCLUSIVAMENTE sobre Eventos de GD.
       const evStats = {
         planned: 0,
         done: 0,
@@ -8154,10 +8183,16 @@ function jumpToCalendarMonth(monthIdx) {
         invitados: 0,
         confirmados: 0,
         asistentes: 0,
-        leads: 0,
-        cost: 0
+        cost: 0,
+        // Exclusivo Eventos GD para Leads y CPL
+        gdPlanned: 0,
+        gdDone: 0,
+        gdLeads: 0,
+        gdCost: 0,
+        leads: 0
       };
 
+      // CAMPAÑAS: Todas suman alcance/inversión, y CPL de campañas sobre campañas GD
       const campStats = {
         planned: 0,
         done: 0,
@@ -8167,8 +8202,12 @@ function jumpToCalendarMonth(monthIdx) {
         ctaClicks: 0,
         openPctSum: 0,
         openPctCount: 0,
-        leads: 0,
-        cost: 0
+        cost: 0,
+        gdPlanned: 0,
+        gdDone: 0,
+        gdLeads: 0,
+        gdCost: 0,
+        leads: 0
       };
 
       const expenseItemsAgg = {};
@@ -8183,8 +8222,13 @@ function jumpToCalendarMonth(monthIdx) {
         if (isDone) totalDone++;
         totalTouches += getAllActivityOccurrences(a).length;
 
+        const axKey = normalizeAxisCode(a.axis);
+        const isGd = axKey === 'GD';
+
         const actCost = getActivityTotalCost(a);
         totalCost += actCost;
+        if (isGd) gdCostTotal += actCost;
+
         getActivityExpensesList(a).forEach(ex => {
           const key = (ex.item || 'Otros gastos').trim();
           expenseItemsAgg[key] = (expenseItemsAgg[key] || 0) + (ex.amount || 0);
@@ -8201,11 +8245,14 @@ function jumpToCalendarMonth(monthIdx) {
         const aperPct = env > 0 && aperCount > 0 ? ((aperCount / env) * 100) : parseNumericMetric(st.apertura);
         const cta = st.ctaClicks !== undefined && st.ctaClicks !== '' ? parseNumericMetric(st.ctaClicks) : parseNumericMetric(st.respuestas);
         const prosp = parseNumericMetric(st.prospectos);
-        const leads = parseNumericMetric(st.leads);
+        const rawLeads = parseNumericMetric(st.leads);
+        // Relacionamiento / no-GD no generan leads comerciales de demanda
+        const leads = isGd ? rawLeads : 0;
+        if (isGd) gdLeadsTotal += leads;
+
         const mqls = parseNumericMetric(st.mqls);
         const pipe = parseNumericMetric(st.pipeline);
 
-        const axKey = byAxis[a.axis] ? a.axis : 'TRANSV';
         byAxis.ALL.planned++;
         byAxis.ALL.cost += actCost;
         if (isDone) byAxis.ALL.done++;
@@ -8222,16 +8269,22 @@ function jumpToCalendarMonth(monthIdx) {
         if (kind === 'Evento') {
           evStats.planned++;
           if (isDone) evStats.done++;
-          if (inv > 0 || conf > 0 || asist > 0 || leads > 0) evStats.withData++;
+          if (inv > 0 || conf > 0 || asist > 0) evStats.withData++;
           evStats.invitados += inv;
           evStats.confirmados += conf;
           evStats.asistentes += asist;
-          evStats.leads += leads;
           evStats.cost += actCost;
+          if (isGd) {
+            evStats.gdPlanned++;
+            if (isDone) evStats.gdDone++;
+            evStats.gdLeads += leads;
+            evStats.gdCost += actCost;
+            evStats.leads += leads;
+          }
         } else if (kind === 'Campaña') {
           campStats.planned++;
           if (isDone) campStats.done++;
-          if (env > 0 || aperCount > 0 || cta > 0 || leads > 0) campStats.withData++;
+          if (env > 0 || aperCount > 0 || cta > 0) campStats.withData++;
           campStats.envios += env;
           campStats.aperturasCount += aperCount;
           campStats.ctaClicks += cta;
@@ -8239,8 +8292,14 @@ function jumpToCalendarMonth(monthIdx) {
             campStats.openPctSum += aperPct;
             campStats.openPctCount++;
           }
-          campStats.leads += leads;
           campStats.cost += actCost;
+          if (isGd) {
+            campStats.gdPlanned++;
+            if (isDone) campStats.gdDone++;
+            campStats.gdLeads += leads;
+            campStats.gdCost += actCost;
+            campStats.leads += leads;
+          }
         }
 
         totalProspectos += prosp;
@@ -8249,46 +8308,61 @@ function jumpToCalendarMonth(monthIdx) {
         totalPipeline += pipe;
       });
 
-      // Promedios Eventos
+      // Promedios Eventos (Asistencia sobre todos los eventos incl. Relacionamiento; Leads y CPL SOLO sobre Eventos de GD)
       const evDiv = Math.max(1, evStats.planned);
       const evDataDiv = Math.max(1, evStats.withData || evStats.planned);
+      const evGdDiv = Math.max(1, evStats.gdPlanned);
       evStats.avgInvitados = evStats.planned > 0 ? (evStats.invitados / evDataDiv) : 0;
       evStats.avgConfirmados = evStats.planned > 0 ? (evStats.confirmados / evDataDiv) : 0;
       evStats.avgAsistentes = evStats.planned > 0 ? (evStats.asistentes / evDataDiv) : 0;
-      evStats.avgLeads = evStats.planned > 0 ? (evStats.leads / evDiv) : 0;
       evStats.avgCost = evStats.planned > 0 ? (evStats.cost / evDiv) : 0;
-      evStats.cpl = evStats.leads > 0 ? (evStats.cost / evStats.leads) : 0;
+      evStats.avgLeads = evStats.gdPlanned > 0 ? (evStats.gdLeads / evGdDiv) : 0;
+      evStats.cpl = evStats.gdLeads > 0 ? (evStats.gdCost / evStats.gdLeads) : 0;
       evStats.confRate = evStats.invitados > 0 ? ((evStats.confirmados / evStats.invitados) * 100) : 0;
       evStats.showUpRate = evStats.confirmados > 0 ? ((evStats.asistentes / evStats.confirmados) * 100) : 0;
-      evStats.leadFromAsistRate = evStats.asistentes > 0 ? ((evStats.leads / evStats.asistentes) * 100) : 0;
 
-      // Promedios Campañas
+      // Promedios Campañas (Alcance sobre todas; Leads y CPL sobre Campañas de GD)
       const campDiv = Math.max(1, campStats.planned);
       const campDataDiv = Math.max(1, campStats.withData || campStats.planned);
+      const campGdDiv = Math.max(1, campStats.gdPlanned);
       campStats.avgEnvios = campStats.planned > 0 ? (campStats.envios / campDataDiv) : 0;
       campStats.avgAperturas = campStats.planned > 0 ? (campStats.aperturasCount / campDataDiv) : 0;
       campStats.avgCta = campStats.planned > 0 ? (campStats.ctaClicks / campDataDiv) : 0;
-      campStats.avgLeads = campStats.planned > 0 ? (campStats.leads / campDiv) : 0;
       campStats.avgCost = campStats.planned > 0 ? (campStats.cost / campDiv) : 0;
-      campStats.cpl = campStats.leads > 0 ? (campStats.cost / campStats.leads) : 0;
+      campStats.avgLeads = campStats.gdPlanned > 0 ? (campStats.gdLeads / campGdDiv) : 0;
+      campStats.cpl = campStats.gdLeads > 0 ? (campStats.gdCost / campStats.gdLeads) : 0;
       campStats.openRate = campStats.envios > 0
         ? ((campStats.aperturasCount / campStats.envios) * 100)
         : (campStats.openPctCount > 0 ? (campStats.openPctSum / campStats.openPctCount) : 0);
       campStats.ctrRate = campStats.envios > 0 ? ((campStats.ctaClicks / campStats.envios) * 100) : 0;
-      campStats.leadConvRate = campStats.envios > 0 ? ((campStats.leads / campStats.envios) * 100) : 0;
+      campStats.leadConvRate = campStats.envios > 0 ? ((campStats.gdLeads / campStats.envios) * 100) : 0;
 
-      // Consolidados Totales (compatibles también con Reporte Consolidado Punto3 y YoY)
-      const avgLeadsPerWeek = totalLeads / weeksCount;
-      const avgLeadsPerActivity = totalPlanned > 0 ? (totalLeads / totalPlanned) : 0;
-      const avgLeadsPerDone = totalDone > 0 ? (totalLeads / totalDone) : 0;
+      // Consolidados Totales (CPL General calculado sobre inversión GD / Leads GD para no distorsionar con Relacionamiento/Interno)
+      const gdTotalPlanned = byAxis.GD.planned;
+      const gdTotalDone = byAxis.GD.done;
+      const avgLeadsPerWeek = gdLeadsTotal / weeksCount;
+      const avgLeadsPerActivity = gdTotalPlanned > 0 ? (gdLeadsTotal / gdTotalPlanned) : 0;
+      const avgLeadsPerDone = gdTotalDone > 0 ? (gdLeadsTotal / gdTotalDone) : 0;
       const avgCostPerActivity = totalPlanned > 0 ? (totalCost / totalPlanned) : 0;
-      const totalCpl = totalLeads > 0 ? (totalCost / totalLeads) : 0;
+      const totalCpl = gdLeadsTotal > 0 ? (gdCostTotal / gdLeadsTotal) : 0;
+
+      // Compatibilidad legado TRANSV/COMMS
+      byAxis.TRANSV = {
+        label: 'Interno / Otro',
+        done: byAxis.INTERNO.done + byAxis.OTRO.done,
+        planned: byAxis.INTERNO.planned + byAxis.OTRO.planned,
+        leads: 0,
+        prospectos: 0,
+        cost: byAxis.INTERNO.cost + byAxis.OTRO.cost
+      };
 
       return {
         totalPlanned,
         totalDone,
         totalTouches,
         totalCost,
+        gdCostTotal,
+        gdLeadsTotal,
         avgCostPerActivity,
         totalCpl,
         expenseItemsAgg,
@@ -8306,9 +8380,9 @@ function jumpToCalendarMonth(monthIdx) {
         avgOpenRate: campStats.openRate,
         responseRateEnviosVsLeads: campStats.leadConvRate,
         responseRateRespVsEnvios: campStats.ctrRate,
-        leadsFromCampaigns: campStats.leads,
+        leadsFromCampaigns: campStats.gdLeads,
         totalProspectos,
-        totalLeads,
+        totalLeads: gdLeadsTotal,
         totalMqls,
         totalPipeline,
         avgLeadsPerWeek,
@@ -8325,75 +8399,78 @@ function jumpToCalendarMonth(monthIdx) {
 
       const list = window.__lastFilteredReportList || [];
       let subset = list;
-      let heading = 'Detalle General del Cronograma';
+      let heading = 'Detalle General de Actividades';
 
       if (filterKey === 'GD') {
-        subset = list.filter(a => a.axis === 'GD');
+        subset = list.filter(a => normalizeAxisCode(a.axis) === 'GD');
         heading = 'Desglose · Generación de Demanda (GD)';
       } else if (filterKey === 'POS') {
-        subset = list.filter(a => a.axis === 'POS');
-        heading = 'Desglose · Posicionamiento / Branding';
+        subset = list.filter(a => normalizeAxisCode(a.axis) === 'POS');
+        heading = 'Desglose · Posicionamiento';
       } else if (filterKey === 'RELAC') {
-        subset = list.filter(a => a.axis === 'RELAC');
+        subset = list.filter(a => normalizeAxisCode(a.axis) === 'RELAC');
         heading = 'Desglose · Relacionamiento';
-      } else if (filterKey === 'TRANSV') {
-        subset = list.filter(a => a.axis === 'TRANSV' || !['GD', 'POS', 'RELAC'].includes(a.axis));
-        heading = 'Desglose · Transversal / Interno';
+      } else if (filterKey === 'INTERNO') {
+        subset = list.filter(a => normalizeAxisCode(a.axis) === 'INTERNO');
+        heading = 'Desglose · Interno';
+      } else if (filterKey === 'OTRO') {
+        subset = list.filter(a => normalizeAxisCode(a.axis) === 'OTRO');
+        heading = 'Desglose · Otro';
       } else if (filterKey === 'EVENTOS') {
         subset = list.filter(a => (a.kind || 'Evento') === 'Evento');
-        heading = 'Desglose · Solo Eventos';
+        heading = 'Desglose · Todos los Eventos (GD, Relacionamiento y Posicionamiento)';
       } else if (filterKey === 'CAMPANAS') {
         subset = list.filter(a => a.kind === 'Campaña');
-        heading = 'Desglose · Solo Campañas';
+        heading = 'Desglose · Todas las Campañas';
       } else if (filterKey === 'LEADS') {
-        subset = list.filter(a => parseNumericMetric(a.stats?.leads) > 0 || a.axis === 'GD');
-        heading = 'Desglose · Leads y Costo por Lead (CPL)';
+        subset = list.filter(a => normalizeAxisCode(a.axis) === 'GD');
+        heading = 'Desglose · Leads y Costo por Lead (Exclusivo GD)';
       }
 
       titleEl.textContent = `${heading} (${subset.length} actividades)`;
 
-      const sumLeads = subset.reduce((acc, a) => acc + parseNumericMetric(a.stats?.leads), 0);
-      const sumAsist = subset.reduce((acc, a) => acc + parseNumericMetric(a.stats?.asistentes), 0);
-      const sumEnv = subset.reduce((acc, a) => acc + parseNumericMetric(a.stats?.envios), 0);
+      const sumLeads = subset.reduce((acc, a) => acc + (normalizeAxisCode(a.axis) === 'GD' ? parseNumericMetric(a.stats?.leads) : 0), 0);
       const sumCost = subset.reduce((acc, a) => acc + getActivityTotalCost(a), 0);
-      const sumCpl = sumLeads > 0 && sumCost > 0 ? formatCurrencyAmount(sumCost / sumLeads) : '—';
+      const sumGdCost = subset.filter(a => normalizeAxisCode(a.axis) === 'GD').reduce((acc, a) => acc + getActivityTotalCost(a), 0);
+      const sumCpl = sumLeads > 0 && sumGdCost > 0 ? formatCurrencyAmount(sumGdCost / sumLeads) : '—';
 
       contentEl.innerHTML = subset.length === 0
         ? `<p class="text-xs text-slate-500 italic py-2">No hay actividades registradas en esta categoría para el filtro elegido.</p>`
         : `
           <table class="min-w-full text-left text-xs border-collapse bg-white rounded-xl overflow-hidden">
             <thead>
-              <tr class="bg-slate-200/80 text-slate-700 font-gp-title text-[10px]">
-                <th class="px-3 py-2">Actividad</th>
-                <th class="px-3 py-2">Formato / Solución</th>
-                <th class="px-3 py-2">País / Fecha</th>
-                <th class="px-3 py-2">Resultado Clave</th>
-                <th class="px-3 py-2">Leads</th>
-                <th class="px-3 py-2">Costo / CPL</th>
-                <th class="px-3 py-2 text-right">Acciones</th>
+              <tr class="bg-slate-100 text-slate-600 font-gp-title text-[10px]">
+                <th class="px-3.5 py-2.5">Actividad</th>
+                <th class="px-3 py-2.5">Eje · Solución</th>
+                <th class="px-3 py-2.5">País / Fecha</th>
+                <th class="px-3 py-2.5 text-center">Alcance Principal</th>
+                <th class="px-3 py-2.5 text-center">Leads</th>
+                <th class="px-3 py-2.5 text-right">Inversión</th>
+                <th class="px-3.5 py-2.5 text-right">Detalle</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${subset.map(a => {
                 const st = a.stats || {};
                 const isEv = (a.kind || 'Evento') === 'Evento';
-                const keyTxt = isEv
-                  ? ((st.invitados || st.confirmados || st.asistentes) ? `Inv: ${st.invitados || 0} · Conf: ${st.confirmados || 0} · Asist: ${st.asistentes || 0}` : '—')
-                  : (st.envios ? `Env: ${st.envios} · Apert: ${st.aperturas || 0} (${st.apertura || 0}%)` : '—');
-                const lNum = parseNumericMetric(st.leads);
+                const axCode = normalizeAxisCode(a.axis);
+                const isGd = axCode === 'GD';
+                const mainReach = isEv
+                  ? (parseNumericMetric(st.asistentes) > 0 ? `${parseNumericMetric(st.asistentes)} asist.` : 'Sin cargar')
+                  : (parseNumericMetric(st.envios) > 0 ? `${parseNumericMetric(st.envios).toLocaleString('es-AR')} env.` : 'Sin cargar');
+                const lNum = isGd ? parseNumericMetric(st.leads) : null;
                 const cNum = getActivityTotalCost(a);
-                const cplRow = lNum > 0 && cNum > 0 ? formatCurrencyAmount(cNum / lNum) : '—';
                 return `
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-bold text-[#2d2a26]">${escapeHtml(a.title)}</td>
-                    <td class="px-3 py-2">${escapeHtml(a.kind || 'Evento')} · <strong>${escapeHtml(normalizeSolutionName(a.partner))}</strong></td>
-                    <td class="px-3 py-2 text-slate-600">${getCountryFlag(a.country)} · ${formatShortDate(a.date)}</td>
-                    <td class="px-3 py-2 font-semibold">${escapeHtml(keyTxt)}</td>
-                    <td class="px-3 py-2 font-extrabold text-emerald-700">${lNum}</td>
-                    <td class="px-3 py-2 font-semibold">${formatCurrencyAmount(cNum)} <span class="text-[10px] text-slate-500">(CPL: ${cplRow})</span></td>
-                    <td class="px-3 py-2 text-right whitespace-nowrap space-x-1">
-                      <button type="button" onclick="openActivityInfoModal('${escapeHtml(a.id)}')" class="px-2 py-1 rounded bg-[#2d2a26] text-[#86dd30] font-bold text-[10px]">+ Info</button>
-                      <button type="button" onclick="openPostEventStatsModal('${escapeHtml(a.id)}', true)" class="px-2 py-1 rounded bg-[#86dd30]/30 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-[10px]">Editar</button>
+                    <td class="px-3.5 py-2.5 font-bold text-[#2d2a26]">${escapeHtml(a.title)}</td>
+                    <td class="px-3 py-2.5"><span class="font-bold text-slate-600">${escapeHtml(axCode)}</span> · ${escapeHtml(normalizeSolutionName(a.partner))}</td>
+                    <td class="px-3 py-2.5 text-slate-600">${getCountryFlag(a.country)} · ${formatShortDate(a.date)}</td>
+                    <td class="px-3 py-2.5 text-center font-semibold text-slate-700">${escapeHtml(mainReach)}</td>
+                    <td class="px-3 py-2.5 text-center">${isGd ? `<strong class="text-emerald-700">${lNum}</strong>` : `<span class="text-[11px] text-slate-400">No aplica</span>`}</td>
+                    <td class="px-3 py-2.5 text-right font-bold text-[#2d2a26]">${cNum > 0 ? formatCurrencyAmount(cNum) : '—'}</td>
+                    <td class="px-3.5 py-2.5 text-right whitespace-nowrap space-x-1">
+                      <button type="button" onclick="openActivityInfoModal('${escapeHtml(a.id)}')" class="px-2.5 py-1 rounded-lg bg-[#2d2a26] text-[#86dd30] font-bold text-[10px]">+ Info</button>
+                      <button type="button" onclick="openPostEventStatsModal('${escapeHtml(a.id)}', true)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-[10px]">Editar</button>
                     </td>
                   </tr>
                 `;
@@ -8401,11 +8478,10 @@ function jumpToCalendarMonth(monthIdx) {
             </tbody>
             <tfoot>
               <tr class="bg-[#2d2a26] text-white font-extrabold">
-                <td class="px-3 py-2" colspan="3">TOTAL (${subset.filter(x => x.status === 'Listo').length} realizadas de ${subset.length})</td>
-                <td class="px-3 py-2">Asist: ${sumAsist.toLocaleString('es-AR')} · Env: ${sumEnv.toLocaleString('es-AR')}</td>
-                <td class="px-3 py-2 text-[#86dd30]">${sumLeads.toLocaleString('es-AR')} leads</td>
-                <td class="px-3 py-2">${formatCurrencyAmount(sumCost)} (CPL: ${sumCpl})</td>
-                <td></td>
+                <td class="px-3.5 py-2.5" colspan="4">TOTAL (${subset.filter(x => x.status === 'Listo').length} realizadas de ${subset.length})</td>
+                <td class="px-3 py-2.5 text-center text-[#86dd30]">${sumLeads > 0 ? `${sumLeads} leads GD` : '—'}</td>
+                <td class="px-3 py-2.5 text-right">${formatCurrencyAmount(sumCost)}</td>
+                <td class="px-3.5 py-2.5 text-right text-[11px] text-[#86dd30]">${sumCpl !== '—' ? `CPL GD: ${sumCpl}` : ''}</td>
               </tr>
             </tfoot>
           </table>
@@ -8504,11 +8580,12 @@ function jumpToCalendarMonth(monthIdx) {
       const rows = [
         { label: 'Actividades Planificadas', a: metA.totalPlanned, b: metB.totalPlanned },
         { label: 'Actividades Realizadas (Listo)', a: metA.totalDone, b: metB.totalDone },
-        { label: 'Eventos (Total) / Leads de Eventos', a: metA.evStats.leads, b: metB.evStats.leads },
-        { label: 'Campañas (Total) / Leads de Campañas', a: metA.campStats.leads, b: metB.campStats.leads },
-        { label: 'Total Leads Generados (CRM)', a: metA.totalLeads, b: metB.totalLeads },
+        { label: 'Asistentes Totales Eventos (Todos)', a: metA.evStats.asistentes, b: metB.evStats.asistentes },
+        { label: 'Leads Eventos GD', a: metA.evStats.gdLeads, b: metB.evStats.gdLeads },
+        { label: 'Leads Campañas GD', a: metA.campStats.gdLeads, b: metB.campStats.gdLeads },
+        { label: 'Total Leads Generación de Demanda', a: metA.totalLeads, b: metB.totalLeads },
         { label: 'Inversión / Costo Total ($)', a: Math.round(metA.totalCost), b: Math.round(metB.totalCost) },
-        { label: 'Costo por Lead General (CPL $)', a: Math.round(metA.totalCpl), b: Math.round(metB.totalCpl) }
+        { label: 'Costo por Lead GD (CPL $)', a: Math.round(metA.totalCpl), b: Math.round(metB.totalCpl) }
       ];
 
       wrap.innerHTML = `
@@ -8621,37 +8698,38 @@ function jumpToCalendarMonth(monthIdx) {
       const monthRangeLbl = document.getElementById('chart-month-range-lbl');
       if (monthRangeLbl) monthRangeLbl.textContent = `${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]} ${fYear === 'ALL' ? '(Todos)' : fYear}`;
 
-      // 1. Tarjetas por Eje
+      // 1. Tarjetas por Eje: Total + GD + POS + RELAC + COMMS + INTERNO + OTRO
       const axisCards = [
-        { key: 'ALL', title: 'Total Actividades', done: met.byAxis.ALL.done, planned: met.byAxis.ALL.planned, sub: `Inversión: ${formatCurrencyAmount(met.totalCost)}`, dark: true },
-        { key: 'GD', title: 'Generación Demanda', done: met.byAxis.GD.done, planned: met.byAxis.GD.planned, sub: `${met.byAxis.GD.leads} leads GD` },
-        { key: 'POS', title: 'Posicionamiento', done: met.byAxis.POS.done, planned: met.byAxis.POS.planned, sub: 'Branding y visibilidad' },
-        { key: 'RELAC', title: 'Relacionamiento', done: met.byAxis.RELAC.done, planned: met.byAxis.RELAC.planned, sub: 'Fidelización cuentas clave' },
-        { key: 'TRANSV', title: 'Transversal / Otros', done: met.byAxis.TRANSV.done, planned: met.byAxis.TRANSV.planned, sub: 'Acciones internas / comms' }
+        { key: 'ALL', title: 'Total', done: met.byAxis.ALL.done, planned: met.byAxis.ALL.planned, sub: `Inv: ${formatCurrencyAmount(met.totalCost)}`, dark: true },
+        { key: 'GD', title: 'GD · Demanda', done: met.byAxis.GD.done, planned: met.byAxis.GD.planned, sub: `${met.byAxis.GD.leads} leads GD` },
+        { key: 'POS', title: 'Posicionamiento', done: met.byAxis.POS.done, planned: met.byAxis.POS.planned, sub: 'Branding' },
+        { key: 'RELAC', title: 'Relacionamiento', done: met.byAxis.RELAC.done, planned: met.byAxis.RELAC.planned, sub: 'Fidelización' },
+        { key: 'INTERNO', title: 'Interno', done: met.byAxis.INTERNO.done, planned: met.byAxis.INTERNO.planned, sub: 'Cultura / Empresa' },
+        { key: 'OTRO', title: 'Otro', done: met.byAxis.OTRO.done, planned: met.byAxis.OTRO.planned, sub: 'Especiales' }
       ];
 
       axisWrap.innerHTML = axisCards.map(c => `
         <button
           type="button"
           onclick="openReportDrilldown('${c.key}')"
-          class="text-left rounded-2xl p-4 border-2 transition shadow-2xs ${
+          class="text-left rounded-2xl p-3.5 border-2 transition shadow-2xs ${
             c.dark
               ? 'bg-[#2d2a26] border-[#2d2a26] text-white hover:border-[#86dd30]'
               : 'bg-slate-50 border-slate-200 hover:border-[#86dd30] hover:bg-white text-[#2d2a26]'
           }"
         >
           <div class="flex items-center justify-between gap-1">
-            <span class="text-[10px] font-gp-title font-bold ${c.dark ? 'text-[#86dd30]' : 'text-slate-500'}">${c.title}</span>
-            <i data-lucide="chevron-down-circle" class="w-3.5 h-3.5 ${c.dark ? 'text-[#86dd30]' : 'text-slate-400'}"></i>
+            <span class="text-[10px] font-gp-title font-bold truncate ${c.dark ? 'text-[#86dd30]' : 'text-slate-500'}">${c.title}</span>
+            <i data-lucide="chevron-down-circle" class="w-3.5 h-3.5 shrink-0 ${c.dark ? 'text-[#86dd30]' : 'text-slate-400'}"></i>
           </div>
-          <p class="text-2xl font-gp-title font-extrabold mt-1">
-            ${c.done} <span class="text-sm font-semibold opacity-70">de ${c.planned}</span>
+          <p class="text-xl font-gp-title font-extrabold mt-1">
+            ${c.done} <span class="text-xs font-semibold opacity-70">de ${c.planned}</span>
           </p>
-          <p class="text-[11px] mt-1 ${c.dark ? 'text-white/75' : 'text-slate-600 font-semibold'}">${c.sub}</p>
+          <p class="text-[10px] mt-0.5 truncate ${c.dark ? 'text-white/75' : 'text-slate-600 font-semibold'}">${c.sub}</p>
         </button>
       `).join('');
 
-      // 2. Separación Abarcativa: EVENTOS vs CAMPAÑAS vs TOTAL CONSOLIDADO
+      // 2. Separación Abarcativa: EVENTOS (Todos en asistencia/costo, CPL solo sobre Eventos GD) | CAMPAÑAS | TOTAL CONSOLIDADO
       const ev = met.evStats;
       const cp = met.campStats;
       splitWrap.innerHTML = `
@@ -8660,7 +8738,7 @@ function jumpToCalendarMonth(monthIdx) {
           <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
               <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 font-gp-title text-[10px] font-extrabold">ESTADÍSTICAS DE EVENTOS</span>
-              <h4 class="font-gp-title text-base font-extrabold text-[#2d2a26] mt-1">${ev.done} realizados <span class="text-xs font-semibold text-slate-400">de ${ev.planned}</span></h4>
+              <h4 class="font-gp-title text-base font-extrabold text-[#2d2a26] mt-1">${ev.done} realizados <span class="text-xs font-semibold text-slate-400">de ${ev.planned} (${ev.gdPlanned} GD)</span></h4>
             </div>
             <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
               <i data-lucide="users" class="w-5 h-5"></i>
@@ -8674,19 +8752,19 @@ function jumpToCalendarMonth(monthIdx) {
               <span class="block text-[10px] text-slate-500">Prom: ${ev.avgInvitados.toFixed(1)} inv. (${ev.confRate.toFixed(0)}% conf.)</span>
             </div>
             <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-              <span class="text-[10px] font-bold text-slate-400 uppercase block">Asistentes Reales</span>
+              <span class="text-[10px] font-bold text-slate-400 uppercase block">Asistentes (Todos)</span>
               <strong class="text-sm font-extrabold text-[#2d2a26]">${ev.asistentes.toLocaleString('es-AR')}</strong>
-              <span class="block text-[10px] text-slate-500">Prom/evento: ${ev.avgAsistentes.toFixed(1)} (${ev.showUpRate.toFixed(0)}% show)</span>
+              <span class="block text-[10px] text-slate-500">Prom: ${ev.avgAsistentes.toFixed(1)}/ev (incl. Relac.)</span>
             </div>
             <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200">
-              <span class="text-[10px] font-bold text-emerald-800 uppercase block">Leads de Eventos</span>
-              <strong class="text-base font-extrabold text-emerald-800">${ev.leads.toLocaleString('es-AR')}</strong>
-              <span class="block text-[10px] text-emerald-700 font-semibold">Promedio: ${ev.avgLeads.toFixed(1)} leads/evento</span>
+              <span class="text-[10px] font-bold text-emerald-800 uppercase block">Leads Eventos GD</span>
+              <strong class="text-base font-extrabold text-emerald-800">${ev.gdLeads.toLocaleString('es-AR')}</strong>
+              <span class="block text-[10px] text-emerald-700 font-semibold">Prom: ${ev.avgLeads.toFixed(1)} leads / ev. GD</span>
             </div>
             <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200">
-              <span class="text-[10px] font-bold text-amber-900 uppercase block">Costo &amp; CPL Eventos</span>
-              <strong class="text-sm font-extrabold text-[#2d2a26]">${formatCurrencyAmount(ev.cost)}</strong>
-              <span class="block text-[10px] text-amber-900 font-semibold">Prom: ${formatCurrencyAmount(ev.avgCost)} · CPL: ${ev.leads > 0 && ev.cost > 0 ? formatCurrencyAmount(ev.cpl) : '—'}</span>
+              <span class="text-[10px] font-bold text-amber-900 uppercase block">CPL Eventos (Solo GD)</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${ev.gdLeads > 0 && ev.gdCost > 0 ? formatCurrencyAmount(ev.cpl) : '—'}</strong>
+              <span class="block text-[10px] text-amber-900 font-semibold">Gasto total ev: ${formatCurrencyAmount(ev.cost)}</span>
             </div>
           </div>
         </div>
@@ -8696,7 +8774,7 @@ function jumpToCalendarMonth(monthIdx) {
           <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
               <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 font-gp-title text-[10px] font-extrabold">ESTADÍSTICAS DE CAMPAÑAS</span>
-              <h4 class="font-gp-title text-base font-extrabold text-[#2d2a26] mt-1">${cp.done} realizadas <span class="text-xs font-semibold text-slate-400">de ${cp.planned}</span></h4>
+              <h4 class="font-gp-title text-base font-extrabold text-[#2d2a26] mt-1">${cp.done} realizadas <span class="text-xs font-semibold text-slate-400">de ${cp.planned} (${cp.gdPlanned} GD)</span></h4>
             </div>
             <div class="w-10 h-10 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center">
               <i data-lucide="send" class="w-5 h-5"></i>
@@ -8715,14 +8793,14 @@ function jumpToCalendarMonth(monthIdx) {
               <span class="block text-[10px] text-slate-500">Clicks CTA: ${cp.ctaClicks.toLocaleString('es-AR')} (${cp.ctrRate.toFixed(1)}% CTR)</span>
             </div>
             <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200">
-              <span class="text-[10px] font-bold text-emerald-800 uppercase block">Leads de Campañas</span>
-              <strong class="text-base font-extrabold text-emerald-800">${cp.leads.toLocaleString('es-AR')}</strong>
-              <span class="block text-[10px] text-emerald-700 font-semibold">Promedio: ${cp.avgLeads.toFixed(1)} leads/campaña</span>
+              <span class="text-[10px] font-bold text-emerald-800 uppercase block">Leads Campañas GD</span>
+              <strong class="text-base font-extrabold text-emerald-800">${cp.gdLeads.toLocaleString('es-AR')}</strong>
+              <span class="block text-[10px] text-emerald-700 font-semibold">Prom: ${cp.avgLeads.toFixed(1)} leads / camp. GD</span>
             </div>
             <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200">
-              <span class="text-[10px] font-bold text-amber-900 uppercase block">Costo &amp; CPL Campañas</span>
-              <strong class="text-sm font-extrabold text-[#2d2a26]">${formatCurrencyAmount(cp.cost)}</strong>
-              <span class="block text-[10px] text-amber-900 font-semibold">Prom: ${formatCurrencyAmount(cp.avgCost)} · CPL: ${cp.leads > 0 && cp.cost > 0 ? formatCurrencyAmount(cp.cpl) : '—'}</span>
+              <span class="text-[10px] font-bold text-amber-900 uppercase block">CPL Campañas (Solo GD)</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${cp.gdLeads > 0 && cp.gdCost > 0 ? formatCurrencyAmount(cp.cpl) : '—'}</strong>
+              <span class="block text-[10px] text-amber-900 font-semibold">Gasto total camp: ${formatCurrencyAmount(cp.cost)}</span>
             </div>
           </div>
         </div>
@@ -8741,24 +8819,24 @@ function jumpToCalendarMonth(monthIdx) {
 
           <div class="grid grid-cols-2 gap-2.5 text-xs">
             <div class="p-3 rounded-2xl bg-white/10 border border-white/10">
-              <span class="text-[10px] font-bold text-[#86dd30] uppercase block">Total Leads CRM</span>
+              <span class="text-[10px] font-bold text-[#86dd30] uppercase block">Total Leads GD</span>
               <strong class="text-lg font-extrabold text-white">${met.totalLeads.toLocaleString('es-AR')}</strong>
-              <span class="block text-[10px] text-white/75">${met.avgLeadsPerWeek.toFixed(1)}/sem · ${met.avgLeadsPerActivity.toFixed(1)}/act.</span>
+              <span class="block text-[10px] text-white/75">${met.avgLeadsPerWeek.toFixed(1)}/sem · ${met.avgLeadsPerActivity.toFixed(1)}/act. GD</span>
             </div>
             <div class="p-3 rounded-2xl bg-white/10 border border-white/10">
-              <span class="text-[10px] font-bold text-[#86dd30] uppercase block">Leads GD Puros</span>
-              <strong class="text-lg font-extrabold text-white">${met.byAxis.GD.leads.toLocaleString('es-AR')}</strong>
-              <span class="block text-[10px] text-white/75">En ${met.byAxis.GD.planned} acciones de GD</span>
+              <span class="text-[10px] font-bold text-[#86dd30] uppercase block">Inversión GD</span>
+              <strong class="text-base font-extrabold text-white">${formatCurrencyAmount(met.gdCostTotal)}</strong>
+              <span class="block text-[10px] text-white/75">En ${met.byAxis.GD.planned} acciones GD</span>
             </div>
             <div class="p-3 rounded-2xl bg-white/10 border border-white/10">
-              <span class="text-[10px] font-bold text-white/70 uppercase block">Costo Total Invertido</span>
+              <span class="text-[10px] font-bold text-white/70 uppercase block">Gasto Total Global</span>
               <strong class="text-base font-extrabold text-[#86dd30]">${formatCurrencyAmount(met.totalCost)}</strong>
               <span class="block text-[10px] text-white/75">Prom/act: ${formatCurrencyAmount(met.avgCostPerActivity)}</span>
             </div>
             <div class="p-3 rounded-2xl bg-[#86dd30] text-[#2d2a26]">
-              <span class="text-[10px] font-extrabold uppercase block">Costo por Lead (CPL)</span>
-              <strong class="text-base font-extrabold">${met.totalLeads > 0 && met.totalCost > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</strong>
-              <span class="block text-[10px] font-bold opacity-85">Inversión / Total Leads</span>
+              <span class="text-[10px] font-extrabold uppercase block">CPL General (Solo GD)</span>
+              <strong class="text-base font-extrabold">${met.totalLeads > 0 && met.gdCostTotal > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</strong>
+              <span class="block text-[10px] font-bold opacity-85">Sin distorsión Relac.</span>
             </div>
           </div>
         </div>
@@ -8782,12 +8860,12 @@ function jumpToCalendarMonth(monthIdx) {
 
       pieWrap.innerHTML = buildPieSvgHtml(typeSlicesDef, list.length) + `
         <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-          <span>Por Eje: <strong>GD: ${met.byAxis.GD.planned}</strong> · <strong>POS: ${met.byAxis.POS.planned}</strong> · <strong>RELAC: ${met.byAxis.RELAC.planned}</strong> · <strong>Transv: ${met.byAxis.TRANSV.planned}</strong></span>
+          <span>Por Eje: <strong>GD: ${met.byAxis.GD.planned}</strong> · <strong>POS: ${met.byAxis.POS.planned}</strong> · <strong>RELAC: ${met.byAxis.RELAC.planned}</strong> · <strong>Interno: ${met.byAxis.INTERNO.planned}</strong> · <strong>Otro: ${met.byAxis.OTRO.planned}</strong></span>
         </div>
       `;
 
       // 4. Gráfico 2: Soluciones — SOLO GENERACIÓN DE DEMANDA (GD)
-      const gdList = list.filter(a => a.axis === 'GD');
+      const gdList = list.filter(a => normalizeAxisCode(a.axis) === 'GD');
       const solutionKeys = ['GPNET Cross', 'GCP', 'GWS', 'Datadog', 'Oracle', 'Interno'];
       const solutionStats = solutionKeys.map(sk => {
         const items = gdList.filter(a => normalizeSolutionName(a.partner) === sk);
@@ -8857,18 +8935,20 @@ function jumpToCalendarMonth(monthIdx) {
         </div>
       `;
 
-      // 6. Gráfico 4: Costo Total y Costo por Lead (CPL)
+      // 6. Gráfico 4: Costo Total y Costo por Lead (CPL calculado solo sobre actividades GD)
       const costBadge = document.getElementById('chart-cost-badge');
       if (costBadge) {
-        costBadge.textContent = `${formatCurrencyAmount(met.totalCost)} · CPL: ${met.totalLeads > 0 && met.totalCost > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}`;
+        costBadge.textContent = `${formatCurrencyAmount(met.totalCost)} · CPL GD: ${met.totalLeads > 0 && met.gdCostTotal > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}`;
       }
 
       const solCostRows = solutionKeys.map(sk => {
-        const items = list.filter(a => normalizeSolutionName(a.partner) === sk);
-        const cost = items.reduce((acc, a) => acc + getActivityTotalCost(a), 0);
-        const leads = items.reduce((acc, a) => acc + parseNumericMetric(a.stats?.leads), 0);
-        const cpl = leads > 0 && cost > 0 ? (cost / leads) : 0;
-        return { name: sk, cost, leads, cpl, color: getPartnerHexColor(sk) };
+        const allItems = list.filter(a => normalizeSolutionName(a.partner) === sk);
+        const gdItems = gdList.filter(a => normalizeSolutionName(a.partner) === sk);
+        const totalSolCost = allItems.reduce((acc, a) => acc + getActivityTotalCost(a), 0);
+        const gdSolCost = gdItems.reduce((acc, a) => acc + getActivityTotalCost(a), 0);
+        const gdSolLeads = gdItems.reduce((acc, a) => acc + parseNumericMetric(a.stats?.leads), 0);
+        const cpl = gdSolLeads > 0 && gdSolCost > 0 ? (gdSolCost / gdSolLeads) : 0;
+        return { name: sk, cost: totalSolCost, gdCost: gdSolCost, leads: gdSolLeads, cpl, color: getPartnerHexColor(sk) };
       }).filter(r => r.cost > 0 || r.leads > 0);
 
       const maxSolCost = Math.max(1, ...solCostRows.map(r => r.cost));
@@ -8880,22 +8960,25 @@ function jumpToCalendarMonth(monthIdx) {
         ? `
           <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-5 text-center space-y-2">
             <p class="text-xs font-bold text-[#2d2a26]">Aún no hay gastos cargados en las actividades de este período.</p>
-            <p class="text-[11px] text-slate-500">Abrí cualquier evento/campaña o tocá "Editar / Gastos" abajo para sumar ítems (catering, envíos, invitaciones, pauta) y ver el Costo Total y Costo por Lead (CPL).</p>
+            <p class="text-[11px] text-slate-500">Abrí cualquier actividad o tocá "Cargar / Gastos" abajo para sumar pagos (catering, envíos, invitaciones, pauta) y ver el Costo Total y el CPL de GD.</p>
           </div>
         `
         : `
           <div class="grid grid-cols-3 gap-2 text-xs">
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-              <span class="text-[10px] text-slate-400 font-bold block">COSTO TOTAL</span>
+              <span class="text-[10px] text-slate-400 font-bold block">GASTO TOTAL</span>
               <strong class="text-sm font-extrabold text-[#2d2a26]">${formatCurrencyAmount(met.totalCost)}</strong>
+              <span class="text-[10px] text-slate-500 block">GD: ${formatCurrencyAmount(met.gdCostTotal)}</span>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
               <span class="text-[10px] text-slate-400 font-bold block">COSTO PROMEDIO</span>
               <strong class="text-sm font-extrabold text-[#2d2a26]">${formatCurrencyAmount(met.avgCostPerActivity)}</strong>
+              <span class="text-[10px] text-slate-500 block">Por actividad</span>
             </div>
             <div class="p-2.5 rounded-xl bg-[#86dd30]/25 border border-[#86dd30]">
-              <span class="text-[10px] text-[#2d2a26] font-extrabold block">COSTO POR LEAD</span>
-              <strong class="text-sm font-extrabold text-[#2d2a26]">${met.totalLeads > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</strong>
+              <span class="text-[10px] text-[#2d2a26] font-extrabold block">CPL (SOLO GD)</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${met.totalLeads > 0 && met.gdCostTotal > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</strong>
+              <span class="text-[10px] text-slate-700 font-semibold block">Excluye Relac.</span>
             </div>
           </div>
 
@@ -8909,7 +8992,7 @@ function jumpToCalendarMonth(monthIdx) {
                       <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${r.color};"></span>
                       ${escapeHtml(r.name)}
                     </span>
-                    <span class="text-slate-700">${formatCurrencyAmount(r.cost)} · <strong class="text-emerald-700">CPL: ${r.cpl > 0 ? formatCurrencyAmount(r.cpl) : '—'}</strong> (${r.leads}L)</span>
+                    <span class="text-slate-700">${formatCurrencyAmount(r.cost)} · <strong class="text-emerald-700">CPL GD: ${r.cpl > 0 ? formatCurrencyAmount(r.cpl) : 'N/A'}</strong></span>
                   </div>
                   <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
                     <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${r.color};"></div>
@@ -8933,100 +9016,110 @@ function jumpToCalendarMonth(monthIdx) {
           ` : ''}
         `;
 
-      // 7. Tabla Tracking Actividad por Actividad (con Solución, Costo Total y CPL)
+      // 7. Tabla Tracking Minimalista, Prolija y Clara:
+      //    Muestra solo la información general limpia y deja el desglose profundo (embudo, tasas, ítems de gasto y CPL) en el botón "+ Info"
       tableWrap.innerHTML = list.length === 0
         ? `<p class="p-6 text-xs text-slate-400 italic text-center">No hay actividades en el rango de meses y filtros seleccionados.</p>`
         : `
           <table class="min-w-full text-left text-xs border-collapse">
             <thead>
-              <tr class="bg-slate-100 border-b border-slate-200 font-gp-title text-[10px] text-slate-600">
-                <th class="px-4 py-3">Actividad</th>
-                <th class="px-3 py-3">Eje</th>
-                <th class="px-3 py-3">Solución</th>
-                <th class="px-3 py-3">Comercial</th>
-                <th class="px-3 py-3">País / Fecha</th>
-                <th class="px-3 py-3">Métricas Evento / Campaña</th>
-                <th class="px-3 py-3">Leads</th>
-                <th class="px-3 py-3">Costo Total / CPL</th>
-                <th class="px-3 py-3 text-center">Análisis</th>
-                <th class="px-3 py-3 text-right">Métricas / Gastos</th>
+              <tr class="bg-slate-50 border-b border-slate-200 font-gp-title text-[10px] text-slate-500">
+                <th class="px-5 py-3.5">Actividad</th>
+                <th class="px-3 py-3.5">Eje</th>
+                <th class="px-3 py-3.5">Solución</th>
+                <th class="px-3 py-3.5">País &amp; Fecha</th>
+                <th class="px-3 py-3.5 text-center">Alcance</th>
+                <th class="px-3 py-3.5 text-center">Leads</th>
+                <th class="px-3 py-3.5 text-right">Inversión</th>
+                <th class="px-5 py-3.5 text-right">Detalle &amp; Carga</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${list.map(a => {
                 const st = a.stats || {};
                 const isEv = (a.kind || 'Evento') === 'Evento';
-                const leadsNum = parseNumericMetric(st.leads);
+                const axCode = normalizeAxisCode(a.axis);
+                const isGd = axCode === 'GD';
+                const leadsNum = isGd ? parseNumericMetric(st.leads) : 0;
                 const costNum = getActivityTotalCost(a);
-                const cplTxt = leadsNum > 0 && costNum > 0 ? formatCurrencyAmount(costNum / leadsNum) : '—';
 
-                let metricSummary = '—';
-                let leadPctBadge = '';
-
+                // Dato general único y prolijo en Alcance (todo el embudo queda en + Info)
+                let reachPill = `<span class="text-slate-400 text-[11px]">Sin cargar</span>`;
                 if (isEv) {
-                  const inv = parseNumericMetric(st.invitados);
-                  const conf = parseNumericMetric(st.confirmados);
                   const asist = parseNumericMetric(st.asistentes);
-                  if (inv > 0 || conf > 0 || asist > 0) {
-                    const pAsist = conf > 0 ? ((asist / conf) * 100).toFixed(0) + '%' : '0%';
-                    const pLead = asist > 0 ? ((leadsNum / asist) * 100).toFixed(1) + '%' : '0%';
-                    metricSummary = `Inv: ${inv} · Conf: ${conf} · Asist: ${asist} (${pAsist})`;
-                    leadPctBadge = asist > 0 ? `<span class="block text-[10px] font-semibold text-slate-500">${pLead} asist.</span>` : '';
+                  const inv = parseNumericMetric(st.invitados);
+                  if (asist > 0) {
+                    reachPill = `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 font-bold text-[11px]">${asist.toLocaleString('es-AR')} asist.</span>`;
+                  } else if (inv > 0) {
+                    reachPill = `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold text-[11px]">${inv.toLocaleString('es-AR')} inv.</span>`;
                   }
                 } else {
                   const env = parseNumericMetric(st.envios);
-                  const aper = st.aperturas !== undefined && st.aperturas !== ''
-                    ? parseNumericMetric(st.aperturas)
-                    : (env > 0 && parseNumericMetric(st.apertura) > 0 ? Math.round((env * parseNumericMetric(st.apertura)) / 100) : 0);
-                  const cta = st.ctaClicks !== undefined && st.ctaClicks !== ''
-                    ? parseNumericMetric(st.ctaClicks)
-                    : parseNumericMetric(st.respuestas);
-                  if (env > 0 || aper > 0 || cta > 0) {
-                    const pOpen = env > 0 ? ((aper / env) * 100).toFixed(1) + '%' : '0%';
-                    metricSummary = `Env: ${env} · Apert: ${aper} (${pOpen}) · CTA: ${cta}`;
-                    const pLeadCta = cta > 0 ? ((leadsNum / cta) * 100).toFixed(1) + '%' : '0%';
-                    leadPctBadge = cta > 0 ? `<span class="block text-[10px] font-semibold text-slate-500">${pLeadCta} CTA</span>` : '';
+                  if (env > 0) {
+                    reachPill = `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 font-bold text-[11px]">${env.toLocaleString('es-AR')} envíos</span>`;
                   }
                 }
 
+                // Columna Leads limpia: si no es GD dice "No aplica" sutilmente; si es GD muestra píldora clara
+                const leadsCell = !isGd
+                  ? `<span class="text-[11px] text-slate-400 font-medium" title="El eje ${escapeHtml(axCode)} no mide generación de leads">No aplica</span>`
+                  : (leadsNum > 0
+                      ? `<span class="inline-flex items-center justify-center min-w-[32px] px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-xs">${leadsNum}</span>`
+                      : `<span class="text-slate-400 text-[11px]">0</span>`);
+
+                // Columna Inversión limpia: solo el monto total (o "Sin gastos"), y si es GD con leads muestra CPL chiquito y limpio o lo deja en + Info
+                const costCell = costNum > 0
+                  ? `<span class="font-extrabold text-[#2d2a26] text-xs">${formatCurrencyAmount(costNum)}</span>`
+                  : `<span class="text-slate-400 text-[11px]">—</span>`;
+
                 return `
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-4 py-3 font-bold text-[#2d2a26]">
-                      ${escapeHtml(a.title)}
-                      <span class="block text-[10px] font-normal text-slate-400">${escapeHtml(a.kind || 'Evento')} · ${escapeHtml(a.status)}</span>
+                  <tr class="hover:bg-slate-50/90 transition">
+                    <td class="px-5 py-3.5">
+                      <p class="font-bold text-[#2d2a26] text-xs leading-snug">${escapeHtml(a.title)}</p>
+                      <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-slate-400">
+                        <span>${escapeHtml(a.kind || 'Evento')}</span>
+                        <span>·</span>
+                        <span class="font-semibold ${a.status === 'Listo' ? 'text-emerald-700' : a.status === 'En Proceso' ? 'text-sky-700' : 'text-amber-700'}">${escapeHtml(a.status)}</span>
+                        ${a.commercial ? `<span>· ${escapeHtml(a.commercial)}</span>` : ''}
+                      </div>
                     </td>
-                    <td class="px-3 py-3 font-bold text-slate-600">${escapeHtml(a.axis)}</td>
-                    <td class="px-3 py-3">
+                    <td class="px-3 py-3.5">
+                      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-gp-title text-[10px] font-extrabold">${escapeHtml(axCode)}</span>
+                    </td>
+                    <td class="px-3 py-3.5">
                       <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold border ${getPartnerBadgeClasses(a.partner)}">${escapeHtml(normalizeSolutionName(a.partner))}</span>
                     </td>
-                    <td class="px-3 py-3 font-semibold text-slate-700">${escapeHtml(a.commercial || '—')}</td>
-                    <td class="px-3 py-3 text-slate-600">${getCountryFlag(a.country)} · ${formatShortDate(a.date)}</td>
-                    <td class="px-3 py-3 font-semibold text-slate-700">${escapeHtml(metricSummary)}</td>
-                    <td class="px-3 py-3">
-                      <span class="font-extrabold text-emerald-700">${leadsNum}</span>
-                      ${leadPctBadge}
+                    <td class="px-3 py-3.5 text-slate-600 whitespace-nowrap font-medium">
+                      ${getCountryFlag(a.country)} · ${formatShortDate(a.date)}
                     </td>
-                    <td class="px-3 py-3">
-                      <span class="font-extrabold text-[#2d2a26]">${formatCurrencyAmount(costNum)}</span>
-                      <span class="block text-[10px] font-semibold text-slate-500">CPL: ${cplTxt}</span>
+                    <td class="px-3 py-3.5 text-center whitespace-nowrap">
+                      ${reachPill}
                     </td>
-                    <td class="px-3 py-3 text-center">
-                      <button
-                        type="button"
-                        onclick="openActivityInfoModal('${escapeHtml(a.id)}')"
-                        class="px-3 py-1.5 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] font-gp-title font-extrabold text-[11px] inline-flex items-center gap-1 shadow-2xs transition"
-                      >
-                        <span>+ Info</span>
-                      </button>
+                    <td class="px-3 py-3.5 text-center whitespace-nowrap">
+                      ${leadsCell}
                     </td>
-                    <td class="px-3 py-3 text-right">
-                      <button
-                        type="button"
-                        onclick="openPostEventStatsModal('${escapeHtml(a.id)}', true)"
-                        class="px-3 py-1.5 rounded-xl bg-[#86dd30]/25 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-[11px] transition"
-                      >
-                        ${(a.stats || costNum > 0) ? 'Editar / Gastos' : '+ Cargar'}
-                      </button>
+                    <td class="px-3 py-3.5 text-right whitespace-nowrap">
+                      ${costCell}
+                    </td>
+                    <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onclick="openActivityInfoModal('${escapeHtml(a.id)}')"
+                          class="px-3 py-1.5 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] font-gp-title font-extrabold text-[11px] transition shadow-2xs"
+                          title="Ver embudo completo, porcentajes, CPL y desglose de gastos"
+                        >
+                          + Info
+                        </button>
+                        <button
+                          type="button"
+                          onclick="openPostEventStatsModal('${escapeHtml(a.id)}', true)"
+                          class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-[11px] transition"
+                          title="Cargar o editar métricas y gastos"
+                        >
+                          Editar
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 `;
@@ -9034,12 +9127,11 @@ function jumpToCalendarMonth(monthIdx) {
             </tbody>
             <tfoot>
               <tr class="bg-[#2d2a26] text-white font-extrabold text-xs">
-                <td class="px-4 py-3" colspan="5">SUMATORIA TOTAL (${met.totalDone} realizadas de ${met.totalPlanned} planificadas)</td>
-                <td class="px-3 py-3">Asist. Ev: ${met.evStats.asistentes} · Env. Camp: ${met.campStats.envios}</td>
-                <td class="px-3 py-3 text-[#86dd30]">${met.totalLeads} leads</td>
-                <td class="px-3 py-3">${formatCurrencyAmount(met.totalCost)} (CPL: ${met.totalLeads > 0 && met.totalCost > 0 ? formatCurrencyAmount(met.totalCpl) : '—'})</td>
-                <td></td>
-                <td></td>
+                <td class="px-5 py-3.5" colspan="4">TOTAL PERÍODO (${met.totalDone} realizadas de ${met.totalPlanned} planificadas)</td>
+                <td class="px-3 py-3.5 text-center text-white/85">${met.evStats.asistentes} asist. · ${met.campStats.envios.toLocaleString('es-AR')} env.</td>
+                <td class="px-3 py-3.5 text-center text-[#86dd30]">${met.totalLeads} leads GD</td>
+                <td class="px-3 py-3.5 text-right">${formatCurrencyAmount(met.totalCost)}</td>
+                <td class="px-5 py-3.5 text-right text-[11px] text-[#86dd30]">CPL GD: ${met.totalLeads > 0 && met.gdCostTotal > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</td>
               </tr>
             </tfoot>
           </table>
@@ -9061,7 +9153,7 @@ function jumpToCalendarMonth(monthIdx) {
       const sheet = document.getElementById('printable-report-sheet');
       if (!sheet) return;
 
-      const gdList = list.filter(a => a.axis === 'GD');
+      const gdList = list.filter(a => normalizeAxisCode(a.axis) === 'GD');
       const solutionKeys = ['GPNET Cross', 'GCP', 'GWS', 'Datadog', 'Oracle', 'Interno'];
 
       sheet.innerHTML = `
@@ -9069,7 +9161,7 @@ function jumpToCalendarMonth(monthIdx) {
           <div>
             <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">${escapeHtml(company.name)} · Tracking &amp; Cierre Anual</p>
             <h1 class="text-2xl font-extrabold text-[#2d2a26]">Reporte de Gestión de Resultados (${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]} ${fYear === 'ALL' ? 'Todos' : fYear})</h1>
-            <p class="text-xs text-slate-600 mt-0.5">Total Actividades: <strong>${met.totalDone}/${met.totalPlanned}</strong> · Leads CRM: <strong>${met.totalLeads}</strong> · Costo Total: <strong>${formatCurrencyAmount(met.totalCost)}</strong> · CPL General: <strong>${met.totalLeads > 0 && met.totalCost > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</strong></p>
+            <p class="text-xs text-slate-600 mt-0.5">Total Actividades: <strong>${met.totalDone}/${met.totalPlanned}</strong> · Leads GD: <strong>${met.totalLeads}</strong> · Gasto Total: <strong>${formatCurrencyAmount(met.totalCost)}</strong> · CPL GD: <strong>${met.totalLeads > 0 && met.gdCostTotal > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</strong></p>
           </div>
           <div class="text-right text-xs text-slate-500">
             <p class="font-bold text-[#2d2a26]">Emitido: ${new Date().toLocaleDateString('es-AR')}</p>
@@ -9078,48 +9170,28 @@ function jumpToCalendarMonth(monthIdx) {
 
         <div class="grid grid-cols-3 gap-3 mb-5 print-break-avoid text-xs">
           <div class="border border-slate-300 rounded-2xl p-3.5">
-            <p class="font-extrabold text-indigo-800 uppercase text-[10px]">1. Resumen Eventos (${met.evStats.done}/${met.evStats.planned})</p>
+            <p class="font-extrabold text-indigo-800 uppercase text-[10px]">1. Resumen Eventos (${met.evStats.done}/${met.evStats.planned} · ${met.evStats.gdPlanned} GD)</p>
             <p class="mt-1">Invitados: <strong>${met.evStats.invitados}</strong> (Prom: ${met.evStats.avgInvitados.toFixed(1)})</p>
-            <p>Confirmados: <strong>${met.evStats.confirmados}</strong> (${met.evStats.confRate.toFixed(0)}%)</p>
-            <p>Asistentes: <strong>${met.evStats.asistentes}</strong> (Prom: ${met.evStats.avgAsistentes.toFixed(1)})</p>
-            <p>Leads Eventos: <strong>${met.evStats.leads}</strong> (Prom: ${met.evStats.avgLeads.toFixed(1)}/ev)</p>
-            <p>Costo Eventos: <strong>${formatCurrencyAmount(met.evStats.cost)}</strong> · CPL: <strong>${met.evStats.leads > 0 && met.evStats.cost > 0 ? formatCurrencyAmount(met.evStats.cpl) : '—'}</strong></p>
+            <p>Asistentes (incl. Relac.): <strong>${met.evStats.asistentes}</strong> (Prom: ${met.evStats.avgAsistentes.toFixed(1)})</p>
+            <p>Leads Eventos GD: <strong>${met.evStats.gdLeads}</strong> (Prom: ${met.evStats.avgLeads.toFixed(1)}/ev GD)</p>
+            <p>Gasto Total Eventos: <strong>${formatCurrencyAmount(met.evStats.cost)}</strong></p>
+            <p>CPL Eventos (Solo GD): <strong>${met.evStats.gdLeads > 0 && met.evStats.gdCost > 0 ? formatCurrencyAmount(met.evStats.cpl) : '—'}</strong></p>
           </div>
           <div class="border border-slate-300 rounded-2xl p-3.5">
-            <p class="font-extrabold text-sky-800 uppercase text-[10px]">2. Resumen Campañas (${met.campStats.done}/${met.campStats.planned})</p>
+            <p class="font-extrabold text-sky-800 uppercase text-[10px]">2. Resumen Campañas (${met.campStats.done}/${met.campStats.planned} · ${met.campStats.gdPlanned} GD)</p>
             <p class="mt-1">Envíos: <strong>${met.campStats.envios}</strong> (Prom: ${met.campStats.avgEnvios.toFixed(0)})</p>
-            <p>Apertura: <strong>${met.campStats.openRate.toFixed(1)}%</strong> (${met.campStats.aperturasCount})</p>
-            <p>Clicks CTA: <strong>${met.campStats.ctaClicks}</strong> (${met.campStats.ctrRate.toFixed(1)}% CTR)</p>
-            <p>Leads Campañas: <strong>${met.campStats.leads}</strong> (Prom: ${met.campStats.avgLeads.toFixed(1)}/camp)</p>
-            <p>Costo Campañas: <strong>${formatCurrencyAmount(met.campStats.cost)}</strong> · CPL: <strong>${met.campStats.leads > 0 && met.campStats.cost > 0 ? formatCurrencyAmount(met.campStats.cpl) : '—'}</strong></p>
+            <p>Apertura: <strong>${met.campStats.openRate.toFixed(1)}%</strong> · Clicks CTA: <strong>${met.campStats.ctaClicks}</strong></p>
+            <p>Leads Campañas GD: <strong>${met.campStats.gdLeads}</strong> (Prom: ${met.campStats.avgLeads.toFixed(1)}/camp GD)</p>
+            <p>Gasto Total Campañas: <strong>${formatCurrencyAmount(met.campStats.cost)}</strong></p>
+            <p>CPL Campañas (Solo GD): <strong>${met.campStats.gdLeads > 0 && met.campStats.gdCost > 0 ? formatCurrencyAmount(met.campStats.cpl) : '—'}</strong></p>
           </div>
           <div class="border-2 border-[#2d2a26] rounded-2xl p-3.5 bg-slate-50">
             <p class="font-extrabold text-[#2d2a26] uppercase text-[10px]">3. Consolidado General &amp; GD</p>
             <p class="mt-1">Realizadas: <strong>${met.totalDone} de ${met.totalPlanned}</strong></p>
-            <p>Leads Totales: <strong>${met.totalLeads}</strong> (${met.avgLeadsPerWeek.toFixed(1)}/sem)</p>
-            <p>Acciones GD: <strong>${gdList.length}</strong> · Leads GD: <strong>${met.byAxis.GD.leads}</strong></p>
-            <p>Costo Total: <strong>${formatCurrencyAmount(met.totalCost)}</strong> (Prom: ${formatCurrencyAmount(met.avgCostPerActivity)})</p>
-            <p>CPL General: <strong>${met.totalLeads > 0 && met.totalCost > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</strong></p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-4 mb-5 print-break-avoid text-xs">
-          <div class="border border-slate-200 rounded-2xl p-3.5">
-            <h3 class="font-extrabold text-[#2d2a26] mb-2">Soluciones · Generación de Demanda (GD)</h3>
-            ${solutionKeys.map(sk => {
-              const items = gdList.filter(a => normalizeSolutionName(a.partner) === sk);
-              const lds = items.reduce((s, a) => s + parseNumericMetric(a.stats?.leads), 0);
-              const cst = list.filter(a => normalizeSolutionName(a.partner) === sk).reduce((s, a) => s + getActivityTotalCost(a), 0);
-              return `<div class="flex justify-between py-1 border-b border-slate-100"><span><strong>${escapeHtml(sk)}</strong> (${items.length} act. GD)</span><span>${lds} leads GD · Costo: ${formatCurrencyAmount(cst)}</span></div>`;
-            }).join('')}
-          </div>
-          <div class="border border-slate-200 rounded-2xl p-3.5">
-            <h3 class="font-extrabold text-[#2d2a26] mb-2">Distribución por Tipo de Actividad</h3>
-            ${['Eventos Presenciales', 'Webinars / Eventos Online', 'Campañas Digitales & Outbound', 'Acciones Internas / Relac.'].map(tp => {
-              const cnt = list.filter(a => classifyActivityDisplayType(a) === tp).length;
-              const pct = list.length > 0 ? ((cnt / list.length) * 100).toFixed(1) : '0.0';
-              return `<div class="flex justify-between py-1 border-b border-slate-100"><span>${escapeHtml(tp)}</span><strong>${cnt} (${pct}%)</strong></div>`;
-            }).join('')}
+            <p>Ejes: GD ${met.byAxis.GD.planned} · POS ${met.byAxis.POS.planned} · RELAC ${met.byAxis.RELAC.planned} · INT ${met.byAxis.INTERNO.planned} · OTRO ${met.byAxis.OTRO.planned}</p>
+            <p>Total Leads GD: <strong>${met.totalLeads}</strong> (${met.avgLeadsPerWeek.toFixed(1)}/sem)</p>
+            <p>Gasto Total: <strong>${formatCurrencyAmount(met.totalCost)}</strong> (Inversión GD: ${formatCurrencyAmount(met.gdCostTotal)})</p>
+            <p>CPL General (Solo GD): <strong>${met.totalLeads > 0 && met.gdCostTotal > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</strong></p>
           </div>
         </div>
 
@@ -9130,26 +9202,30 @@ function jumpToCalendarMonth(monthIdx) {
               <th class="p-2">Actividad</th>
               <th class="p-2">Formato / Eje</th>
               <th class="p-2">Solución</th>
-              <th class="p-2">Comercial</th>
-              <th class="p-2 text-right">Leads</th>
-              <th class="p-2 text-right">Costo</th>
-              <th class="p-2 text-right">CPL</th>
+              <th class="p-2 text-right">Alcance</th>
+              <th class="p-2 text-right">Leads GD</th>
+              <th class="p-2 text-right">Inversión</th>
+              <th class="p-2 text-right">CPL GD</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200">
             ${list.map(a => {
-              const lds = parseNumericMetric(a.stats?.leads);
+              const axCode = normalizeAxisCode(a.axis);
+              const isGd = axCode === 'GD';
+              const isEv = (a.kind || 'Evento') === 'Evento';
+              const lds = isGd ? parseNumericMetric(a.stats?.leads) : 0;
               const cst = getActivityTotalCost(a);
+              const reach = isEv ? `${parseNumericMetric(a.stats?.asistentes)} asist.` : `${parseNumericMetric(a.stats?.envios)} env.`;
               return `
                 <tr>
                   <td class="p-2">${formatShortDate(a.date)} (${a.country})</td>
                   <td class="p-2 font-bold">${escapeHtml(a.title)}</td>
-                  <td class="p-2">${escapeHtml(a.kind)} · ${escapeHtml(a.axis)}</td>
+                  <td class="p-2">${escapeHtml(a.kind)} · ${escapeHtml(axCode)}</td>
                   <td class="p-2 font-semibold">${escapeHtml(normalizeSolutionName(a.partner))}</td>
-                  <td class="p-2">${escapeHtml(a.commercial || '—')}</td>
-                  <td class="p-2 text-right font-bold">${lds}</td>
-                  <td class="p-2 text-right">${formatCurrencyAmount(cst)}</td>
-                  <td class="p-2 text-right">${lds > 0 && cst > 0 ? formatCurrencyAmount(cst / lds) : '—'}</td>
+                  <td class="p-2 text-right">${reach}</td>
+                  <td class="p-2 text-right font-bold">${isGd ? lds : 'N/A'}</td>
+                  <td class="p-2 text-right">${cst > 0 ? formatCurrencyAmount(cst) : '—'}</td>
+                  <td class="p-2 text-right">${isGd && lds > 0 && cst > 0 ? formatCurrencyAmount(cst / lds) : '—'}</td>
                 </tr>
               `;
             }).join('')}
@@ -9170,7 +9246,7 @@ function jumpToCalendarMonth(monthIdx) {
     function exportReportToGoogleSheets() {
       const company = state.companies.find(c => c.id === state.activeCompanyId) || DEFAULT_COMPANIES[0];
       const { list, met, mFrom, mTo, fYear } = getFilteredReportContext();
-      const gdList = list.filter(a => a.axis === 'GD');
+      const gdList = list.filter(a => normalizeAxisCode(a.axis) === 'GD');
 
       const escCsv = (val) => {
         const str = val === null || val === undefined ? '' : String(val);
@@ -9183,29 +9259,38 @@ function jumpToCalendarMonth(monthIdx) {
       const rows = [];
       rows.push([`REPORTE DE GESTIÓN DE RESULTADOS - ${company.name}`, `Período: ${MONTHS_ES[mFrom]} a ${MONTHS_ES[mTo]} ${fYear === 'ALL' ? 'Todos' : fYear}`]);
       rows.push([]);
-      rows.push(['1. RESUMEN SEPARADO: EVENTOS VS CAMPAÑAS VS TOTAL']);
-      rows.push(['Categoría', 'Realizadas', 'Planificadas', 'Invitados / Envíos', 'Confirmados / Aperturas', 'Asistentes / Clicks CTA', 'Leads Totales', 'Prom. Leads por Acción', 'Costo Total ($)', 'Costo Promedio ($)', 'Costo por Lead - CPL ($)']);
-      rows.push(['Eventos', met.evStats.done, met.evStats.planned, met.evStats.invitados, met.evStats.confirmados, met.evStats.asistentes, met.evStats.leads, met.evStats.avgLeads.toFixed(2), met.evStats.cost, met.evStats.avgCost.toFixed(2), met.evStats.cpl.toFixed(2)]);
-      rows.push(['Campañas', met.campStats.done, met.campStats.planned, met.campStats.envios, met.campStats.aperturasCount, met.campStats.ctaClicks, met.campStats.leads, met.campStats.avgLeads.toFixed(2), met.campStats.cost, met.campStats.avgCost.toFixed(2), met.campStats.cpl.toFixed(2)]);
-      rows.push(['TOTAL CONSOLIDADO', met.totalDone, met.totalPlanned, met.evStats.invitados + met.campStats.envios, '', '', met.totalLeads, met.avgLeadsPerActivity.toFixed(2), met.totalCost, met.avgCostPerActivity.toFixed(2), met.totalCpl.toFixed(2)]);
+      rows.push(['1. RESUMEN SEPARADO: EVENTOS VS CAMPAÑAS VS TOTAL (CPL CALCULADO SOLO SOBRE GENERACIÓN DE DEMANDA)']);
+      rows.push(['Categoría', 'Realizadas', 'Planificadas', 'Acciones GD', 'Invitados / Envíos', 'Confirmados / Aperturas', 'Asistentes / Clicks CTA', 'Leads GD', 'Prom. Leads por Acción GD', 'Gasto Total ($)', 'Inversión GD ($)', 'CPL Solo GD ($)']);
+      rows.push(['Eventos (Todos incl. Relac.)', met.evStats.done, met.evStats.planned, met.evStats.gdPlanned, met.evStats.invitados, met.evStats.confirmados, met.evStats.asistentes, met.evStats.gdLeads, met.evStats.avgLeads.toFixed(2), met.evStats.cost, met.evStats.gdCost, met.evStats.cpl.toFixed(2)]);
+      rows.push(['Campañas', met.campStats.done, met.campStats.planned, met.campStats.gdPlanned, met.campStats.envios, met.campStats.aperturasCount, met.campStats.ctaClicks, met.campStats.gdLeads, met.campStats.avgLeads.toFixed(2), met.campStats.cost, met.campStats.gdCost, met.campStats.cpl.toFixed(2)]);
+      rows.push(['TOTAL CONSOLIDADO', met.totalDone, met.totalPlanned, met.byAxis.GD.planned, '', '', '', met.totalLeads, met.avgLeadsPerActivity.toFixed(2), met.totalCost, met.gdCostTotal, met.totalCpl.toFixed(2)]);
       rows.push([]);
 
-      rows.push(['2. GENERACIÓN DE DEMANDA (GD) POR SOLUCIÓN']);
-      rows.push(['Solución', 'Realizadas GD', 'Planificadas GD', 'Leads GD', 'Costo Total Solución ($)', 'CPL Solución ($)']);
-      ['GPNET Cross', 'GCP', 'GWS', 'Datadog', 'Oracle', 'Interno'].forEach(sk => {
-        const gItems = gdList.filter(a => normalizeSolutionName(a.partner) === sk);
-        const allSolItems = list.filter(a => normalizeSolutionName(a.partner) === sk);
-        const lds = gItems.reduce((s, a) => s + parseNumericMetric(a.stats?.leads), 0);
-        const cst = allSolItems.reduce((s, a) => s + getActivityTotalCost(a), 0);
-        rows.push([sk, gItems.filter(x => x.status === 'Listo').length, gItems.length, lds, cst, lds > 0 ? (cst / lds).toFixed(2) : 0]);
+      rows.push(['2. RESUMEN POR EJE (GD, POS, RELAC, COMMS, INTERNO, OTRO)']);
+      rows.push(['Eje', 'Realizadas', 'Planificadas', 'Leads GD', 'Gasto Total ($)']);
+      ['GD', 'POS', 'RELAC', 'INTERNO', 'OTRO'].forEach(ax => {
+        const b = met.byAxis[ax];
+        rows.push([b.label, b.done, b.planned, ax === 'GD' ? b.leads : 'No aplica', b.cost]);
       });
       rows.push([]);
 
-      rows.push(['3. TRACKING ACTIVIDAD POR ACTIVIDAD']);
-      rows.push(['Fecha', 'País', 'Actividad', 'Formato', 'Tipo Clasificado', 'Eje', 'Solución', 'Comercial', 'Estado', 'Invitados', 'Confirmados', 'Asistentes', 'Envíos', 'Aperturas', 'Clicks CTA', 'Leads', 'Costo Total ($)', 'CPL ($)', 'Detalle Gastos', 'Comentarios']);
+      rows.push(['3. GENERACIÓN DE DEMANDA (GD) POR SOLUCIÓN']);
+      rows.push(['Solución', 'Realizadas GD', 'Planificadas GD', 'Leads GD', 'Inversión GD ($)', 'CPL GD ($)']);
+      ['GPNET Cross', 'GCP', 'GWS', 'Datadog', 'Oracle', 'Interno'].forEach(sk => {
+        const gItems = gdList.filter(a => normalizeSolutionName(a.partner) === sk);
+        const lds = gItems.reduce((s, a) => s + parseNumericMetric(a.stats?.leads), 0);
+        const cstGd = gItems.reduce((s, a) => s + getActivityTotalCost(a), 0);
+        rows.push([sk, gItems.filter(x => x.status === 'Listo').length, gItems.length, lds, cstGd, lds > 0 ? (cstGd / lds).toFixed(2) : 0]);
+      });
+      rows.push([]);
+
+      rows.push(['4. TRACKING ACTIVIDAD POR ACTIVIDAD']);
+      rows.push(['Fecha', 'País', 'Actividad', 'Formato', 'Tipo Clasificado', 'Eje', 'Solución', 'Comercial', 'Estado', 'Invitados', 'Confirmados', 'Asistentes', 'Envíos', 'Aperturas', 'Clicks CTA', 'Leads (Solo GD)', 'Costo Total ($)', 'CPL (Solo GD)', 'Detalle Gastos', 'Comentarios']);
       list.forEach(a => {
         const st = a.stats || {};
-        const lds = parseNumericMetric(st.leads);
+        const axCode = normalizeAxisCode(a.axis);
+        const isGd = axCode === 'GD';
+        const lds = isGd ? parseNumericMetric(st.leads) : '';
         const cst = getActivityTotalCost(a);
         const expTxt = getActivityExpensesList(a).map(e => `${e.item}: $${e.amount}`).join(' | ');
         rows.push([
@@ -9214,7 +9299,7 @@ function jumpToCalendarMonth(monthIdx) {
           a.title,
           a.kind || 'Evento',
           classifyActivityDisplayType(a),
-          a.axis,
+          axCode,
           normalizeSolutionName(a.partner),
           a.commercial || '',
           a.status,
@@ -9224,9 +9309,9 @@ function jumpToCalendarMonth(monthIdx) {
           parseNumericMetric(st.envios),
           parseNumericMetric(st.aperturas),
           parseNumericMetric(st.ctaClicks || st.respuestas),
-          lds,
+          isGd ? lds : 'No aplica',
           cst,
-          lds > 0 && cst > 0 ? (cst / lds).toFixed(2) : '',
+          isGd && lds > 0 && cst > 0 ? (cst / lds).toFixed(2) : 'No aplica',
           expTxt,
           st.resumen || a.notes || ''
         ]);
@@ -9241,7 +9326,6 @@ function jumpToCalendarMonth(monthIdx) {
       link.click();
       document.body.removeChild(link);
 
-      // Copiar también en formato tabular TSV por si quiere pegar directo en una hoja abierta de Google Sheets
       try {
         const tsv = rows.map(r => r.map(v => String(v ?? '').replace(/\t|\n/g, ' ')).join('\t')).join('\n');
         navigator.clipboard?.writeText(tsv);
@@ -9253,7 +9337,7 @@ function jumpToCalendarMonth(monthIdx) {
     function buildPresentationSlidesHtmlArray() {
       const company = state.companies.find(c => c.id === state.activeCompanyId) || DEFAULT_COMPANIES[0];
       const { list, met, mFrom, mTo, fYear } = getFilteredReportContext();
-      const gdList = list.filter(a => a.axis === 'GD');
+      const gdList = list.filter(a => normalizeAxisCode(a.axis) === 'GD');
       const periodTxt = `${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]} ${fYear === 'ALL' ? '(Todos los años)' : fYear}`;
 
       const typeSlicesDef = [
@@ -9268,7 +9352,6 @@ function jumpToCalendarMonth(monthIdx) {
         target.count++;
       });
 
-      // Slide 1: Portada & Resumen Ejecutivo (Eventos vs Campañas vs Total)
       const slide1 = `
         <div class="p-8 sm:p-10 flex-1 flex flex-col justify-between bg-gradient-to-br from-white via-slate-50 to-slate-100">
           <div class="flex items-center justify-between border-b-4 border-[#86dd30] pb-4">
@@ -9284,25 +9367,25 @@ function jumpToCalendarMonth(monthIdx) {
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-5 my-6">
             <div class="rounded-2xl bg-white p-5 border-2 border-indigo-200 shadow-xs space-y-2">
-              <span class="text-xs font-gp-title font-extrabold text-indigo-800">EVENTOS (${met.evStats.done}/${met.evStats.planned})</span>
-              <p class="text-2xl font-extrabold text-[#2d2a26]">${met.evStats.leads} <span class="text-xs font-semibold text-slate-500">leads</span></p>
-              <p class="text-xs text-slate-600">Asistentes: <strong>${met.evStats.asistentes}</strong> (Prom: ${met.evStats.avgAsistentes.toFixed(1)}/ev)</p>
-              <p class="text-xs text-slate-600">Prom. Leads/Evento: <strong>${met.evStats.avgLeads.toFixed(1)}</strong></p>
-              <p class="text-xs text-slate-700 font-bold">Costo: ${formatCurrencyAmount(met.evStats.cost)} · CPL: ${met.evStats.leads > 0 && met.evStats.cost > 0 ? formatCurrencyAmount(met.evStats.cpl) : '—'}</p>
+              <span class="text-xs font-gp-title font-extrabold text-indigo-800">EVENTOS (${met.evStats.done}/${met.evStats.planned} · ${met.evStats.gdPlanned} GD)</span>
+              <p class="text-2xl font-extrabold text-[#2d2a26]">${met.evStats.gdLeads} <span class="text-xs font-semibold text-slate-500">leads GD</span></p>
+              <p class="text-xs text-slate-600">Asistentes (incl. Relac.): <strong>${met.evStats.asistentes}</strong> (Prom: ${met.evStats.avgAsistentes.toFixed(1)}/ev)</p>
+              <p class="text-xs text-slate-600">Prom. Leads/Evento GD: <strong>${met.evStats.avgLeads.toFixed(1)}</strong></p>
+              <p class="text-xs text-slate-700 font-bold">CPL Eventos GD: ${met.evStats.gdLeads > 0 && met.evStats.gdCost > 0 ? formatCurrencyAmount(met.evStats.cpl) : '—'} <span class="font-normal text-slate-500">(Total ev: ${formatCurrencyAmount(met.evStats.cost)})</span></p>
             </div>
             <div class="rounded-2xl bg-white p-5 border-2 border-sky-200 shadow-xs space-y-2">
-              <span class="text-xs font-gp-title font-extrabold text-sky-800">CAMPAÑAS (${met.campStats.done}/${met.campStats.planned})</span>
-              <p class="text-2xl font-extrabold text-[#2d2a26]">${met.campStats.leads} <span class="text-xs font-semibold text-slate-500">leads</span></p>
+              <span class="text-xs font-gp-title font-extrabold text-sky-800">CAMPAÑAS (${met.campStats.done}/${met.campStats.planned} · ${met.campStats.gdPlanned} GD)</span>
+              <p class="text-2xl font-extrabold text-[#2d2a26]">${met.campStats.gdLeads} <span class="text-xs font-semibold text-slate-500">leads GD</span></p>
               <p class="text-xs text-slate-600">Envíos: <strong>${met.campStats.envios}</strong> · Apertura: <strong>${met.campStats.openRate.toFixed(1)}%</strong></p>
-              <p class="text-xs text-slate-600">Prom. Leads/Campaña: <strong>${met.campStats.avgLeads.toFixed(1)}</strong></p>
-              <p class="text-xs text-slate-700 font-bold">Costo: ${formatCurrencyAmount(met.campStats.cost)} · CPL: ${met.campStats.leads > 0 && met.campStats.cost > 0 ? formatCurrencyAmount(met.campStats.cpl) : '—'}</p>
+              <p class="text-xs text-slate-600">Prom. Leads/Campaña GD: <strong>${met.campStats.avgLeads.toFixed(1)}</strong></p>
+              <p class="text-xs text-slate-700 font-bold">CPL Campañas GD: ${met.campStats.gdLeads > 0 && met.campStats.gdCost > 0 ? formatCurrencyAmount(met.campStats.cpl) : '—'}</p>
             </div>
             <div class="rounded-2xl bg-[#2d2a26] text-white p-5 border-2 border-[#86dd30] shadow-md space-y-2">
               <span class="text-xs font-gp-title font-extrabold text-[#86dd30]">TOTAL CONSOLIDADO</span>
-              <p class="text-2xl font-extrabold text-white">${met.totalLeads} <span class="text-xs font-semibold text-white/70">leads CRM</span></p>
-              <p class="text-xs text-white/80">Promedio: <strong>${met.avgLeadsPerWeek.toFixed(1)}/sem</strong> · <strong>${met.avgLeadsPerActivity.toFixed(1)}/act.</strong></p>
-              <p class="text-xs text-white/80">Costo Total: <strong>${formatCurrencyAmount(met.totalCost)}</strong></p>
-              <p class="text-xs text-[#86dd30] font-extrabold">CPL General: ${met.totalLeads > 0 && met.totalCost > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</p>
+              <p class="text-2xl font-extrabold text-white">${met.totalLeads} <span class="text-xs font-semibold text-white/70">leads GD</span></p>
+              <p class="text-xs text-white/80">Promedio: <strong>${met.avgLeadsPerWeek.toFixed(1)}/sem</strong> · <strong>${met.avgLeadsPerActivity.toFixed(1)}/act. GD</strong></p>
+              <p class="text-xs text-white/80">Gasto Total: <strong>${formatCurrencyAmount(met.totalCost)}</strong> (GD: ${formatCurrencyAmount(met.gdCostTotal)})</p>
+              <p class="text-xs text-[#86dd30] font-extrabold">CPL General (Solo GD): ${met.totalLeads > 0 && met.gdCostTotal > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</p>
             </div>
           </div>
 
@@ -9313,7 +9396,6 @@ function jumpToCalendarMonth(monthIdx) {
         </div>
       `;
 
-      // Slide 2: Torta de Actividades & Generación de Demanda por Solución
       const slide2 = `
         <div class="p-8 sm:p-10 flex-1 flex flex-col justify-between bg-white">
           <div class="border-b-2 border-slate-200 pb-3 flex items-center justify-between">
@@ -9343,13 +9425,12 @@ function jumpToCalendarMonth(monthIdx) {
         </div>
       `;
 
-      // Slide 3: Evolución Mensual GD & Costos / CPL
       const visibleMonths = [];
       for (let m = mFrom; m <= mTo; m++) visibleMonths.push(m);
       const slide3 = `
         <div class="p-8 sm:p-10 flex-1 flex flex-col justify-between bg-white">
           <div class="border-b-2 border-slate-200 pb-3 flex items-center justify-between">
-            <h2 class="font-gp-title text-xl font-extrabold text-[#2d2a26]">Evolución Mensual GD &amp; Eficiencia de Inversión (CPL)</h2>
+            <h2 class="font-gp-title text-xl font-extrabold text-[#2d2a26]">Evolución Mensual GD &amp; Eficiencia de Inversión (CPL GD)</h2>
             <span class="text-xs font-bold text-slate-400">${escapeHtml(periodTxt)}</span>
           </div>
 
@@ -9372,16 +9453,16 @@ function jumpToCalendarMonth(monthIdx) {
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                <span class="text-xs font-bold text-slate-400 block">INVERSIÓN TOTAL ACUMULADA</span>
+                <span class="text-xs font-bold text-slate-400 block">GASTO TOTAL GLOBAL</span>
                 <strong class="text-2xl font-extrabold text-[#2d2a26]">${formatCurrencyAmount(met.totalCost)}</strong>
               </div>
               <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                <span class="text-xs font-bold text-slate-400 block">COSTO PROMEDIO POR ACCIÓN</span>
-                <strong class="text-2xl font-extrabold text-[#2d2a26]">${formatCurrencyAmount(met.avgCostPerActivity)}</strong>
+                <span class="text-xs font-bold text-slate-400 block">INVERSIÓN EN GD</span>
+                <strong class="text-2xl font-extrabold text-[#2d2a26]">${formatCurrencyAmount(met.gdCostTotal)}</strong>
               </div>
               <div class="p-4 rounded-2xl bg-[#86dd30]/30 border-2 border-[#86dd30]">
-                <span class="text-xs font-extrabold text-[#2d2a26] block">COSTO POR LEAD (CPL)</span>
-                <strong class="text-2xl font-extrabold text-[#2d2a26]">${met.totalLeads > 0 && met.totalCost > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</strong>
+                <span class="text-xs font-extrabold text-[#2d2a26] block">COSTO POR LEAD (SOLO GD)</span>
+                <strong class="text-2xl font-extrabold text-[#2d2a26]">${met.totalLeads > 0 && met.gdCostTotal > 0 ? formatCurrencyAmount(met.totalCpl) : '—'}</strong>
               </div>
             </div>
           </div>
@@ -9393,7 +9474,6 @@ function jumpToCalendarMonth(monthIdx) {
         </div>
       `;
 
-      // Slide 4: Top Tracking de Actividades
       const topActs = [...list]
         .sort((a, b) => parseNumericMetric(b.stats?.leads) - parseNumericMetric(a.stats?.leads))
         .slice(0, 8);
@@ -9409,27 +9489,27 @@ function jumpToCalendarMonth(monthIdx) {
               <thead>
                 <tr class="bg-[#2d2a26] text-white">
                   <th class="p-2.5">Actividad</th>
-                  <th class="p-2.5">Formato / Eje</th>
+                  <th class="p-2.5">Eje</th>
                   <th class="p-2.5">Solución</th>
                   <th class="p-2.5">Fecha</th>
                   <th class="p-2.5 text-right">Leads</th>
-                  <th class="p-2.5 text-right">Costo</th>
-                  <th class="p-2.5 text-right">CPL</th>
+                  <th class="p-2.5 text-right">Inversión</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-200">
                 ${topActs.map(a => {
-                  const lds = parseNumericMetric(a.stats?.leads);
+                  const axCode = normalizeAxisCode(a.axis);
+                  const isGd = axCode === 'GD';
+                  const lds = isGd ? parseNumericMetric(a.stats?.leads) : 0;
                   const cst = getActivityTotalCost(a);
                   return `
                     <tr>
                       <td class="p-2.5 font-bold text-[#2d2a26]">${escapeHtml(a.title)}</td>
-                      <td class="p-2.5">${escapeHtml(a.kind)} · ${escapeHtml(a.axis)}</td>
-                      <td class="p-2.5 font-bold">${escapeHtml(normalizeSolutionName(a.partner))}</td>
+                      <td class="p-2.5 font-bold">${escapeHtml(axCode)}</td>
+                      <td class="p-2.5 font-semibold">${escapeHtml(normalizeSolutionName(a.partner))}</td>
                       <td class="p-2.5">${formatShortDate(a.date)}</td>
-                      <td class="p-2.5 text-right font-extrabold text-emerald-700">${lds}</td>
-                      <td class="p-2.5 text-right font-semibold">${formatCurrencyAmount(cst)}</td>
-                      <td class="p-2.5 text-right font-bold">${lds > 0 && cst > 0 ? formatCurrencyAmount(cst / lds) : '—'}</td>
+                      <td class="p-2.5 text-right font-extrabold text-emerald-700">${isGd ? lds : 'No aplica'}</td>
+                      <td class="p-2.5 text-right font-semibold">${cst > 0 ? formatCurrencyAmount(cst) : '—'}</td>
                     </tr>
                   `;
                 }).join('')}
