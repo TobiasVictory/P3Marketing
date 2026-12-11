@@ -6900,72 +6900,140 @@ function jumpToCalendarMonth(monthIdx) {
 
       titleEl.textContent = act.title;
 
-      const calcPct = (part, total) => total > 0 ? ((part / total) * 100).toFixed(1) + '%' : '0%';
+      const calcPctNum = (part, total) => total > 0 ? (part / total) * 100 : 0;
+      const fmtPct = (val) => val.toFixed(1) + '%';
+
+      // Benchmark promedio del mismo formato (Evento o Campaña) con métricas cargadas
+      const peers = state.activities.filter(x =>
+        x.id !== act.id &&
+        ((x.kind || 'Evento') === 'Evento') === isEvento &&
+        x.stats &&
+        (parseNumericMetric(x.stats.invitados) > 0 || parseNumericMetric(x.stats.envios) > 0 || parseNumericMetric(x.stats.leads) > 0)
+      );
+      const avgPeerLeads = peers.length > 0
+        ? peers.reduce((acc, x) => acc + parseNumericMetric(x.stats.leads), 0) / peers.length
+        : null;
 
       let funnelHtml = '';
+      let insightsHtml = '';
+
       if (isEvento) {
         const inv = parseNumericMetric(st.invitados);
         const conf = parseNumericMetric(st.confirmados);
         const asist = parseNumericMetric(st.asistentes);
 
-        const pctConfOverInv = calcPct(conf, inv);
-        const pctAsistOverConf = calcPct(asist, conf);
-        const pctAsistOverInv = calcPct(asist, inv);
-        const pctLeadsOverAsist = calcPct(leads, asist);
-        const pctLeadsOverInv = calcPct(leads, inv);
+        const rConfInv = calcPctNum(conf, inv);
+        const rAsistConf = calcPctNum(asist, conf);
+        const rAsistInv = calcPctNum(asist, inv);
+        const rNoShow = conf > 0 ? Math.max(0, 100 - rAsistConf) : 0;
+        const rLeadAsist = calcPctNum(leads, asist);
+        const rLeadInv = calcPctNum(leads, inv);
+
+        // Detectar mayor cuello de botella
+        let bottleneck = 'Cargá enviados, confirmados y asistentes para detectar el punto de fuga.';
+        if (inv > 0) {
+          const dropConf = inv - conf;
+          const dropAsist = Math.max(0, conf - asist);
+          const dropLead = Math.max(0, asist - leads);
+          if (rConfInv < 35) {
+            bottleneck = `Convocatoria / Confirmación (${fmtPct(rConfInv)}): ${dropConf.toLocaleString('es-AR')} invitados no confirmaron. Revisar asunto, timing o seguimiento comercial.`;
+          } else if (rNoShow > 30) {
+            bottleneck = `Ausentismo / No-Show (${fmtPct(rNoShow)}): ${dropAsist.toLocaleString('es-AR')} confirmados no asistieron. Reforzar recordatorios 24h y 1h antes.`;
+          } else if (asist > 0 && rLeadAsist < 20) {
+            bottleneck = `Captura de Leads en sala (${fmtPct(rLeadAsist)}): ${dropLead.toLocaleString('es-AR')} asistentes no se convirtieron en lead. Revisar CTA o calificación post-evento.`;
+          } else {
+            bottleneck = `Embudo saludable: buena retención desde invitación hasta generación de leads (${fmtPct(rLeadInv)} conversión total).`;
+          }
+        }
 
         funnelHtml = `
           <div class="space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Embudo &amp; Porcentajes del Evento</h4>
-              <span class="px-2.5 py-0.5 rounded-full bg-[#86dd30]/25 text-[#2d2a26] text-[11px] font-bold">Conversión Total: ${pctLeadsOverInv}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#86dd30]/25 text-[#2d2a26] text-[11px] font-extrabold">Conversión Total (Lead/Env): ${fmtPct(rLeadInv)}</span>
             </div>
 
             <div class="space-y-2.5 text-xs">
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <div>
-                  <span class="font-extrabold text-[#2d2a26] block">1. Enviados (Invitados)</span>
-                  <span class="text-[11px] text-slate-500">Base total convocada</span>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="font-extrabold text-[#2d2a26] block">1. Enviados (Invitados)</span>
+                    <span class="text-[11px] text-slate-500">Base total convocada</span>
+                  </div>
+                  <div class="text-right">
+                    <strong class="text-base text-[#2d2a26]">${inv.toLocaleString('es-AR')}</strong>
+                    <span class="block text-[10px] font-bold text-slate-400">100%</span>
+                  </div>
                 </div>
-                <div class="text-right">
-                  <strong class="text-base text-[#2d2a26]">${inv.toLocaleString('es-AR')}</strong>
-                  <span class="block text-[10px] font-bold text-slate-400">100%</span>
-                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-[#2d2a26]" style="width: 100%;"></div></div>
               </div>
 
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <div>
-                  <span class="font-extrabold text-[#2d2a26] block">2. Confirmados</span>
-                  <span class="text-[11px] text-slate-500">Tasa de confirmación sobre enviados</span>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="font-extrabold text-[#2d2a26] block">2. Confirmados</span>
+                    <span class="text-[11px] text-slate-500">Tasa de confirmación sobre enviados</span>
+                  </div>
+                  <div class="text-right">
+                    <strong class="text-base text-[#2d2a26]">${conf.toLocaleString('es-AR')}</strong>
+                    <span class="block text-[11px] font-extrabold text-sky-700">${fmtPct(rConfInv)} de enviados</span>
+                  </div>
                 </div>
-                <div class="text-right">
-                  <strong class="text-base text-[#2d2a26]">${conf.toLocaleString('es-AR')}</strong>
-                  <span class="block text-[11px] font-extrabold text-sky-700">${pctConfOverInv} de enviados</span>
-                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-sky-600" style="width: ${Math.min(100, rConfInv)}%;"></div></div>
               </div>
 
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <div>
-                  <span class="font-extrabold text-[#2d2a26] block">3. Asistentes Totales</span>
-                  <span class="text-[11px] text-slate-500">Show-up rate (${pctAsistOverConf} de confirmados · ${pctAsistOverInv} de enviados)</span>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="font-extrabold text-[#2d2a26] block">3. Asistentes Totales</span>
+                    <span class="text-[11px] text-slate-500">Show-up: ${fmtPct(rAsistConf)} de conf. · No-show: ${fmtPct(rNoShow)} · ${fmtPct(rAsistInv)} de env.</span>
+                  </div>
+                  <div class="text-right">
+                    <strong class="text-base text-[#2d2a26]">${asist.toLocaleString('es-AR')}</strong>
+                    <span class="block text-[11px] font-extrabold text-indigo-700">${fmtPct(rAsistConf)} de conf.</span>
+                  </div>
                 </div>
-                <div class="text-right">
-                  <strong class="text-base text-[#2d2a26]">${asist.toLocaleString('es-AR')}</strong>
-                  <span class="block text-[11px] font-extrabold text-indigo-700">${pctAsistOverConf} de conf.</span>
-                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-indigo-600" style="width: ${Math.min(100, rAsistInv)}%;"></div></div>
               </div>
 
-              <div class="p-3.5 rounded-2xl bg-[#86dd30]/25 border-2 border-[#86dd30] flex items-center justify-between">
-                <div>
-                  <span class="font-extrabold text-[#2d2a26] block">4. Leads Generados (CRM)</span>
-                  <span class="text-[11px] text-slate-700">Conversión a lead (${pctLeadsOverAsist} de asistentes · ${pctLeadsOverInv} de enviados)</span>
+              <div class="p-3.5 rounded-2xl bg-[#86dd30]/25 border-2 border-[#86dd30] space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="font-extrabold text-[#2d2a26] block">4. Leads Generados (CRM)</span>
+                    <span class="text-[11px] text-slate-700">Efectividad en sala: ${fmtPct(rLeadAsist)} de asistentes · ${fmtPct(rLeadInv)} de enviados</span>
+                  </div>
+                  <div class="text-right">
+                    <strong class="text-lg font-extrabold text-[#2d2a26]">${leads.toLocaleString('es-AR')}</strong>
+                    <span class="block text-[11px] font-extrabold text-emerald-800">${fmtPct(rLeadAsist)} de asist.</span>
+                  </div>
                 </div>
-                <div class="text-right">
-                  <strong class="text-lg font-extrabold text-[#2d2a26]">${leads.toLocaleString('es-AR')}</strong>
-                  <span class="block text-[11px] font-extrabold text-emerald-800">${pctLeadsOverAsist} de asist.</span>
-                </div>
+                <div class="w-full h-1.5 rounded-full bg-emerald-200 overflow-hidden"><div class="h-full bg-emerald-700" style="width: ${Math.min(100, rLeadAsist)}%;"></div></div>
               </div>
             </div>
+          </div>
+        `;
+
+        insightsHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+              <span class="text-[10px] font-gp-title font-bold text-slate-400 block">Tasa No-Show</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${fmtPct(rNoShow)}</strong>
+              <span class="block text-[10px] text-slate-500">Confirmados ausentes</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+              <span class="text-[10px] font-gp-title font-bold text-slate-400 block">Show-Up Global</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${fmtPct(rAsistInv)}</strong>
+              <span class="block text-[10px] text-slate-500">Asistentes / Enviados</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+              <span class="text-[10px] font-gp-title font-bold text-slate-400 block">Vs. Promedio Eventos</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${avgPeerLeads !== null ? `${leads} vs ${avgPeerLeads.toFixed(1)} leads` : 'Primer evento medido'}</strong>
+              <span class="block text-[10px] text-slate-500">${avgPeerLeads !== null ? (leads >= avgPeerLeads ? 'Por encima del promedio' : 'Por debajo del promedio') : 'Referencia base'}</span>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-950">
+            <strong class="block font-gp-title text-[10px] uppercase tracking-wider text-amber-800 mb-0.5">Diagnóstico de Embudo</strong>
+            <span>${escapeHtml(bottleneck)}</span>
           </div>
         `;
       } else {
@@ -6977,64 +7045,113 @@ function jumpToCalendarMonth(monthIdx) {
           ? parseNumericMetric(st.ctaClicks)
           : parseNumericMetric(st.respuestas);
 
-        const pctOpen = calcPct(aper, env);
-        const pctCtrEnv = calcPct(cta, env);
-        const pctCtoOpen = calcPct(cta, aper);
-        const pctLeadsCta = calcPct(leads, cta);
-        const pctLeadsEnv = calcPct(leads, env);
+        const rOpen = calcPctNum(aper, env);
+        const rCtr = calcPctNum(cta, env);
+        const rCto = calcPctNum(cta, aper);
+        const rLeadCta = calcPctNum(leads, cta);
+        const rLeadEnv = calcPctNum(leads, env);
+
+        let bottleneck = 'Cargá envíos, aperturas y clicks en CTA para diagnosticar el rendimiento.';
+        if (env > 0) {
+          if (rOpen < 20) {
+            bottleneck = `Apertura baja (${fmtPct(rOpen)}): revisar asunto del correo, remitente o segmentación de la base.`;
+          } else if (rCto < 10) {
+            bottleneck = `Click-to-Open bajo (${fmtPct(rCto)}): abren el mensaje pero pocos hacen clic; reforzar propuesta de valor y visibilidad del botón CTA.`;
+          } else if (cta > 0 && rLeadCta < 15) {
+            bottleneck = `Conversión de Landing (${fmtPct(rLeadCta)}): buen tráfico desde CTA pero baja captura de formulario; revisar fricción en landing.`;
+          } else {
+            bottleneck = `Campaña sólida: buena tracción en apertura (${fmtPct(rOpen)}), clic en CTA (${fmtPct(rCtr)} CTR) y conversión a lead (${fmtPct(rLeadCta)}).`;
+          }
+        }
 
         funnelHtml = `
           <div class="space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Embudo &amp; Porcentajes de Campaña</h4>
-              <span class="px-2.5 py-0.5 rounded-full bg-[#86dd30]/25 text-[#2d2a26] text-[11px] font-bold">Conversión Total: ${pctLeadsEnv}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#86dd30]/25 text-[#2d2a26] text-[11px] font-extrabold">Conversión Total (Lead/Env): ${fmtPct(rLeadEnv)}</span>
             </div>
 
             <div class="space-y-2.5 text-xs">
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <div>
-                  <span class="font-extrabold text-[#2d2a26] block">1. Envíos</span>
-                  <span class="text-[11px] text-slate-500">Total de impactos / envíos realizados</span>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="font-extrabold text-[#2d2a26] block">1. Envíos</span>
+                    <span class="text-[11px] text-slate-500">Total de impactos / envíos realizados</span>
+                  </div>
+                  <div class="text-right">
+                    <strong class="text-base text-[#2d2a26]">${env.toLocaleString('es-AR')}</strong>
+                    <span class="block text-[10px] font-bold text-slate-400">100%</span>
+                  </div>
                 </div>
-                <div class="text-right">
-                  <strong class="text-base text-[#2d2a26]">${env.toLocaleString('es-AR')}</strong>
-                  <span class="block text-[10px] font-bold text-slate-400">100%</span>
-                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-[#2d2a26]" style="width: 100%;"></div></div>
               </div>
 
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <div>
-                  <span class="font-extrabold text-[#2d2a26] block">2. Aperturas</span>
-                  <span class="text-[11px] text-slate-500">Open Rate sobre total enviados</span>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="font-extrabold text-[#2d2a26] block">2. Aperturas</span>
+                    <span class="text-[11px] text-slate-500">Open Rate sobre total enviados</span>
+                  </div>
+                  <div class="text-right">
+                    <strong class="text-base text-[#2d2a26]">${aper.toLocaleString('es-AR')}</strong>
+                    <span class="block text-[11px] font-extrabold text-sky-700">${fmtPct(rOpen)} de envíos</span>
+                  </div>
                 </div>
-                <div class="text-right">
-                  <strong class="text-base text-[#2d2a26]">${aper.toLocaleString('es-AR')}</strong>
-                  <span class="block text-[11px] font-extrabold text-sky-700">${pctOpen} de envíos</span>
-                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-sky-600" style="width: ${Math.min(100, rOpen)}%;"></div></div>
               </div>
 
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <div>
-                  <span class="font-extrabold text-[#2d2a26] block">3. Click en el CTA</span>
-                  <span class="text-[11px] text-slate-500">CTR: ${pctCtrEnv} sobre envíos · CTOR: ${pctCtoOpen} sobre aperturas</span>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="font-extrabold text-[#2d2a26] block">3. Click en el CTA</span>
+                    <span class="text-[11px] text-slate-500">CTR: ${fmtPct(rCtr)} sobre envíos · CTOR: ${fmtPct(rCto)} sobre aperturas</span>
+                  </div>
+                  <div class="text-right">
+                    <strong class="text-base text-[#2d2a26]">${cta.toLocaleString('es-AR')}</strong>
+                    <span class="block text-[11px] font-extrabold text-indigo-700">${fmtPct(rCtr)} CTR</span>
+                  </div>
                 </div>
-                <div class="text-right">
-                  <strong class="text-base text-[#2d2a26]">${cta.toLocaleString('es-AR')}</strong>
-                  <span class="block text-[11px] font-extrabold text-indigo-700">${pctCtrEnv} CTR</span>
-                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-indigo-600" style="width: ${Math.min(100, rCto)}%;"></div></div>
               </div>
 
-              <div class="p-3.5 rounded-2xl bg-[#86dd30]/25 border-2 border-[#86dd30] flex items-center justify-between">
-                <div>
-                  <span class="font-extrabold text-[#2d2a26] block">4. Leads Generados</span>
-                  <span class="text-[11px] text-slate-700">Conversión: ${pctLeadsCta} sobre clicks CTA · ${pctLeadsEnv} sobre envíos</span>
+              <div class="p-3.5 rounded-2xl bg-[#86dd30]/25 border-2 border-[#86dd30] space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="font-extrabold text-[#2d2a26] block">4. Leads Generados</span>
+                    <span class="text-[11px] text-slate-700">Conversión: ${fmtPct(rLeadCta)} sobre clicks CTA · ${fmtPct(rLeadEnv)} sobre envíos</span>
+                  </div>
+                  <div class="text-right">
+                    <strong class="text-lg font-extrabold text-[#2d2a26]">${leads.toLocaleString('es-AR')}</strong>
+                    <span class="block text-[11px] font-extrabold text-emerald-800">${fmtPct(rLeadCta)} de clicks</span>
+                  </div>
                 </div>
-                <div class="text-right">
-                  <strong class="text-lg font-extrabold text-[#2d2a26]">${leads.toLocaleString('es-AR')}</strong>
-                  <span class="block text-[11px] font-extrabold text-emerald-800">${pctLeadsCta} de clicks</span>
-                </div>
+                <div class="w-full h-1.5 rounded-full bg-emerald-200 overflow-hidden"><div class="h-full bg-emerald-700" style="width: ${Math.min(100, rLeadCta)}%;"></div></div>
               </div>
             </div>
+          </div>
+        `;
+
+        insightsHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+              <span class="text-[10px] font-gp-title font-bold text-slate-400 block">CTOR (Clics / Apert.)</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${fmtPct(rCto)}</strong>
+              <span class="block text-[10px] text-slate-500">Interés real del mensaje</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+              <span class="text-[10px] font-gp-title font-bold text-slate-400 block">Conversión Landing</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${fmtPct(rLeadCta)}</strong>
+              <span class="block text-[10px] text-slate-500">Leads / Clicks CTA</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+              <span class="text-[10px] font-gp-title font-bold text-slate-400 block">Vs. Promedio Campañas</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${avgPeerLeads !== null ? `${leads} vs ${avgPeerLeads.toFixed(1)} leads` : 'Primera campaña medida'}</strong>
+              <span class="block text-[10px] text-slate-500">${avgPeerLeads !== null ? (leads >= avgPeerLeads ? 'Por encima del promedio' : 'Por debajo del promedio') : 'Referencia base'}</span>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-950">
+            <strong class="block font-gp-title text-[10px] uppercase tracking-wider text-amber-800 mb-0.5">Diagnóstico de Campaña</strong>
+            <span>${escapeHtml(bottleneck)}</span>
           </div>
         `;
       }
@@ -7045,14 +7162,17 @@ function jumpToCalendarMonth(monthIdx) {
             <span class="px-2.5 py-0.5 rounded-full font-extrabold border ${getPartnerBadgeClasses(act.partner)}">${escapeHtml(act.partner)}</span>
             <span class="px-2.5 py-0.5 rounded-full bg-slate-100 font-bold text-slate-700">${escapeHtml(act.kind || 'Evento')}</span>
             <span class="px-2.5 py-0.5 rounded-full bg-slate-100 font-bold text-slate-700">${getCountryFlag(act.country)} · ${formatShortDate(act.date)}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 font-semibold text-slate-600">${escapeHtml(formatActivityChannelsLabel(act))}</span>
           </div>
           ${act.commercial ? `<span class="px-2.5 py-0.5 rounded-md bg-[#86dd30]/20 font-bold text-[#2d2a26]">Comercial: ${escapeHtml(act.commercial)}</span>` : ''}
         </div>
 
         ${funnelHtml}
 
+        ${insightsHtml}
+
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5 text-xs">
-          <p class="font-gp-title font-extrabold text-[#2d2a26]">Comentarios &amp; Análisis</p>
+          <p class="font-gp-title font-extrabold text-[#2d2a26]">Comentarios &amp; Observaciones</p>
           <p class="text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(st.resumen || act.notes || 'Sin comentarios registrados todavía.')}</p>
         </div>
 
@@ -7709,7 +7829,7 @@ function jumpToCalendarMonth(monthIdx) {
         </div>
       `;
 
-      // 7. Tabla completa actividad por actividad con números, porcentajes y botón + Info
+      // 7. Tabla completa actividad por actividad con columna + Info ubicada entre LEADS y MÉTRICAS
       tableWrap.innerHTML = list.length === 0
         ? `<p class="p-6 text-xs text-slate-400 italic text-center">No hay actividades en el rango de meses y filtros seleccionados.</p>`
         : `
@@ -7717,12 +7837,15 @@ function jumpToCalendarMonth(monthIdx) {
             <thead>
               <tr class="bg-slate-100 border-b border-slate-200 font-gp-title text-[10px] text-slate-600">
                 <th class="px-4 py-3">Actividad / Evento</th>
-                <th class="px-3 py-3">Partner / Eje</th>
+                <th class="px-3 py-3">Eje</th>
+                <th class="px-3 py-3">Partner</th>
                 <th class="px-3 py-3">Comercial</th>
                 <th class="px-3 py-3">País / Fecha</th>
-                <th class="px-3 py-3">Funnel &amp; Porcentajes</th>
-                <th class="px-3 py-3">Leads (% Conv.)</th>
-                <th class="px-3 py-3 text-right">Acciones</th>
+                <th class="px-3 py-3">Inv / Conf / Asist</th>
+                <th class="px-3 py-3">Envíos / Apert.</th>
+                <th class="px-3 py-3">Leads</th>
+                <th class="px-3 py-3 text-center">Análisis</th>
+                <th class="px-3 py-3 text-right">Métricas</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -7730,8 +7853,10 @@ function jumpToCalendarMonth(monthIdx) {
                 const st = a.stats || {};
                 const isEv = (a.kind || 'Evento') === 'Evento';
                 const leadsNum = parseNumericMetric(st.leads);
-                let funnelCellHtml = '<span class="text-slate-400">— Sin métricas —</span>';
-                let leadsCellHtml = `<span class="font-extrabold text-emerald-700">${leadsNum}</span>`;
+
+                let invCellTxt = '—';
+                let envCellTxt = '—';
+                let leadPctBadge = '';
 
                 if (isEv) {
                   const inv = parseNumericMetric(st.invitados);
@@ -7741,12 +7866,8 @@ function jumpToCalendarMonth(monthIdx) {
                     const pConf = inv > 0 ? ((conf / inv) * 100).toFixed(0) + '%' : '0%';
                     const pAsist = conf > 0 ? ((asist / conf) * 100).toFixed(0) + '%' : '0%';
                     const pLead = asist > 0 ? ((leadsNum / asist) * 100).toFixed(1) + '%' : '0%';
-                    funnelCellHtml = `
-                      <div class="space-y-0.5">
-                        <span class="font-bold text-[#2d2a26] block">Env: ${inv} · Conf: ${conf} (${pConf}) · Asist: ${asist} (${pAsist})</span>
-                      </div>
-                    `;
-                    leadsCellHtml = `<span class="font-extrabold text-emerald-700">${leadsNum}</span> <span class="text-[10px] font-bold text-slate-500">(${pLead} asist.)</span>`;
+                    invCellTxt = `${inv} / ${conf} (${pConf}) / ${asist} (${pAsist})`;
+                    leadPctBadge = asist > 0 ? `<span class="block text-[10px] font-semibold text-slate-500">${pLead} asist.</span>` : '';
                   }
                 } else {
                   const env = parseNumericMetric(st.envios);
@@ -7760,12 +7881,8 @@ function jumpToCalendarMonth(monthIdx) {
                     const pOpen = env > 0 ? ((aper / env) * 100).toFixed(1) + '%' : '0%';
                     const pCtr = env > 0 ? ((cta / env) * 100).toFixed(1) + '%' : '0%';
                     const pLeadCta = cta > 0 ? ((leadsNum / cta) * 100).toFixed(1) + '%' : '0%';
-                    funnelCellHtml = `
-                      <div class="space-y-0.5">
-                        <span class="font-bold text-[#2d2a26] block">Env: ${env} · Aper: ${aper} (${pOpen}) · CTA: ${cta} (${pCtr})</span>
-                      </div>
-                    `;
-                    leadsCellHtml = `<span class="font-extrabold text-emerald-700">${leadsNum}</span> <span class="text-[10px] font-bold text-slate-500">(${pLeadCta} CTA)</span>`;
+                    envCellTxt = `${env} / ${aper} (${pOpen}) · CTA: ${cta} (${pCtr})`;
+                    leadPctBadge = cta > 0 ? `<span class="block text-[10px] font-semibold text-slate-500">${pLeadCta} CTA</span>` : '';
                   }
                 }
 
@@ -7775,27 +7892,33 @@ function jumpToCalendarMonth(monthIdx) {
                       ${escapeHtml(a.title)}
                       <span class="block text-[10px] font-normal text-slate-400">${escapeHtml(a.kind || 'Evento')} · ${escapeHtml(a.status)}</span>
                     </td>
+                    <td class="px-3 py-3 font-bold text-slate-600">${escapeHtml(a.axis)}</td>
                     <td class="px-3 py-3">
                       <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${getPartnerBadgeClasses(a.partner)}">${escapeHtml(a.partner)}</span>
-                      <span class="block text-[10px] font-bold text-slate-500 mt-0.5">${escapeHtml(a.axis)}</span>
                     </td>
                     <td class="px-3 py-3 font-semibold text-slate-700">${escapeHtml(a.commercial || '—')}</td>
                     <td class="px-3 py-3 text-slate-600">${getCountryFlag(a.country)} · ${formatShortDate(a.date)}</td>
-                    <td class="px-3 py-3">${funnelCellHtml}</td>
-                    <td class="px-3 py-3">${leadsCellHtml}</td>
-                    <td class="px-3 py-3 text-right whitespace-nowrap space-x-1">
+                    <td class="px-3 py-3 font-semibold text-slate-700">${escapeHtml(invCellTxt)}</td>
+                    <td class="px-3 py-3 font-semibold text-slate-700">${escapeHtml(envCellTxt)}</td>
+                    <td class="px-3 py-3">
+                      <span class="font-extrabold text-emerald-700">${leadsNum}</span>
+                      ${leadPctBadge}
+                    </td>
+                    <td class="px-3 py-3 text-center">
                       <button
                         type="button"
                         onclick="openActivityInfoModal('${escapeHtml(a.id)}')"
-                        class="px-2.5 py-1 rounded-lg bg-[#2d2a26] hover:bg-black text-[#86dd30] font-bold text-[11px] transition"
-                        title="Ver análisis completo y todos los porcentajes"
+                        class="px-3 py-1.5 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] font-gp-title font-extrabold text-[11px] inline-flex items-center gap-1 shadow-2xs transition"
+                        title="Ver embudo completo, porcentajes, diagnóstico y comentarios"
                       >
-                        + Info
+                        <span>+ Info</span>
                       </button>
+                    </td>
+                    <td class="px-3 py-3 text-right">
                       <button
                         type="button"
                         onclick="openPostEventStatsModal('${escapeHtml(a.id)}', true)"
-                        class="px-2.5 py-1 rounded-lg bg-[#86dd30]/25 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-[11px] transition"
+                        class="px-3 py-1.5 rounded-xl bg-[#86dd30]/25 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-[11px] transition"
                       >
                         ${a.stats ? 'Editar' : '+ Cargar'}
                       </button>
@@ -7806,9 +7929,11 @@ function jumpToCalendarMonth(monthIdx) {
             </tbody>
             <tfoot>
               <tr class="bg-[#2d2a26] text-white font-extrabold text-xs">
-                <td class="px-4 py-3" colspan="4">SUMATORIA TOTAL (${met.totalDone} realizadas de ${met.totalPlanned} planificadas)</td>
-                <td class="px-3 py-3">Ev: ${met.totalInvitados}/${met.totalConfirmados}/${met.totalAsistentes} · Camp: ${met.totalEnvios} env. (${met.avgOpenRate.toFixed(1)}%)</td>
-                <td class="px-3 py-3 text-[#86dd30]">${met.totalLeads} leads</td>
+                <td class="px-4 py-3" colspan="5">SUMATORIA TOTAL (${met.totalDone} realizadas de ${met.totalPlanned} planificadas)</td>
+                <td class="px-3 py-3">${met.totalInvitados} / ${met.totalConfirmados} / ${met.totalAsistentes}</td>
+                <td class="px-3 py-3">${met.totalEnvios} env. (${met.avgOpenRate.toFixed(1)}%)</td>
+                <td class="px-3 py-3 text-[#86dd30]">${met.totalLeads}</td>
+                <td></td>
                 <td></td>
               </tr>
             </tfoot>
