@@ -849,12 +849,12 @@
       </div>
 
       <!-- Resumen KPI Rápido (se oculta en modo compartir calendario) -->
-      <div id="gpnet-kpi-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-6 hide-on-share">
+      <div id="gpnet-kpi-bar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6 hide-on-share">
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
           <div>
-            <p id="kpi-total-label" class="text-[11px] font-gp-title font-bold text-slate-400">Total Acciones 2026</p>
+            <p id="kpi-total-label" class="text-[11px] font-gp-title font-bold text-slate-400">Total Actividades 2027</p>
             <p id="kpi-total" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
-            <p id="kpi-both-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Compartidas (CL + MX): 0</p>
+            <p id="kpi-both-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Suma: Solo CH + Solo MX + Conjunto</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-[#86dd30]/20 text-[#2d2a26] flex items-center justify-center shrink-0">
             <i data-lucide="layers" class="w-5 h-5"></i>
@@ -863,20 +863,29 @@
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
           <div>
-            <p class="text-[11px] font-gp-title font-bold text-slate-400">Chile (CH)</p>
+            <p class="text-[11px] font-gp-title font-bold text-slate-400">Solo Chile</p>
             <p id="kpi-ch" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
-            <p id="kpi-ch-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Solo CH: 0 · CL+MX: 0</p>
+            <p id="kpi-ch-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Exclusivas Chile (CH)</p>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold shrink-0">🇨🇱 CH</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold shrink-0">🇨🇱 Solo CH</span>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
           <div>
-            <p class="text-[11px] font-gp-title font-bold text-slate-400">México (MX)</p>
+            <p class="text-[11px] font-gp-title font-bold text-slate-400">Solo México</p>
             <p id="kpi-mx" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
-            <p id="kpi-mx-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Solo MX: 0 · CL+MX: 0</p>
+            <p id="kpi-mx-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Exclusivas México (MX)</p>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold shrink-0">🇲🇽 MX</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold shrink-0">🇲🇽 Solo MX</span>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-gp-title font-bold text-slate-400">En Conjunto</p>
+            <p id="kpi-joint" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
+            <p id="kpi-joint-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Compartidas (CL + MX)</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-[#86dd30]/25 text-[#2d2a26] text-xs font-extrabold shrink-0">🌎 CL + MX</span>
         </div>
       </div>
 
@@ -5466,14 +5475,13 @@
       const bothCount = yearActs.filter(a => a.country === 'AMBOS').length;
       const chOnlyCount = yearActs.filter(a => a.country === 'CH').length;
       const mxOnlyCount = yearActs.filter(a => a.country === 'MX').length;
-      const chCount = chOnlyCount + bothCount;
-      const mxCount = mxOnlyCount + bothCount;
+      const sumThree = chOnlyCount + mxOnlyCount + bothCount;
 
       const elTotalLbl = document.getElementById('kpi-total-label');
       const navRmLbl = document.getElementById('nav-tab-roadmap-label');
       const gYearSel = document.getElementById('global-year-select');
       const rmYearSel = document.getElementById('roadmap-filter-year');
-      if (elTotalLbl) elTotalLbl.textContent = `Total Acciones ${yr}`;
+      if (elTotalLbl) elTotalLbl.textContent = `Total Actividades ${yr}`;
       if (navRmLbl) navRmLbl.textContent = 'Hoja de Ruta';
       if (gYearSel) gYearSel.value = String(yr);
       if (rmYearSel) rmYearSel.value = String(yr);
@@ -5484,14 +5492,18 @@
       const elChSub = document.getElementById('kpi-ch-sub');
       const elMx = document.getElementById('kpi-mx');
       const elMxSub = document.getElementById('kpi-mx-sub');
+      const elJoint = document.getElementById('kpi-joint');
+      const elJointSub = document.getElementById('kpi-joint-sub');
       const alertPill = document.getElementById('tasks-due-alert-pill');
 
       if (elTotal) elTotal.textContent = total;
-      if (elBothSub) elBothSub.textContent = `En conjunto (CL + MX): ${bothCount}`;
-      if (elCh) elCh.textContent = chCount;
-      if (elChSub) elChSub.textContent = `Solo CH: ${chOnlyCount} · Conjunto: ${bothCount}`;
-      if (elMx) elMx.textContent = mxCount;
-      if (elMxSub) elMxSub.textContent = `Solo MX: ${mxOnlyCount} · Conjunto: ${bothCount}`;
+      if (elBothSub) elBothSub.textContent = `Suma: ${chOnlyCount} + ${mxOnlyCount} + ${bothCount} = ${sumThree}`;
+      if (elCh) elCh.textContent = chOnlyCount;
+      if (elChSub) elChSub.textContent = 'Solo Chile (CH)';
+      if (elMx) elMx.textContent = mxOnlyCount;
+      if (elMxSub) elMxSub.textContent = 'Solo México (MX)';
+      if (elJoint) elJoint.textContent = bothCount;
+      if (elJointSub) elJointSub.textContent = 'En conjunto (CL + MX)';
 
       const dueSoonList = getUserDueSoonItems();
       const sig = getCurrentReminderSignature();
@@ -6973,17 +6985,20 @@ function jumpToCalendarMonth(monthIdx) {
       const year = state.calendarYear || state.selectedYear || 2026;
       const month = state.calendarMonth;
 
-      const allMonthActs = state.activities.filter(a => getYearFromDate(a.date) === year && getMonthFromDate(a.date) === month);
-      const chMonthCount = allMonthActs.filter(a => a.country === 'CH' || a.country === 'AMBOS').length;
-      const mxMonthCount = allMonthActs.filter(a => a.country === 'MX' || a.country === 'AMBOS').length;
+      const yearActs = state.activities.filter(a => getYearFromDate(a.date) === year);
+      const bothYearCount = yearActs.filter(a => a.country === 'AMBOS').length;
+      const chOnlyYearCount = yearActs.filter(a => a.country === 'CH').length;
+      const mxOnlyYearCount = yearActs.filter(a => a.country === 'MX').length;
+      const chYearCount = chOnlyYearCount + bothYearCount;
+      const mxYearCount = mxOnlyYearCount + bothYearCount;
 
       if (titleEl) titleEl.textContent = `${MONTHS_ES[month].toUpperCase()} ${year}`;
       if (regionEl) {
         regionEl.textContent = state.calendarCountry === 'CH'
-          ? `Chile en ${MONTHS_ES[month]}: ${chMonthCount} de ${allMonthActs.length} totales`
+          ? `Chile (CH): ${chYearCount} (Solo CH: ${chOnlyYearCount} · CL+MX: ${bothYearCount}) · Total ${year}: ${yearActs.length}`
           : state.calendarCountry === 'MX'
-          ? `México en ${MONTHS_ES[month]}: ${mxMonthCount} de ${allMonthActs.length} totales`
-          : `${MONTHS_ES[month]}: ${allMonthActs.length} acciones (CH: ${chMonthCount} · MX: ${mxMonthCount})`;
+          ? `México (MX): ${mxYearCount} (Solo MX: ${mxOnlyYearCount} · CL+MX: ${bothYearCount}) · Total ${year}: ${yearActs.length}`
+          : `Total ${year}: ${yearActs.length} (CL+MX: ${bothYearCount}) · CH: ${chYearCount} · MX: ${mxYearCount}`;
       }
 
       // Calcular primer día de la semana (Lunes = 0 ... Domingo = 6)
