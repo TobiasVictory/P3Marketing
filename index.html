@@ -850,30 +850,33 @@
 
       <!-- Resumen KPI Rápido (se oculta en modo compartir calendario) -->
       <div id="gpnet-kpi-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-6 hide-on-share">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
           <div>
             <p id="kpi-total-label" class="text-[11px] font-gp-title font-bold text-slate-400">Total Acciones 2026</p>
             <p id="kpi-total" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
+            <p id="kpi-both-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">En conjunto (CL + MX): 0</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-[#86dd30]/20 text-[#2d2a26] flex items-center justify-center">
+          <div class="w-10 h-10 rounded-xl bg-[#86dd30]/20 text-[#2d2a26] flex items-center justify-center shrink-0">
             <i data-lucide="layers" class="w-5 h-5"></i>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
           <div>
             <p class="text-[11px] font-gp-title font-bold text-slate-400">Chile (CH)</p>
             <p id="kpi-ch" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
+            <p id="kpi-ch-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Solo CH: 0 · Conjunto: 0</p>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">🇨🇱 CH</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold shrink-0">🇨🇱 CH</span>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
           <div>
             <p class="text-[11px] font-gp-title font-bold text-slate-400">México (MX)</p>
             <p id="kpi-mx" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
+            <p id="kpi-mx-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Solo MX: 0 · Conjunto: 0</p>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">🇲🇽 MX</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold shrink-0">🇲🇽 MX</span>
         </div>
       </div>
 
@@ -5346,8 +5349,12 @@
       const yr = state.selectedYear || 2026;
       const yearActs = state.activities.filter(a => getYearFromDate(a.date) === yr);
       const total = yearActs.length;
-      const chCount = yearActs.filter(a => a.country === 'CH' || a.country === 'AMBOS').length;
-      const mxCount = yearActs.filter(a => a.country === 'MX' || a.country === 'AMBOS').length;
+      const bothCount = yearActs.filter(a => a.country === 'AMBOS').length;
+      const chOnlyCount = yearActs.filter(a => a.country === 'CH').length;
+      const mxOnlyCount = yearActs.filter(a => a.country === 'MX').length;
+      const chCount = chOnlyCount + bothCount;
+      const mxCount = mxOnlyCount + bothCount;
+
       const elTotalLbl = document.getElementById('kpi-total-label');
       const navRmLbl = document.getElementById('nav-tab-roadmap-label');
       const gYearSel = document.getElementById('global-year-select');
@@ -5358,13 +5365,19 @@
       if (rmYearSel) rmYearSel.value = String(yr);
 
       const elTotal = document.getElementById('kpi-total');
+      const elBothSub = document.getElementById('kpi-both-sub');
       const elCh = document.getElementById('kpi-ch');
+      const elChSub = document.getElementById('kpi-ch-sub');
       const elMx = document.getElementById('kpi-mx');
+      const elMxSub = document.getElementById('kpi-mx-sub');
       const alertPill = document.getElementById('tasks-due-alert-pill');
 
       if (elTotal) elTotal.textContent = total;
+      if (elBothSub) elBothSub.textContent = `En conjunto (CL + MX): ${bothCount}`;
       if (elCh) elCh.textContent = chCount;
+      if (elChSub) elChSub.textContent = `Solo CH: ${chOnlyCount} · Conjunto: ${bothCount}`;
       if (elMx) elMx.textContent = mxCount;
+      if (elMxSub) elMxSub.textContent = `Solo MX: ${mxOnlyCount} · Conjunto: ${bothCount}`;
 
       const dueSoonList = getUserDueSoonItems();
       const sig = getCurrentReminderSignature();
@@ -5595,27 +5608,31 @@
         `).join('');
       } else {
         const isNonMatrixAxis = ax => ['INTERNO', 'OTRO'].includes(normalizeAxisCode(ax));
-        const renderMatrixCard = a => `
-          <div
-            onclick="openActivityModal('${escapeHtml(a.id)}')"
-            class="cursor-pointer p-2 rounded-xl border text-[11px] ${getPartnerBadgeClasses(a.partner)} hover:shadow-xs transition"
-          >
-            <div class="flex items-center justify-between text-[9px] font-bold opacity-80">
-              <span>${escapeHtml(getCountryCodeLabel(a.country))} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
-              <span>${escapeHtml(getAxisBadgeLabel(a.axis))}</span>
+        const renderMatrixCard = a => {
+          const isBoth = a.country === 'AMBOS';
+          return `
+            <div
+              onclick="openActivityModal('${escapeHtml(a.id)}')"
+              class="cursor-pointer p-2.5 rounded-xl border text-xs ${getPartnerBadgeClasses(a.partner)} ${isBoth ? 'ring-2 ring-[#86dd30]/70' : ''} hover:shadow-md transition"
+            >
+              <div class="flex items-center justify-between gap-1 text-[10px] font-bold opacity-85 mb-0.5">
+                <span>${isBoth ? '🌎 CL + MX' : escapeHtml(getCountryCodeLabel(a.country))} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
+                <span class="px-1.5 py-0.5 rounded bg-white/70 text-[#2d2a26] text-[9px]">${escapeHtml(getAxisBadgeLabel(a.axis))}</span>
+              </div>
+              <p class="font-bold leading-snug text-[#2d2a26]">${escapeHtml(a.title)}</p>
+              <span class="block text-[10px] opacity-75 mt-1">${formatShortDate(a.date)}</span>
             </div>
-            <p class="font-bold leading-tight mt-0.5">${escapeHtml(a.title)}</p>
-          </div>
-        `;
+          `;
+        };
 
         container.innerHTML = horizonBanner + `
           <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
-            <table class="min-w-[900px] w-full text-left border-collapse">
+            <table class="min-w-[1100px] w-full text-left border-collapse">
               <thead>
                 <tr class="bg-[#2d2a26] text-white">
-                  <th class="sticky left-0 z-10 bg-[#2d2a26] px-4 py-3 text-xs font-gp-title font-extrabold w-40 border-r border-white/10">Región</th>
+                  <th class="sticky left-0 z-10 bg-[#2d2a26] px-4 py-3.5 text-xs font-gp-title font-extrabold w-44 border-r border-white/10">Región</th>
                   ${visibleMonths.map(mIdx => `
-                    <th class="px-3 py-3 text-xs font-gp-title font-extrabold text-center border-r border-white/10 min-w-[155px]">
+                    <th class="px-3.5 py-3.5 text-xs font-gp-title font-extrabold text-center border-r border-white/10 min-w-[200px]">
                       <button type="button" onclick="jumpToCalendarMonth(${mIdx})" class="hover:text-[#86dd30] transition">${MONTHS_ES[mIdx]}</button>
                     </th>
                   `).join('')}
@@ -5625,24 +5642,14 @@
                 <tr>
                   <td class="sticky left-0 z-10 bg-slate-50 px-4 py-4 font-gp-title text-xs font-extrabold text-[#2d2a26] border-r border-slate-200 align-top">
                     🇨🇱 CHILE
+                    <span class="block text-[10px] font-normal text-slate-400 mt-1">Incluye CL + MX</span>
                   </td>
                   ${visibleMonths.map(mIdx => {
-                    const monthActs = list.filter(a => getMonthFromDate(a.date) === mIdx && !isNonMatrixAxis(a.axis));
-                    const bothActs = monthActs.filter(a => a.country === 'AMBOS');
-                    const chOnlyActs = monthActs.filter(a => a.country === 'CH');
+                    const chCellActs = list.filter(a => getMonthFromDate(a.date) === mIdx && !isNonMatrixAxis(a.axis) && (a.country === 'CH' || a.country === 'AMBOS'));
                     return `
-                      <td rowspan="2" class="p-2 align-top border-r border-slate-200 bg-white">
-                        <div class="space-y-3">
-                          ${bothActs.length > 0 ? `
-                            <div class="space-y-1.5 pb-2 border-b border-dashed border-slate-200">
-                              <span class="block text-[9px] font-gp-title font-extrabold text-slate-400">CL &amp; MX (Ambos)</span>
-                              ${bothActs.map(renderMatrixCard).join('')}
-                            </div>
-                          ` : ''}
-                          <div class="space-y-1.5">
-                            <span class="block text-[9px] font-gp-title font-extrabold text-slate-400">Solo Chile</span>
-                            ${chOnlyActs.length > 0 ? chOnlyActs.map(renderMatrixCard).join('') : '<p class="text-[10px] text-slate-300 italic">—</p>'}
-                          </div>
+                      <td class="p-2.5 align-top border-r border-slate-100 bg-white">
+                        <div class="space-y-2">
+                          ${chCellActs.length > 0 ? chCellActs.map(renderMatrixCard).join('') : '<p class="text-[11px] text-slate-300 italic py-4 text-center">—</p>'}
                         </div>
                       </td>
                     `;
@@ -5651,14 +5658,14 @@
                 <tr>
                   <td class="sticky left-0 z-10 bg-slate-50 px-4 py-4 font-gp-title text-xs font-extrabold text-[#2d2a26] border-r border-slate-200 align-top">
                     🇲🇽 MÉXICO
+                    <span class="block text-[10px] font-normal text-slate-400 mt-1">Solo MX (CL + MX arriba)</span>
                   </td>
                   ${visibleMonths.map(mIdx => {
                     const mxOnlyActs = list.filter(a => getMonthFromDate(a.date) === mIdx && !isNonMatrixAxis(a.axis) && a.country === 'MX');
                     return `
-                      <td class="p-2 align-top border-r border-slate-200 bg-white">
-                        <div class="space-y-1.5">
-                          <span class="block text-[9px] font-gp-title font-extrabold text-slate-400">Solo México</span>
-                          ${mxOnlyActs.length > 0 ? mxOnlyActs.map(renderMatrixCard).join('') : '<p class="text-[10px] text-slate-300 italic">—</p>'}
+                      <td class="p-2.5 align-top border-r border-slate-100 bg-white">
+                        <div class="space-y-2">
+                          ${mxOnlyActs.length > 0 ? mxOnlyActs.map(renderMatrixCard).join('') : '<p class="text-[11px] text-slate-300 italic py-4 text-center">—</p>'}
                         </div>
                       </td>
                     `;
@@ -5681,15 +5688,26 @@
       const sheet = document.getElementById('printable-planning-sheet');
       if (!sheet) return;
 
+      const isMatrixPdf = state.roadmapMode === 'matrix';
+      let dynPageStyle = document.getElementById('dyn-print-orientation-style');
+      if (!dynPageStyle) {
+        dynPageStyle = document.createElement('style');
+        dynPageStyle.id = 'dyn-print-orientation-style';
+        document.head.appendChild(dynPageStyle);
+      }
+      dynPageStyle.textContent = isMatrixPdf
+        ? '@media print { @page { size: landscape; margin: 8mm; } #printable-planning-sheet { width: 100%; } }'
+        : '@media print { @page { size: portrait; margin: 10mm; } }';
+
       const primary = (company.isGpnetOfficial || company.id === 'gpnet') ? '#86dd30' : (company.primaryColor || '#00C5BB');
       const dark = (company.isGpnetOfficial || company.id === 'gpnet') ? '#2d2a26' : (company.darkColor || '#195150');
 
       sheet.innerHTML = `
-        <div class="border-b-4 pb-4 mb-5 flex items-center justify-between gap-4" style="border-color: ${escapeHtml(primary)};">
+        <div class="border-b-4 pb-3 mb-4 flex items-center justify-between gap-4" style="border-color: ${escapeHtml(primary)};">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Punto3 Marketing · ${escapeHtml(company.name)}</p>
-            <h1 class="text-xl font-extrabold" style="color: ${escapeHtml(dark)};">${escapeHtml(getHorizonSummaryTitle())}</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Referencia de mercados: <strong>CL</strong> = Chile · <strong>MX</strong> = México · Total acciones en horizonte: <strong>${filteredInHorizon.length}</strong></p>
+            <h1 class="text-lg font-extrabold" style="color: ${escapeHtml(dark)};">${escapeHtml(getHorizonSummaryTitle())} · ${isMatrixPdf ? 'Matriz' : 'Bloques'}</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Referencia: <strong>CL</strong> = Chile · <strong>MX</strong> = México · <strong>CL + MX</strong> = Ambos · Total en horizonte: <strong>${filteredInHorizon.length}</strong></p>
           </div>
           <div class="text-right text-xs text-slate-500">
             <p class="font-bold" style="color: ${escapeHtml(dark)};">${escapeHtml(company.tagline || 'Planificación 2027')}</p>
@@ -5697,34 +5715,31 @@
           </div>
         </div>
 
-        ${state.roadmapMode === 'matrix' ? `
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse border border-slate-300 text-xs">
+        ${isMatrixPdf ? `
+          <div class="w-full">
+            <table class="w-full table-fixed text-left border-collapse border border-slate-300 text-[10px]">
               <thead>
                 <tr style="background-color: ${escapeHtml(dark)}; color: #fff;">
-                  <th class="p-2.5 border border-slate-300">Región</th>
-                  ${visibleMonths.map(mIdx => `<th class="p-2.5 border border-slate-300 text-center">${MONTHS_ES[mIdx]}</th>`).join('')}
+                  <th class="p-1.5 border border-slate-300 w-24">Región</th>
+                  ${visibleMonths.map(mIdx => `<th class="p-1.5 border border-slate-300 text-center">${MONTHS_ES[mIdx].slice(0, 3)}</th>`).join('')}
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td class="p-2.5 font-extrabold border border-slate-300 bg-slate-50">🇨🇱 CHILE</td>
+                  <td class="p-1.5 font-extrabold border border-slate-300 bg-slate-50">🇨🇱 CHILE<span class="block text-[8px] font-normal text-slate-500">(incl. CL+MX)</span></td>
                   ${visibleMonths.map(mIdx => {
-                    const mActs = filteredInHorizon.filter(a => getMonthFromDate(a.date) === mIdx && !['INTERNO', 'OTRO'].includes(normalizeAxisCode(a.axis)));
-                    const bothA = mActs.filter(a => a.country === 'AMBOS');
-                    const chA = mActs.filter(a => a.country === 'CH');
-                    return `<td rowspan="2" class="p-2 border border-slate-300 align-top">
-                      ${bothA.map(a => `<div class="mb-1.5 p-1.5 rounded bg-emerald-50 border border-emerald-200 text-[10px]"><strong>[CL&MX] ${escapeHtml(a.title)}</strong> · ${formatShortDate(a.date)}</div>`).join('')}
-                      ${chA.map(a => `<div class="mb-1.5 p-1.5 rounded bg-slate-50 border border-slate-200 text-[10px]"><strong>${escapeHtml(a.title)}</strong> · ${formatShortDate(a.date)}</div>`).join('')}
+                    const chA = filteredInHorizon.filter(a => getMonthFromDate(a.date) === mIdx && !['INTERNO', 'OTRO'].includes(normalizeAxisCode(a.axis)) && (a.country === 'CH' || a.country === 'AMBOS'));
+                    return `<td class="p-1 border border-slate-300 align-top">
+                      ${chA.map(a => `<div class="mb-1 p-1 rounded bg-slate-50 border border-slate-200 text-[9px] leading-tight"><strong>${a.country === 'AMBOS' ? '[CL+MX] ' : ''}${escapeHtml(a.title)}</strong> · ${formatShortDate(a.date)}</div>`).join('')}
                     </td>`;
                   }).join('')}
                 </tr>
                 <tr>
-                  <td class="p-2.5 font-extrabold border border-slate-300 bg-slate-50">🇲🇽 MÉXICO</td>
+                  <td class="p-1.5 font-extrabold border border-slate-300 bg-slate-50">🇲🇽 MÉXICO<span class="block text-[8px] font-normal text-slate-500">(solo MX)</span></td>
                   ${visibleMonths.map(mIdx => {
                     const mxA = filteredInHorizon.filter(a => getMonthFromDate(a.date) === mIdx && !['INTERNO', 'OTRO'].includes(normalizeAxisCode(a.axis)) && a.country === 'MX');
-                    return `<td class="p-2 border border-slate-300 align-top">
-                      ${mxA.map(a => `<div class="mb-1.5 p-1.5 rounded bg-slate-50 border border-slate-200 text-[10px]"><strong>${escapeHtml(a.title)}</strong> · ${formatShortDate(a.date)}</div>`).join('')}
+                    return `<td class="p-1 border border-slate-300 align-top">
+                      ${mxA.map(a => `<div class="mb-1 p-1 rounded bg-slate-50 border border-slate-200 text-[9px] leading-tight"><strong>${escapeHtml(a.title)}</strong> · ${formatShortDate(a.date)}</div>`).join('')}
                     </td>`;
                   }).join('')}
                 </tr>
@@ -5915,6 +5930,7 @@
         state.otros.push(payload);
       }
 
+      syncLinkedOtroTaskCard(payload);
       persistData();
       closeOtroModal();
       renderRoadmapOtros();
@@ -6625,6 +6641,8 @@ function jumpToCalendarMonth(monthIdx) {
 
       // Crear o actualizar checklist operativa de Evento para Tobias Victory (se muestra 1 mes antes)
       syncEventAutoChecklistForTobias(payload);
+      // Sincronizar automáticamente una tarjeta de Pendientes con el mismo título de la actividad creada/editada
+      syncLinkedActivityTaskCard(payload);
 
       // Sincronizar año y mes del calendario con la fecha elegida
       const actYr = getYearFromDate(payload.date);
@@ -6987,6 +7005,174 @@ function jumpToCalendarMonth(monthIdx) {
           comments: []
         });
       }
+    }
+
+    function syncLinkedActivityTaskCard(act) {
+      if (!act || !act.id || !act.title) return;
+      const existingIdx = state.tasks.findIndex(t => t.linkedSourceId === act.id);
+      if (existingIdx !== -1) {
+        state.tasks[existingIdx].title = act.title;
+        state.tasks[existingIdx].country = act.country || 'CH';
+        state.tasks[existingIdx].dueDate = act.date || '';
+        const actOwners = getItemOwnersList(act);
+        if (actOwners.length > 0) {
+          state.tasks[existingIdx].owners = actOwners;
+          state.tasks[existingIdx].owner = actOwners.join(', ');
+        }
+      } else {
+        const actOwners = getItemOwnersList(act);
+        const ownersFinal = actOwners.length > 0 ? actOwners : ['Todos'];
+        state.tasks.unshift({
+          id: 'tsk-act-' + act.id,
+          linkedSourceId: act.id,
+          linkedSourceKind: act.kind || 'Actividad',
+          title: act.title,
+          owners: ownersFinal,
+          owner: ownersFinal.join(', '),
+          subtasks: [],
+          country: act.country || 'CH',
+          dueDate: act.date || '',
+          status: 'Pendiente',
+          comments: []
+        });
+      }
+    }
+
+    function syncLinkedOtroTaskCard(otroItem) {
+      if (!otroItem || !otroItem.id || !otroItem.title) return;
+      const existingIdx = state.tasks.findIndex(t => t.linkedSourceId === otroItem.id);
+      if (existingIdx !== -1) {
+        state.tasks[existingIdx].title = otroItem.title;
+        state.tasks[existingIdx].country = otroItem.country || 'AMBOS';
+      } else {
+        state.tasks.unshift({
+          id: 'tsk-otro-' + otroItem.id,
+          linkedSourceId: otroItem.id,
+          linkedSourceKind: 'Otro',
+          title: otroItem.title,
+          owners: ['Todos'],
+          owner: 'Todos',
+          subtasks: [],
+          country: otroItem.country || 'AMBOS',
+          dueDate: '',
+          status: 'Pendiente',
+          comments: []
+        });
+      }
+    }
+
+    function setTaskSubitemStatus(taskId, subId, newStatus) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task || !Array.isArray(task.subtasks)) return;
+      const sub = task.subtasks.find(s => s.id === subId);
+      if (!sub) return;
+      sub.status = newStatus;
+      sub.done = newStatus === 'Listo';
+      persistData();
+      renderTasksBoard();
+    }
+
+    function addSubtaskWithMeta(e, taskId) {
+      e.preventDefault();
+      const ownerSel = document.getElementById('add-sub-owner-' + taskId);
+      const textInp = document.getElementById('add-sub-text-' + taskId);
+      const dateInp = document.getElementById('add-sub-date-' + taskId);
+      const statusSel = document.getElementById('add-sub-status-' + taskId);
+      if (!ownerSel || !textInp) return;
+      const text = textInp.value.trim();
+      if (!text) return;
+
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      if (!Array.isArray(task.subtasks)) task.subtasks = [];
+      const stStatus = statusSel ? statusSel.value : 'Pendiente';
+
+      task.subtasks.push({
+        id: 'sub-' + Date.now(),
+        owner: ownerSel.value,
+        text,
+        dueDate: dateInp ? (dateInp.value || '') : '',
+        status: stStatus,
+        done: stStatus === 'Listo',
+        comments: []
+      });
+
+      const currentOwners = getItemOwnersList(task);
+      if (!currentOwners.includes('Todos') && !currentOwners.includes(ownerSel.value)) {
+        currentOwners.push(ownerSel.value);
+        task.owners = currentOwners;
+        task.owner = currentOwners.join(', ');
+      }
+
+      textInp.value = '';
+      if (dateInp) dateInp.value = '';
+      persistData();
+      renderTasksBoard();
+      showToast('Tarea agregada para ' + ownerSel.value);
+    }
+
+    function addSubtaskComment(e, taskId, subId) {
+      e.preventDefault();
+      const inp = document.getElementById(`sub-comment-inp-${taskId}-${subId}`);
+      if (!inp) return;
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task || !Array.isArray(task.subtasks)) return;
+      const sub = task.subtasks.find(s => s.id === subId);
+      if (!sub) return;
+      if (!Array.isArray(sub.comments)) sub.comments = [];
+      sub.comments.push({
+        id: 'sc-' + Date.now(),
+        author: state.currentUser ? state.currentUser.fullName : 'Equipo',
+        date: formatCurrentTimestamp(),
+        text: txt
+      });
+      inp.value = '';
+      persistData();
+      renderTasksBoard();
+      showToast('Comentario agregado en la tarea');
+    }
+
+    function editSubtaskComment(taskId, subId, cIdx) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task || !Array.isArray(task.subtasks)) return;
+      const sub = task.subtasks.find(s => s.id === subId);
+      if (!sub || !Array.isArray(sub.comments) || !sub.comments[cIdx]) return;
+      const updated = prompt('Editar comentario:', sub.comments[cIdx].text);
+      if (updated === null) return;
+      const clean = updated.trim();
+      if (!clean) return;
+      sub.comments[cIdx].text = clean;
+      sub.comments[cIdx].edited = true;
+      persistData();
+      renderTasksBoard();
+      showToast('Comentario editado');
+    }
+
+    function deleteSubtaskComment(taskId, subId, cIdx) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task || !Array.isArray(task.subtasks)) return;
+      const sub = task.subtasks.find(s => s.id === subId);
+      if (!sub || !Array.isArray(sub.comments)) return;
+      sub.comments.splice(cIdx, 1);
+      persistData();
+      renderTasksBoard();
+      showToast('Comentario eliminado');
+    }
+
+    function editTaskComment(taskId, cIdx) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task || !Array.isArray(task.comments) || !task.comments[cIdx]) return;
+      const updated = prompt('Editar comentario:', task.comments[cIdx].text);
+      if (updated === null) return;
+      const clean = updated.trim();
+      if (!clean) return;
+      task.comments[cIdx].text = clean;
+      task.comments[cIdx].edited = true;
+      persistData();
+      renderTasksBoard();
+      showToast('Comentario editado');
     }
 
     function openEditTaskModal(taskId) {
@@ -7370,38 +7556,81 @@ function jumpToCalendarMonth(monthIdx) {
               </div>
 
               ${subtasks.length > 0 ? `
-                <div class="space-y-2">
-                  ${subtasks.map(sub => `
-                    <label class="flex items-start gap-2.5 p-2 rounded-xl bg-white border border-slate-200/80 cursor-pointer hover:border-[#86dd30] transition">
-                      <input
-                        type="checkbox"
-                        ${sub.done ? 'checked' : ''}
-                        onchange="toggleTaskSubitem('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}')"
-                        class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#2d2a26]"
-                      />
-                      <div class="text-xs leading-snug flex-1">
-                        <span class="inline-block px-2 py-0.5 rounded-md bg-[#2d2a26] text-[#86dd30] font-bold text-[11px] mr-1.5">${escapeHtml(sub.owner)}</span>
-                        <span class="${sub.done ? 'line-through text-slate-400' : 'text-slate-800 font-semibold'}">${escapeHtml(sub.text)}</span>
+                <div class="space-y-2.5">
+                  ${subtasks.map(sub => {
+                    const curSubSt = sub.status || (sub.done ? 'Listo' : 'Pendiente');
+                    const subComments = Array.isArray(sub.comments) ? sub.comments : [];
+                    return `
+                      <div class="p-2.5 rounded-xl bg-white border border-slate-200/90 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <div class="text-xs leading-snug flex-1 min-w-[180px]">
+                            <span class="inline-block px-2 py-0.5 rounded-md bg-[#2d2a26] text-[#86dd30] font-bold text-[11px] mr-1.5">${escapeHtml(sub.owner)}</span>
+                            <span class="${curSubSt === 'Listo' ? 'line-through text-slate-400' : 'text-slate-800 font-semibold'}">${escapeHtml(sub.text)}</span>
+                            ${sub.dueDate ? `<span class="ml-1.5 px-2 py-0.5 rounded bg-amber-50 text-amber-900 text-[10px] font-bold">📅 ${formatShortDate(sub.dueDate)}</span>` : ''}
+                          </div>
+                          <select
+                            onchange="setTaskSubitemStatus('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}', this.value)"
+                            class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-bold bg-slate-50 text-[#2d2a26] outline-none"
+                          >
+                            <option value="Pendiente" ${curSubSt === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                            <option value="En Proceso" ${curSubSt === 'En Proceso' ? 'selected' : ''}>En Proceso</option>
+                            <option value="Listo" ${curSubSt === 'Listo' ? 'selected' : ''}>Listo</option>
+                          </select>
+                        </div>
+
+                        ${subComments.length > 0 ? `
+                          <div class="space-y-1 pl-2 border-l-2 border-[#86dd30]">
+                            ${subComments.map((sc, scIdx) => `
+                              <div class="flex items-start justify-between gap-2 text-[11px] bg-slate-50 px-2.5 py-1.5 rounded-lg">
+                                <span class="text-slate-700"><strong class="text-[#2d2a26]">${escapeHtml(sc.author)}:</strong> ${escapeHtml(sc.text)}${sc.edited ? ' <em class="text-[10px] text-slate-400">(editado)</em>' : ''}</span>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                  <button type="button" onclick="editSubtaskComment('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}', ${scIdx})" class="text-[10px] font-bold text-slate-500 hover:text-[#2d2a26]">Editar</button>
+                                  <button type="button" onclick="deleteSubtaskComment('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}', ${scIdx})" class="text-xs font-bold text-slate-400 hover:text-red-600">×</button>
+                                </div>
+                              </div>
+                            `).join('')}
+                          </div>
+                        ` : ''}
+
+                        <form onsubmit="addSubtaskComment(event, '${escapeHtml(t.id)}', '${escapeHtml(sub.id)}')" class="flex items-center gap-1.5">
+                          <input
+                            id="sub-comment-inp-${escapeHtml(t.id)}-${escapeHtml(sub.id)}"
+                            type="text"
+                            placeholder="Comentario en esta tarea..."
+                            class="flex-1 px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] bg-slate-50 outline-none focus:border-[#86dd30]"
+                          />
+                          <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-[10px] transition">Comentar</button>
+                        </form>
                       </div>
-                    </label>
-                  `).join('')}
+                    `;
+                  }).join('')}
                 </div>
               ` : `
-                <p class="text-xs text-slate-400 italic">Podés asignar abajo qué hace cada persona dentro de esta tarea.</p>
+                <p class="text-xs text-slate-400 italic">Agregá tareas para hacer con responsable, fecha y estado.</p>
               `}
 
-              <form onsubmit="addSubtaskToExistingTask(event, '${escapeHtml(t.id)}')" class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 pt-1">
-                <select id="add-sub-owner-${escapeHtml(t.id)}" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-white">
+              <form onsubmit="addSubtaskWithMeta(event, '${escapeHtml(t.id)}')" class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 pt-1">
+                <select id="add-sub-owner-${escapeHtml(t.id)}" class="sm:col-span-3 px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-white">
                   ${users.map(u => `<option value="${escapeHtml(u.fullName)}">${escapeHtml(u.fullName)}</option>`).join('')}
                 </select>
                 <input
                   id="add-sub-text-${escapeHtml(t.id)}"
                   type="text"
-                  placeholder="Agregar acción para esta persona..."
-                  class="flex-1 min-w-[140px] px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#86dd30]"
+                  placeholder="Tarea a hacer..."
+                  class="sm:col-span-4 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#86dd30]"
                 />
-                <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#2d2a26] text-[#86dd30] text-xs font-bold shrink-0">
-                  + Sumar
+                <input
+                  id="add-sub-date-${escapeHtml(t.id)}"
+                  type="date"
+                  class="sm:col-span-2 px-2 py-1.5 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#86dd30]"
+                />
+                <select id="add-sub-status-${escapeHtml(t.id)}" class="sm:col-span-2 px-2 py-1.5 rounded-xl border border-slate-200 text-[11px] font-bold bg-white">
+                  <option value="Pendiente">Pendiente</option>
+                  <option value="En Proceso">En Proceso</option>
+                  <option value="Listo">Listo</option>
+                </select>
+                <button type="submit" class="sm:col-span-1 py-1.5 px-2 rounded-xl bg-[#2d2a26] text-[#86dd30] text-xs font-bold shrink-0">
+                  +
                 </button>
               </form>
             </div>
@@ -7440,6 +7669,7 @@ function jumpToCalendarMonth(monthIdx) {
                         <strong class="text-[#2d2a26] font-extrabold">${escapeHtml(c.author)}</strong>
                         <div class="flex items-center gap-2">
                           <span>${escapeHtml(c.date)}</span>
+                          <button type="button" onclick="editTaskComment('${escapeHtml(t.id)}', ${cIdx})" class="text-[11px] font-bold text-slate-500 hover:text-[#2d2a26]" title="Editar comentario">Editar</button>
                           <button type="button" onclick="deleteTaskComment('${escapeHtml(t.id)}', ${cIdx})" class="text-slate-400 hover:text-red-600 font-bold text-xs" title="Borrar comentario">×</button>
                         </div>
                       </div>
