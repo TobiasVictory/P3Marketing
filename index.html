@@ -854,7 +854,7 @@
           <div>
             <p id="kpi-total-label" class="text-[11px] font-gp-title font-bold text-slate-400">Total Acciones 2026</p>
             <p id="kpi-total" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
-            <p id="kpi-both-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">En conjunto (CL + MX): 0</p>
+            <p id="kpi-both-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Compartidas (CL + MX): 0</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-[#86dd30]/20 text-[#2d2a26] flex items-center justify-center shrink-0">
             <i data-lucide="layers" class="w-5 h-5"></i>
@@ -865,7 +865,7 @@
           <div>
             <p class="text-[11px] font-gp-title font-bold text-slate-400">Chile (CH)</p>
             <p id="kpi-ch" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
-            <p id="kpi-ch-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Solo CH: 0 · Conjunto: 0</p>
+            <p id="kpi-ch-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Solo CH: 0 · CL+MX: 0</p>
           </div>
           <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold shrink-0">🇨🇱 CH</span>
         </div>
@@ -874,9 +874,23 @@
           <div>
             <p class="text-[11px] font-gp-title font-bold text-slate-400">México (MX)</p>
             <p id="kpi-mx" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
-            <p id="kpi-mx-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Solo MX: 0 · Conjunto: 0</p>
+            <p id="kpi-mx-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Solo MX: 0 · CL+MX: 0</p>
           </div>
           <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold shrink-0">🇲🇽 MX</span>
+        </div>
+      </div>
+
+      <!-- Tarjeta Exclusiva cuando estás en Pendientes: solo Total de Pendientes -->
+      <div id="tasks-only-total-bar" class="hidden mb-6 hide-on-share">
+        <div class="bg-[#2d2a26] text-white rounded-3xl p-5 border-2 border-[#86dd30] shadow-sm flex items-center justify-between gap-4">
+          <div>
+            <span class="text-[10px] font-gp-title text-[#86dd30] font-extrabold tracking-widest">PENDIENTES</span>
+            <p id="tasks-hero-total" class="text-3xl font-gp-title font-extrabold text-white mt-0.5">0</p>
+            <p class="text-xs text-white/75 mt-0.5">Total de pendientes</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-[#86dd30]/20 text-[#86dd30] flex items-center justify-center shrink-0">
+            <i data-lucide="check-square" class="w-6 h-6"></i>
+          </div>
         </div>
       </div>
 
@@ -942,35 +956,36 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Horizonte: 15D, 2M, 3M, 6M, 9M o 12M -->
-            <div class="inline-flex items-center rounded-xl bg-slate-100 p-1" title="Seleccioná el horizonte del planning">
-              <button type="button" data-horizon="0.5" onclick="setRoadmapHorizon(0.5)" class="rm-horizon-btn px-2 py-1.5 rounded-lg text-xs font-gp-title font-bold text-slate-600 hover:text-[#2d2a26] transition">15D</button>
-              <button type="button" data-horizon="2" onclick="setRoadmapHorizon(2)" class="rm-horizon-btn px-2 py-1.5 rounded-lg text-xs font-gp-title font-bold text-slate-600 hover:text-[#2d2a26] transition">2M</button>
-              <button type="button" data-horizon="3" onclick="setRoadmapHorizon(3)" class="rm-horizon-btn px-2.5 py-1.5 rounded-lg text-xs font-gp-title font-bold text-slate-600 hover:text-[#2d2a26] transition">3M</button>
-              <button type="button" data-horizon="6" onclick="setRoadmapHorizon(6)" class="rm-horizon-btn px-2.5 py-1.5 rounded-lg text-xs font-gp-title font-bold text-slate-600 hover:text-[#2d2a26] transition">6M</button>
-              <button type="button" data-horizon="9" onclick="setRoadmapHorizon(9)" class="rm-horizon-btn px-2.5 py-1.5 rounded-lg text-xs font-gp-title font-bold text-slate-600 hover:text-[#2d2a26] transition">9M</button>
-              <button type="button" data-horizon="12" onclick="setRoadmapHorizon(12)" class="rm-horizon-btn px-2.5 py-1.5 rounded-lg text-xs font-gp-title font-bold bg-[#2d2a26] text-white transition">12M</button>
+            <!-- Filtro Libre de Cantidad de Tiempo (ej: 1 semana, 20 días, 2 meses, o Todo el año) -->
+            <div class="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-2.5 py-1.5 border border-slate-200" title="Ingresá la cantidad de tiempo que querés ver">
+              <span class="text-[11px] font-gp-title font-extrabold text-slate-500">Tiempo:</span>
+              <input
+                id="roadmap-custom-qty"
+                type="number"
+                min="1"
+                max="365"
+                placeholder="Todo"
+                oninput="onCustomTimeFilterChange()"
+                class="w-16 px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-extrabold text-[#2d2a26] outline-none focus:border-[#86dd30]"
+              />
+              <select
+                id="roadmap-custom-unit"
+                onchange="onCustomTimeFilterChange()"
+                class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-bold text-[#2d2a26] outline-none focus:border-[#86dd30]"
+              >
+                <option value="ALL">Todo el año</option>
+                <option value="days">Días</option>
+                <option value="weeks">Semanas</option>
+                <option value="months">Meses</option>
+              </select>
+              <input
+                id="roadmap-custom-start-date"
+                type="date"
+                onchange="onCustomTimeFilterChange()"
+                class="hidden px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-bold text-[#2d2a26] outline-none focus:border-[#86dd30]"
+                title="Fecha o día de inicio del rango"
+              />
             </div>
-            <select id="roadmap-half-month" onchange="setRoadmapHalfMonth(this.value)" class="hidden px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 outline-none focus:border-[#86dd30]" title="Quincena del mes">
-              <option value="1">1ª Quincena (días 1–15)</option>
-              <option value="2">2ª Quincena (días 16–fin)</option>
-            </select>
-
-            <!-- Mes inicial cuando el horizonte es menor a 12 meses -->
-            <select id="roadmap-start-month" onchange="setRoadmapStartMonth(this.value)" class="hidden px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 outline-none focus:border-[#86dd30]" title="Mes de inicio del horizonte">
-              <option value="0">Desde Enero</option>
-              <option value="1">Desde Febrero</option>
-              <option value="2">Desde Marzo</option>
-              <option value="3">Desde Abril</option>
-              <option value="4">Desde Mayo</option>
-              <option value="5">Desde Junio</option>
-              <option value="6">Desde Julio</option>
-              <option value="7">Desde Agosto</option>
-              <option value="8">Desde Septiembre</option>
-              <option value="9">Desde Octubre</option>
-              <option value="10">Desde Noviembre</option>
-              <option value="11">Desde Diciembre</option>
-            </select>
 
             <!-- Selector de Vista: Bloques vs Matriz -->
             <div class="inline-flex rounded-xl bg-slate-100 p-1">
@@ -1915,20 +1930,35 @@
               </select>
             </div>
 
-            <!-- Eje Hoja de Ruta -->
+            <!-- Ejes Hoja de Ruta (Selección Múltiple) -->
             <div class="sm:col-span-6">
-              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Eje Hoja de Ruta *</label>
-              <select id="act-axis" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white outline-none focus:border-[#86dd30] transition">
-                <option value="GD">GD · Generación de Demanda</option>
-                <option value="POS">POS · Posicionamiento</option>
-                <option value="RELAC">RELAC · Relacionamiento</option>
-                <option value="OTRO">OTRO · Otro</option>
-              </select>
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Ejes Hoja de Ruta <span class="text-slate-400 font-normal">(Podés elegir varios)</span> *</label>
+              <div id="act-axes-group" class="flex flex-wrap gap-1.5 p-2 rounded-xl border border-slate-200 bg-white">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-[#86dd30]/20 text-xs font-bold cursor-pointer">
+                  <input type="checkbox" class="act-axis-cb rounded border-slate-300" value="GD" checked />
+                  <span>GD</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-[#86dd30]/20 text-xs font-bold cursor-pointer">
+                  <input type="checkbox" class="act-axis-cb rounded border-slate-300" value="POS" />
+                  <span>POS</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-[#86dd30]/20 text-xs font-bold cursor-pointer">
+                  <input type="checkbox" class="act-axis-cb rounded border-slate-300" value="RELAC" />
+                  <span>RELAC</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-[#86dd30]/20 text-xs font-bold cursor-pointer">
+                  <input type="checkbox" class="act-axis-cb rounded border-slate-300" value="OTRO" />
+                  <span>OTRO</span>
+                </label>
+              </div>
             </div>
 
-            <!-- Tipo de Industria / Vertical -->
-            <div class="sm:col-span-6">
-              <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Industria / Vertical *</label>
+            <!-- Tipo de Industria / Vertical + Agregar otra -->
+            <div class="sm:col-span-6 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-gp-title font-bold text-[#2d2a26]">Industria / Vertical *</label>
+                <button type="button" onclick="addCustomIndustryOption()" class="text-[11px] font-bold text-[#5ea31d] hover:underline">+ Agregar otra</button>
+              </div>
               <select id="act-industry" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white outline-none focus:border-[#86dd30] transition">
                 <option value="Cross / Multi-industria">Cross / Multi-industria</option>
                 <option value="Servicios Financieros y Seguros">Servicios Financieros y Seguros</option>
@@ -2005,20 +2035,31 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-              <div class="sm:col-span-4">
-                <label class="block text-[11px] font-gp-title font-bold text-[#2d2a26] mb-1">Fecha Toque 1 *</label>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-gp-title font-bold text-[#2d2a26] mb-1">Inicio / Toque 1 *</label>
                 <input
                   id="act-date"
                   type="date"
                   min="2025-01-01"
                   max="2035-12-31"
                   value="2027-03-18"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-[#2d2a26] outline-none focus:border-[#86dd30]"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-[#2d2a26] outline-none focus:border-[#86dd30]"
                   required
                 />
               </div>
 
-              <div class="sm:col-span-8">
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-gp-title font-bold text-[#2d2a26] mb-1">Finalización <span class="text-slate-400 font-normal">(Campaña/Rango)</span></label>
+                <input
+                  id="act-end-date"
+                  type="date"
+                  min="2025-01-01"
+                  max="2035-12-31"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-[#2d2a26] outline-none focus:border-[#86dd30]"
+                />
+              </div>
+
+              <div class="sm:col-span-6">
                 <label class="block text-[11px] font-gp-title font-bold text-[#2d2a26] mb-1">Canales Toque 1 <span class="text-slate-400 font-normal">(Podés marcar varios)</span> *</label>
                 <div id="act-channels-group" class="flex flex-wrap gap-1.5">
                   <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-[#86dd30] text-xs font-semibold cursor-pointer shadow-2xs">
@@ -4991,6 +5032,21 @@
       const target = document.getElementById('tab-' + tabName);
       if (target) target.classList.remove('hidden');
 
+      const kpiBar = document.getElementById('gpnet-kpi-bar');
+      const tasksOnlyBar = document.getElementById('tasks-only-total-bar');
+      const tasksHeroTotal = document.getElementById('tasks-hero-total');
+      if (tabName === 'tasks') {
+        if (kpiBar) kpiBar.classList.add('!hidden');
+        if (tasksOnlyBar) tasksOnlyBar.classList.remove('hidden');
+        if (tasksHeroTotal) {
+          const totPend = state.tasks.filter(t => t.status !== 'Listo' && isEventAutoTaskVisibleNow(t)).length;
+          tasksHeroTotal.textContent = String(totPend);
+        }
+      } else {
+        if (kpiBar) kpiBar.classList.remove('!hidden');
+        if (tasksOnlyBar) tasksOnlyBar.classList.add('hidden');
+      }
+
       document.querySelectorAll('.gp-tab-btn').forEach(btn => {
         const isActive = btn.getAttribute('data-tab') === tabName;
         btn.classList.toggle('border-[#86dd30]', isActive);
@@ -5000,6 +5056,38 @@
       });
 
       refreshIcons();
+    }
+
+    function getActivityAxesList(act) {
+      if (!act) return ['GD'];
+      if (Array.isArray(act.axes) && act.axes.length > 0) {
+        return act.axes.map(normalizeAxisCode);
+      }
+      return [normalizeAxisCode(act.axis || 'GD')];
+    }
+
+    function matchesAxisFilter(actAxis, filterAxis) {
+      if (!filterAxis || filterAxis === 'ALL') return true;
+      const target = normalizeAxisCode(filterAxis);
+      if (Array.isArray(actAxis)) return actAxis.map(normalizeAxisCode).includes(target);
+      return normalizeAxisCode(actAxis) === target;
+    }
+
+    function addCustomIndustryOption() {
+      const name = prompt('Nombre de la nueva industria o vertical:');
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      const sel = document.getElementById('act-industry');
+      if (sel) {
+        if (!Array.from(sel.options).some(o => o.value.toLowerCase() === clean.toLowerCase())) {
+          const opt = document.createElement('option');
+          opt.value = clean;
+          opt.textContent = clean;
+          sel.appendChild(opt);
+        }
+        sel.value = clean;
+      }
+      showToast('Industria agregada: ' + clean);
     }
 
     function normalizeAxisCode(axis) {
@@ -5416,87 +5504,91 @@
       renderRoadmap();
     }
 
-    function setRoadmapHorizon(monthsCount) {
-      const h = parseFloat(monthsCount);
-      state.roadmapHorizon = [0.5, 2, 3, 6, 9, 12].includes(h) ? h : 12;
-      if (state.roadmapHorizon === 12) {
+    function onCustomTimeFilterChange() {
+      const qtyEl = document.getElementById('roadmap-custom-qty');
+      const unitEl = document.getElementById('roadmap-custom-unit');
+      const startEl = document.getElementById('roadmap-custom-start-date');
+      const qty = parseInt(qtyEl?.value || '0', 10);
+      const unit = unitEl?.value || 'ALL';
+
+      if (startEl) {
+        startEl.classList.toggle('hidden', unit === 'ALL' || !qty || qty <= 0);
+        if (!startEl.value) {
+          const yr = state.selectedYear || 2027;
+          startEl.value = `${yr}-01-01`;
+        }
+      }
+
+      if (!qty || qty <= 0 || unit === 'ALL') {
+        state.customTimeFilter = null;
+        state.roadmapHorizon = 12;
         state.roadmapStartMonth = 0;
-      } else if (state.roadmapHorizon === 0.5) {
-        state.roadmapStartMonth = Math.max(0, Math.min(11, state.calendarMonth || 0));
-      } else if (state.roadmapStartMonth + Math.floor(state.roadmapHorizon) > 12) {
-        state.roadmapStartMonth = Math.max(0, 12 - Math.floor(state.roadmapHorizon));
-      }
-
-      document.querySelectorAll('.rm-horizon-btn').forEach(btn => {
-        const val = parseFloat(btn.getAttribute('data-horizon'));
-        const active = val === state.roadmapHorizon;
-        btn.className = active
-          ? 'rm-horizon-btn px-2.5 py-1.5 rounded-lg text-xs font-gp-title font-bold bg-[#2d2a26] text-white transition'
-          : 'rm-horizon-btn px-2.5 py-1.5 rounded-lg text-xs font-gp-title font-bold text-slate-600 hover:text-[#2d2a26] transition';
-      });
-
-      const startSel = document.getElementById('roadmap-start-month');
-      if (startSel) {
-        startSel.classList.toggle('hidden', state.roadmapHorizon === 12);
-        startSel.value = String(state.roadmapStartMonth);
-      }
-      const halfSel = document.getElementById('roadmap-half-month');
-      if (halfSel) {
-        halfSel.classList.toggle('hidden', state.roadmapHorizon !== 0.5);
-        halfSel.value = String(state.roadmapHalfMonth || 1);
+      } else {
+        state.customTimeFilter = { qty, unit, startDate: startEl?.value || `${state.selectedYear || 2027}-01-01` };
+        if (unit === 'months') {
+          state.roadmapHorizon = Math.max(1, Math.min(12, qty));
+          const sDate = state.customTimeFilter.startDate;
+          state.roadmapStartMonth = sDate ? getMonthFromDate(sDate) : 0;
+        } else {
+          state.roadmapHorizon = 12;
+          state.roadmapStartMonth = 0;
+        }
       }
 
       const pdfLbl = document.getElementById('btn-export-planning-pdf-label');
-      const hTag = state.roadmapHorizon === 0.5 ? '15D' : `${state.roadmapHorizon}M`;
-      if (pdfLbl) pdfLbl.textContent = `Descargar PDF (${hTag})`;
+      if (pdfLbl) {
+        pdfLbl.textContent = state.customTimeFilter
+          ? `Descargar PDF (${state.customTimeFilter.qty} ${state.customTimeFilter.unit === 'days' ? 'días' : state.customTimeFilter.unit === 'weeks' ? 'sem.' : 'meses'})`
+          : 'Descargar PDF (12M)';
+      }
 
       renderRoadmap();
     }
 
-    function setRoadmapHalfMonth(halfVal) {
-      state.roadmapHalfMonth = parseInt(halfVal, 10) === 2 ? 2 : 1;
-      renderRoadmap();
-    }
-
-    function setRoadmapStartMonth(monthIdx) {
-      const m = parseInt(monthIdx, 10);
-      if (isNaN(m)) return;
-      state.roadmapStartMonth = Math.max(0, Math.min(11, m));
-      renderRoadmap();
+    function matchesCustomTimeFilter(act) {
+      if (!state.customTimeFilter) return true;
+      if (!act || !act.date) return false;
+      const { qty, unit, startDate } = state.customTimeFilter;
+      if (!qty || qty <= 0 || unit === 'ALL') return true;
+      const startDay = parseIsoDateToDayNumber(startDate);
+      const actDay = parseIsoDateToDayNumber(act.date);
+      if (startDay === null || actDay === null) return true;
+      const spanDays = unit === 'days' ? qty : (unit === 'weeks' ? qty * 7 : qty * 30);
+      return actDay >= startDay && actDay < (startDay + spanDays);
     }
 
     function getActiveHorizonMonths() {
-      if (state.roadmapHorizon === 12) {
-        return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      if (state.customTimeFilter && state.customTimeFilter.unit === 'months') {
+        const count = Math.max(1, Math.min(12, state.customTimeFilter.qty));
+        const list = [];
+        for (let i = 0; i < count; i++) {
+          list.push((state.roadmapStartMonth + i) % 12);
+        }
+        return list;
       }
-      const count = state.roadmapHorizon === 0.5 ? 1 : Math.floor(state.roadmapHorizon);
-      const list = [];
-      for (let i = 0; i < count; i++) {
-        list.push((state.roadmapStartMonth + i) % 12);
+      if (state.customTimeFilter && (state.customTimeFilter.unit === 'days' || state.customTimeFilter.unit === 'weeks')) {
+        const sDate = state.customTimeFilter.startDate || `${state.selectedYear || 2027}-01-01`;
+        const spanDays = state.customTimeFilter.unit === 'days' ? state.customTimeFilter.qty : state.customTimeFilter.qty * 7;
+        const startDay = parseIsoDateToDayNumber(sDate);
+        if (startDay !== null) {
+          const mSet = new Set();
+          for (let d = 0; d < Math.min(365, spanDays); d++) {
+            const dt = new Date((startDay + d) * 86400000);
+            mSet.add(dt.getUTCMonth());
+          }
+          if (mSet.size > 0) return Array.from(mSet);
+        }
       }
-      return list;
-    }
-
-    function matchesHalfMonthFilter(act) {
-      if (state.roadmapHorizon !== 0.5) return true;
-      if (!act || !act.date) return true;
-      const parts = act.date.split('-');
-      const day = parts.length === 3 ? parseInt(parts[2], 10) : 1;
-      const half = state.roadmapHalfMonth || 1;
-      return half === 1 ? day <= 15 : day >= 16;
+      return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
     }
 
     function getHorizonSummaryTitle() {
-      const yr = state.selectedYear || 2026;
-      const months = getActiveHorizonMonths();
-      if (state.roadmapHorizon === 12) return `Planning Anual ${yr} (12 Meses · Ene–Dic)`;
-      if (state.roadmapHorizon === 0.5) {
-        const qTxt = (state.roadmapHalfMonth || 1) === 1 ? '1ª Quincena' : '2ª Quincena';
-        return `Planning 15 Días · ${qTxt} ${MONTHS_ES[months[0]]} ${yr}`;
+      const yr = state.selectedYear || 2027;
+      if (state.customTimeFilter && state.customTimeFilter.qty > 0 && state.customTimeFilter.unit !== 'ALL') {
+        const uLbl = state.customTimeFilter.unit === 'days' ? 'Días' : (state.customTimeFilter.unit === 'weeks' ? 'Semanas' : 'Meses');
+        return `Planning ${state.customTimeFilter.qty} ${uLbl} ${yr} (desde ${formatShortDate(state.customTimeFilter.startDate)})`;
       }
-      const firstName = MONTHS_ES[months[0]];
-      const lastName = MONTHS_ES[months[months.length - 1]];
-      return `Planning ${state.roadmapHorizon} Meses (${firstName} – ${lastName} ${yr})`;
+      return `Planning Anual ${yr} (Todo el Año)`;
     }
 
     function getFilteredRoadmapActivities() {
@@ -5510,13 +5602,13 @@
         .filter(a => getYearFromDate(a.date) === yr)
         .filter(a => matchesCountryFilter(a.country, country))
         .filter(a => matchesSolutionFilter(a.partner, partner))
-        .filter(a => axis === 'ALL' || normalizeAxisCode(a.axis) === axis)
+        .filter(a => matchesAxisFilter(a.axis, axis))
         .filter(a => {
           if (!search) return true;
           const haystack = `${a.title} ${a.industry} ${a.partner} ${a.channel} ${a.owner} ${a.notes || ''}`.toLowerCase();
           return haystack.includes(search);
         })
-        .filter(matchesHalfMonthFilter)
+        .filter(matchesCustomTimeFilter)
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
     }
 
@@ -5586,7 +5678,7 @@
                             <p class="text-xs font-extrabold leading-snug text-[#2d2a26]">${escapeHtml(a.title)}</p>
                             <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[10px] opacity-90">
                               <span>${escapeHtml(a.industry)}</span>
-                              <span>${formatShortDate(a.date)}</span>
+                              <span>${formatShortDate(a.date)}${a.endDate ? ` → Fin: ${formatShortDate(a.endDate)}` : ''}</span>
                             </div>
                           </div>
                         `).join('')}
@@ -5610,29 +5702,30 @@
         const isNonMatrixAxis = ax => ['INTERNO', 'OTRO'].includes(normalizeAxisCode(ax));
         const renderMatrixCard = a => {
           const isBoth = a.country === 'AMBOS';
+          const axesTxt = getActivityAxesList(a).join(' + ');
           return `
             <div
               onclick="openActivityModal('${escapeHtml(a.id)}')"
-              class="cursor-pointer p-2.5 rounded-xl border text-xs ${getPartnerBadgeClasses(a.partner)} ${isBoth ? 'ring-2 ring-[#86dd30]/70' : ''} hover:shadow-md transition"
+              class="cursor-pointer p-2.5 rounded-xl border text-xs ${getPartnerBadgeClasses(a.partner)} ${isBoth ? 'shadow-xs' : ''} hover:shadow-md transition"
             >
               <div class="flex items-center justify-between gap-1 text-[10px] font-bold opacity-85 mb-0.5">
                 <span>${isBoth ? '🌎 CL + MX' : escapeHtml(getCountryCodeLabel(a.country))} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
-                <span class="px-1.5 py-0.5 rounded bg-white/70 text-[#2d2a26] text-[9px]">${escapeHtml(getAxisBadgeLabel(a.axis))}</span>
+                <span class="px-1.5 py-0.5 rounded bg-white/75 text-[#2d2a26] text-[9px]">${escapeHtml(axesTxt)}</span>
               </div>
               <p class="font-bold leading-snug text-[#2d2a26]">${escapeHtml(a.title)}</p>
-              <span class="block text-[10px] opacity-75 mt-1">${formatShortDate(a.date)}</span>
+              <span class="block text-[10px] opacity-75 mt-1">${formatShortDate(a.date)}${a.endDate ? ` → ${formatShortDate(a.endDate)}` : ''}</span>
             </div>
           `;
         };
 
         container.innerHTML = horizonBanner + `
           <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
-            <table class="min-w-[1100px] w-full text-left border-collapse">
+            <table class="min-w-[1120px] w-full text-left border-collapse">
               <thead>
                 <tr class="bg-[#2d2a26] text-white">
                   <th class="sticky left-0 z-10 bg-[#2d2a26] px-4 py-3.5 text-xs font-gp-title font-extrabold w-44 border-r border-white/10">Región</th>
                   ${visibleMonths.map(mIdx => `
-                    <th class="px-3.5 py-3.5 text-xs font-gp-title font-extrabold text-center border-r border-white/10 min-w-[200px]">
+                    <th class="px-3.5 py-3.5 text-xs font-gp-title font-extrabold text-center border-r border-white/10 min-w-[205px]">
                       <button type="button" onclick="jumpToCalendarMonth(${mIdx})" class="hover:text-[#86dd30] transition">${MONTHS_ES[mIdx]}</button>
                     </th>
                   `).join('')}
@@ -5642,14 +5735,28 @@
                 <tr>
                   <td class="sticky left-0 z-10 bg-slate-50 px-4 py-4 font-gp-title text-xs font-extrabold text-[#2d2a26] border-r border-slate-200 align-top">
                     🇨🇱 CHILE
-                    <span class="block text-[10px] font-normal text-slate-400 mt-1">Incluye CL + MX</span>
                   </td>
                   ${visibleMonths.map(mIdx => {
-                    const chCellActs = list.filter(a => getMonthFromDate(a.date) === mIdx && !isNonMatrixAxis(a.axis) && (a.country === 'CH' || a.country === 'AMBOS'));
+                    const chOnlyActs = list.filter(a => getMonthFromDate(a.date) === mIdx && !isNonMatrixAxis(a.axis) && a.country === 'CH');
                     return `
                       <td class="p-2.5 align-top border-r border-slate-100 bg-white">
                         <div class="space-y-2">
-                          ${chCellActs.length > 0 ? chCellActs.map(renderMatrixCard).join('') : '<p class="text-[11px] text-slate-300 italic py-4 text-center">—</p>'}
+                          ${chOnlyActs.length > 0 ? chOnlyActs.map(renderMatrixCard).join('') : '<p class="text-[11px] text-slate-300 italic py-3 text-center">—</p>'}
+                        </div>
+                      </td>
+                    `;
+                  }).join('')}
+                </tr>
+                <tr class="bg-slate-50/70">
+                  <td class="sticky left-0 z-10 bg-slate-100 px-4 py-2.5 font-gp-title text-[11px] font-extrabold text-[#2d2a26] border-r border-slate-200 align-middle">
+                    🌎 CHILE + MÉXICO
+                  </td>
+                  ${visibleMonths.map(mIdx => {
+                    const bothActs = list.filter(a => getMonthFromDate(a.date) === mIdx && !isNonMatrixAxis(a.axis) && a.country === 'AMBOS');
+                    return `
+                      <td class="p-2 align-middle border-r border-slate-200 bg-slate-50/50">
+                        <div class="space-y-2">
+                          ${bothActs.length > 0 ? bothActs.map(renderMatrixCard).join('') : '<p class="text-[10px] text-slate-300 italic text-center">—</p>'}
                         </div>
                       </td>
                     `;
@@ -5658,14 +5765,13 @@
                 <tr>
                   <td class="sticky left-0 z-10 bg-slate-50 px-4 py-4 font-gp-title text-xs font-extrabold text-[#2d2a26] border-r border-slate-200 align-top">
                     🇲🇽 MÉXICO
-                    <span class="block text-[10px] font-normal text-slate-400 mt-1">Solo MX (CL + MX arriba)</span>
                   </td>
                   ${visibleMonths.map(mIdx => {
                     const mxOnlyActs = list.filter(a => getMonthFromDate(a.date) === mIdx && !isNonMatrixAxis(a.axis) && a.country === 'MX');
                     return `
                       <td class="p-2.5 align-top border-r border-slate-100 bg-white">
                         <div class="space-y-2">
-                          ${mxOnlyActs.length > 0 ? mxOnlyActs.map(renderMatrixCard).join('') : '<p class="text-[11px] text-slate-300 italic py-4 text-center">—</p>'}
+                          ${mxOnlyActs.length > 0 ? mxOnlyActs.map(renderMatrixCard).join('') : '<p class="text-[11px] text-slate-300 italic py-3 text-center">—</p>'}
                         </div>
                       </td>
                     `;
@@ -6539,8 +6645,13 @@ function jumpToCalendarMonth(monthIdx) {
           document.getElementById('act-industry').value = existing.industry || 'Cross / Multi-industria';
           setSelectedActivityChannels(getActivityChannelsList(existing));
           document.getElementById('act-paid').value = existing.paid || 'No especificado';
-          document.getElementById('act-axis').value = normalizeAxisCode(existing.axis || 'GD');
+          const exAxes = getActivityAxesList(existing);
+          document.querySelectorAll('#act-axes-group .act-axis-cb').forEach(cb => {
+            cb.checked = exAxes.includes(cb.value);
+          });
           document.getElementById('act-date').value = existing.date || '2027-03-15';
+          const endDateEl = document.getElementById('act-end-date');
+          if (endDateEl) endDateEl.value = existing.endDate || '';
           renderMultiOwnerCheckboxes('act-owners-checkboxes', 'act-owner-cb', getItemOwnersList(existing));
           const comSel = document.getElementById('act-commercial');
           if (comSel) {
@@ -6567,6 +6678,11 @@ function jumpToCalendarMonth(monthIdx) {
         document.getElementById('act-date').value = defaultDate;
         setSelectedActivityChannels(['LinkedIn']);
         document.getElementById('act-paid').value = 'No especificado';
+        document.querySelectorAll('#act-axes-group .act-axis-cb').forEach(cb => {
+          cb.checked = cb.value === 'GD';
+        });
+        const endDateNew = document.getElementById('act-end-date');
+        if (endDateNew) endDateNew.value = '';
         renderMultiOwnerCheckboxes('act-owners-checkboxes', 'act-owner-cb', ['Todos']);
         const comSel = document.getElementById('act-commercial');
         if (comSel) comSel.value = '';
@@ -6596,6 +6712,11 @@ function jumpToCalendarMonth(monthIdx) {
         note: row.querySelector('.act-touch-note')?.value.trim() || ''
       })).filter(t => t.date);
 
+      const checkedAxes = Array.from(document.querySelectorAll('#act-axes-group .act-axis-cb'))
+        .filter(cb => cb.checked)
+        .map(cb => normalizeAxisCode(cb.value));
+      const finalAxes = checkedAxes.length > 0 ? Array.from(new Set(checkedAxes)) : ['GD'];
+
       const payload = {
         id: id || ('act-' + Date.now()),
         title,
@@ -6606,8 +6727,10 @@ function jumpToCalendarMonth(monthIdx) {
         channels: selectedChannels,
         channel: selectedChannels.join(' + '),
         paid: document.getElementById('act-paid').value || 'No especificado',
-        axis: document.getElementById('act-axis').value,
+        axes: finalAxes,
+        axis: finalAxes[0],
         date: document.getElementById('act-date').value,
+        endDate: (document.getElementById('act-end-date')?.value || '').trim(),
         owners: selectedOwners,
         owner: selectedOwners.join(', '),
         commercial: (document.getElementById('act-commercial')?.value || '').trim(),
@@ -7555,83 +7678,107 @@ function jumpToCalendarMonth(monthIdx) {
                 </span>
               </div>
 
-              ${subtasks.length > 0 ? `
-                <div class="space-y-2.5">
-                  ${subtasks.map(sub => {
-                    const curSubSt = sub.status || (sub.done ? 'Listo' : 'Pendiente');
-                    const subComments = Array.isArray(sub.comments) ? sub.comments : [];
-                    return `
-                      <div class="p-2.5 rounded-xl bg-white border border-slate-200/90 space-y-2">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                          <div class="text-xs leading-snug flex-1 min-w-[180px]">
-                            <span class="inline-block px-2 py-0.5 rounded-md bg-[#2d2a26] text-[#86dd30] font-bold text-[11px] mr-1.5">${escapeHtml(sub.owner)}</span>
-                            <span class="${curSubSt === 'Listo' ? 'line-through text-slate-400' : 'text-slate-800 font-semibold'}">${escapeHtml(sub.text)}</span>
-                            ${sub.dueDate ? `<span class="ml-1.5 px-2 py-0.5 rounded bg-amber-50 text-amber-900 text-[10px] font-bold">📅 ${formatShortDate(sub.dueDate)}</span>` : ''}
-                          </div>
-                          <select
-                            onchange="setTaskSubitemStatus('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}', this.value)"
-                            class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-bold bg-slate-50 text-[#2d2a26] outline-none"
-                          >
-                            <option value="Pendiente" ${curSubSt === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
-                            <option value="En Proceso" ${curSubSt === 'En Proceso' ? 'selected' : ''}>En Proceso</option>
-                            <option value="Listo" ${curSubSt === 'Listo' ? 'selected' : ''}>Listo</option>
-                          </select>
+              ${(() => {
+                const activeSubtasks = subtasks.filter(sub => (sub.status || (sub.done ? 'Listo' : 'Pendiente')) !== 'Listo');
+                const doneSubtasks = subtasks.filter(sub => (sub.status || (sub.done ? 'Listo' : 'Pendiente')) === 'Listo');
+                const renderSubRow = (sub, isDoneRow) => {
+                  const curSubSt = sub.status || (sub.done ? 'Listo' : 'Pendiente');
+                  const subComments = Array.isArray(sub.comments) ? sub.comments : [];
+                  return `
+                    <div class="p-3 rounded-2xl bg-white border ${isDoneRow ? 'border-emerald-200/80 bg-emerald-50/30' : 'border-slate-200'} space-y-2.5 shadow-2xs">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-xs leading-snug flex-1 min-w-[180px]">
+                          <span class="inline-block px-2.5 py-0.5 rounded-lg bg-[#2d2a26] text-[#86dd30] font-bold text-[11px] mr-1.5">${escapeHtml(sub.owner)}</span>
+                          <span class="${isDoneRow ? 'line-through text-slate-500 font-medium' : 'text-[#2d2a26] font-bold'}">${escapeHtml(sub.text)}</span>
+                          ${sub.dueDate ? `<span class="ml-1.5 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-bold">📅 ${formatShortDate(sub.dueDate)}</span>` : ''}
                         </div>
-
-                        ${subComments.length > 0 ? `
-                          <div class="space-y-1 pl-2 border-l-2 border-[#86dd30]">
-                            ${subComments.map((sc, scIdx) => `
-                              <div class="flex items-start justify-between gap-2 text-[11px] bg-slate-50 px-2.5 py-1.5 rounded-lg">
-                                <span class="text-slate-700"><strong class="text-[#2d2a26]">${escapeHtml(sc.author)}:</strong> ${escapeHtml(sc.text)}${sc.edited ? ' <em class="text-[10px] text-slate-400">(editado)</em>' : ''}</span>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                  <button type="button" onclick="editSubtaskComment('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}', ${scIdx})" class="text-[10px] font-bold text-slate-500 hover:text-[#2d2a26]">Editar</button>
-                                  <button type="button" onclick="deleteSubtaskComment('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}', ${scIdx})" class="text-xs font-bold text-slate-400 hover:text-red-600">×</button>
-                                </div>
-                              </div>
-                            `).join('')}
-                          </div>
-                        ` : ''}
-
-                        <form onsubmit="addSubtaskComment(event, '${escapeHtml(t.id)}', '${escapeHtml(sub.id)}')" class="flex items-center gap-1.5">
-                          <input
-                            id="sub-comment-inp-${escapeHtml(t.id)}-${escapeHtml(sub.id)}"
-                            type="text"
-                            placeholder="Comentario en esta tarea..."
-                            class="flex-1 px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] bg-slate-50 outline-none focus:border-[#86dd30]"
-                          />
-                          <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-[10px] transition">Comentar</button>
-                        </form>
+                        <select
+                          onchange="setTaskSubitemStatus('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}', this.value)"
+                          class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 text-[#2d2a26] outline-none focus:border-[#86dd30]"
+                        >
+                          <option value="Pendiente" ${curSubSt === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                          <option value="En Proceso" ${curSubSt === 'En Proceso' ? 'selected' : ''}>En Proceso</option>
+                          <option value="Listo" ${curSubSt === 'Listo' ? 'selected' : ''}>Listo</option>
+                        </select>
                       </div>
-                    `;
-                  }).join('')}
-                </div>
-              ` : `
-                <p class="text-xs text-slate-400 italic">Agregá tareas para hacer con responsable, fecha y estado.</p>
-              `}
 
-              <form onsubmit="addSubtaskWithMeta(event, '${escapeHtml(t.id)}')" class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 pt-1">
-                <select id="add-sub-owner-${escapeHtml(t.id)}" class="sm:col-span-3 px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-white">
-                  ${users.map(u => `<option value="${escapeHtml(u.fullName)}">${escapeHtml(u.fullName)}</option>`).join('')}
-                </select>
-                <input
-                  id="add-sub-text-${escapeHtml(t.id)}"
-                  type="text"
-                  placeholder="Tarea a hacer..."
-                  class="sm:col-span-4 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#86dd30]"
-                />
-                <input
-                  id="add-sub-date-${escapeHtml(t.id)}"
-                  type="date"
-                  class="sm:col-span-2 px-2 py-1.5 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#86dd30]"
-                />
-                <select id="add-sub-status-${escapeHtml(t.id)}" class="sm:col-span-2 px-2 py-1.5 rounded-xl border border-slate-200 text-[11px] font-bold bg-white">
-                  <option value="Pendiente">Pendiente</option>
-                  <option value="En Proceso">En Proceso</option>
-                  <option value="Listo">Listo</option>
-                </select>
-                <button type="submit" class="sm:col-span-1 py-1.5 px-2 rounded-xl bg-[#2d2a26] text-[#86dd30] text-xs font-bold shrink-0">
-                  +
-                </button>
+                      ${subComments.length > 0 ? `
+                        <div class="space-y-1.5 pl-2.5 border-l-2 border-[#86dd30]">
+                          ${subComments.map((sc, scIdx) => `
+                            <div class="flex items-start justify-between gap-2 text-xs bg-slate-50 px-3 py-1.5 rounded-xl">
+                              <span class="text-slate-700 leading-relaxed"><strong class="text-[#2d2a26]">${escapeHtml(sc.author)}:</strong> ${escapeHtml(sc.text)}${sc.edited ? ' <em class="text-[10px] text-slate-400">(editado)</em>' : ''}</span>
+                              <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="editSubtaskComment('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}', ${scIdx})" class="text-[11px] font-bold text-slate-500 hover:text-[#2d2a26]">Editar</button>
+                                <button type="button" onclick="deleteSubtaskComment('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}', ${scIdx})" class="text-xs font-bold text-slate-400 hover:text-red-600">×</button>
+                              </div>
+                            </div>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+
+                      <form onsubmit="addSubtaskComment(event, '${escapeHtml(t.id)}', '${escapeHtml(sub.id)}')" class="flex items-center gap-2">
+                        <input
+                          id="sub-comment-inp-${escapeHtml(t.id)}-${escapeHtml(sub.id)}"
+                          type="text"
+                          placeholder="Escribir comentario en esta tarea..."
+                          class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-slate-50 outline-none focus:border-[#86dd30]"
+                        />
+                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-xs transition shrink-0">Comentar</button>
+                      </form>
+                    </div>
+                  `;
+                };
+
+                return `
+                  ${activeSubtasks.length > 0 ? `
+                    <div class="space-y-2.5">
+                      ${activeSubtasks.map(sub => renderSubRow(sub, false)).join('')}
+                    </div>
+                  ` : `
+                    <p class="text-xs text-slate-400 italic py-1">${doneSubtasks.length > 0 ? 'Todas las tareas de este bloque están en Listos.' : 'Agregá tareas con responsable, fecha y estado.'}</p>
+                  `}
+
+                  ${doneSubtasks.length > 0 ? `
+                    <details class="rounded-2xl bg-emerald-50/50 border border-emerald-200/80 p-3">
+                      <summary class="cursor-pointer list-none flex items-center justify-between text-xs font-gp-title font-extrabold text-emerald-900">
+                        <span>✓ Listos (${doneSubtasks.length})</span>
+                        <span class="text-[11px] font-semibold text-emerald-700">Ver / ocultar</span>
+                      </summary>
+                      <div class="mt-2.5 space-y-2">
+                        ${doneSubtasks.map(sub => renderSubRow(sub, true)).join('')}
+                      </div>
+                    </details>
+                  ` : ''}
+                `;
+              })()}
+
+              <form onsubmit="addSubtaskWithMeta(event, '${escapeHtml(t.id)}')" class="rounded-2xl bg-white border border-slate-200 p-3 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <select id="add-sub-owner-${escapeHtml(t.id)}" class="sm:col-span-4 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
+                    ${users.map(u => `<option value="${escapeHtml(u.fullName)}">${escapeHtml(u.fullName)}</option>`).join('')}
+                  </select>
+                  <input
+                    id="add-sub-date-${escapeHtml(t.id)}"
+                    type="date"
+                    class="sm:col-span-4 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 outline-none focus:border-[#86dd30]"
+                  />
+                  <select id="add-sub-status-${escapeHtml(t.id)}" class="sm:col-span-4 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="En Proceso">En Proceso</option>
+                    <option value="Listo">Listo</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input
+                    id="add-sub-text-${escapeHtml(t.id)}"
+                    type="text"
+                    placeholder="Nombre de la tarea a hacer..."
+                    class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 outline-none focus:border-[#86dd30]"
+                  />
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] text-xs font-extrabold shrink-0 transition">
+                    + Agregar tarea
+                  </button>
+                </div>
               </form>
             </div>
 
