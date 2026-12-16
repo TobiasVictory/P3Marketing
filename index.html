@@ -1051,16 +1051,49 @@
               </button>
             </div>
 
-            <!-- Descargar / Exportar Planning en PDF -->
-            <button
-              type="button"
-              onclick="exportPlanningToPdf()"
-              class="px-3.5 py-2 rounded-xl bg-[#2d2a26] hover:bg-black text-white font-gp-title text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition"
-              title="Generar vista limpia e imprimir / guardar como PDF del horizonte seleccionado"
-            >
-              <i data-lucide="file-down" class="w-3.5 h-3.5 text-[#86dd30]"></i>
-              <span id="btn-export-planning-pdf-label">Descargar PDF (12M)</span>
-            </button>
+            <!-- Descargar / Exportar Matriz o Bloques (PDF · Google Slide / Presentación · Excel) -->
+            <div class="relative inline-flex" id="roadmap-export-menu-wrap">
+              <button
+                type="button"
+                onclick="toggleRoadmapExportMenu(event)"
+                class="px-3.5 py-2 rounded-xl bg-[#2d2a26] hover:bg-black text-white font-gp-title text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition"
+                title="Descargar Matriz o Bloques en PDF, Google Slide / Presentación o Excel"
+              >
+                <i data-lucide="download" class="w-3.5 h-3.5 text-[#86dd30]"></i>
+                <span id="btn-export-planning-pdf-label">Descargar (12M)</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/70"></i>
+              </button>
+
+              <div
+                id="roadmap-export-menu"
+                class="hidden absolute right-0 top-full mt-1.5 w-64 rounded-2xl bg-white border-2 border-[#2d2a26] shadow-xl p-1.5 z-40 text-xs space-y-1"
+              >
+                <button
+                  type="button"
+                  onclick="closeRoadmapExportMenu(); exportPlanningToPdf();"
+                  class="w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-left font-bold text-[#2d2a26] flex items-center justify-between gap-2"
+                >
+                  <span class="inline-flex items-center gap-2"><i data-lucide="file-down" class="w-3.5 h-3.5 text-rose-600"></i>PDF (Matriz / Bloques)</span>
+                  <span class="text-[10px] text-slate-400">PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="closeRoadmapExportMenu(); exportPlanningToGoogleSlide();"
+                  class="w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-left font-bold text-[#2d2a26] flex items-center justify-between gap-2"
+                >
+                  <span class="inline-flex items-center gap-2"><i data-lucide="presentation" class="w-3.5 h-3.5 text-amber-600"></i>Google Slide / Presentación</span>
+                  <span class="text-[10px] text-slate-400">Slides</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="closeRoadmapExportMenu(); exportPlanningToExcel();"
+                  class="w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-left font-bold text-[#2d2a26] flex items-center justify-between gap-2"
+                >
+                  <span class="inline-flex items-center gap-2"><i data-lucide="sheet" class="w-3.5 h-3.5 text-emerald-700"></i>Excel (Matriz / Bloques)</span>
+                  <span class="text-[10px] text-slate-400">XLS / CSV</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1159,7 +1192,7 @@
             <option value="GWS">GWS</option>
             <option value="Datadog">Datadog</option>
             <option value="Oracle">Oracle</option>
-            <option value="Interno">Interno</option>
+            <option value="Interno">Otros</option>
           </select>
 
           <select id="ev-filter-kind" onchange="renderEventsTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
@@ -1699,7 +1732,7 @@
                 <option value="GWS">GWS</option>
                 <option value="Datadog">Datadog</option>
                 <option value="Oracle">Oracle</option>
-                <option value="Interno">Interno</option>
+                <option value="Interno">Otros</option>
               </select>
 
               <!-- Selector Multi-Comercial con Checkboxes -->
@@ -1976,7 +2009,7 @@
                 <option value="GWS">🔵 GWS</option>
                 <option value="Datadog">🟣 Datadog</option>
                 <option value="Oracle">🔴 Oracle</option>
-                <option value="Interno">⚪ Interno / Comms</option>
+                <option value="Interno">🟢 Otros</option>
               </select>
             </div>
 
@@ -3548,6 +3581,30 @@
     // ========================================================================
     let tempAdminUsers = [];
 
+    function copyGpnetReaderDirectLink(idx) {
+      syncTempUsersFromInputs();
+      const u = tempAdminUsers[idx];
+      if (!u) return;
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const params = new URLSearchParams();
+      params.set('lector', 'gpnet');
+      if ((u.username || '').trim()) params.set('user', (u.username || '').trim());
+      const link = `${base}?${params.toString()}#roadmap`;
+      const temp = document.createElement('textarea');
+      temp.value = link;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('Link de Lector GPNET copiado');
+      } catch (err) {
+        showToast('Link: ' + link);
+      }
+      document.body.removeChild(temp);
+    }
+
     function openUsersAdminModal() {
       if (!state.currentUser || !state.currentUser.isAdmin) {
         showToast('Solo el administrador puede gestionar usuarios y contraseñas');
@@ -3602,9 +3659,16 @@
         if (nameEl) u.fullName = nameEl.value;
         if (userEl) u.username = userEl.value;
         if (passEl) u.password = passEl.value;
-        if (roleEl) u.isAdmin = roleEl.value === 'admin';
+        if (roleEl) {
+          u.role = roleEl.value;
+          u.isAdmin = roleEl.value === 'admin';
+        } else {
+          u.role = u.isAdmin ? 'admin' : 'member';
+        }
 
-        if (u.isAdmin || (allBox && allBox.checked)) {
+        if (u.role === 'gpnet_reader') {
+          u.assignedCompanies = ['gpnet'];
+        } else if (u.isAdmin || (allBox && allBox.checked)) {
           u.assignedCompanies = ['ALL'];
         } else {
           const checkedIds = Array.from(document.querySelectorAll(`.adm-comp-item-${idx}`))
@@ -3689,6 +3753,17 @@
                 <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
                 <span>Compartir por WhatsApp</span>
               </button>
+              ${u.role === 'gpnet_reader' ? `
+                <button
+                  type="button"
+                  onclick="copyGpnetReaderDirectLink(${idx})"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#195150] border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 transition"
+                  title="Copiar link directo para Lector GPNET (Hoja de Ruta y Reporte)"
+                >
+                  <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                  <span>Copiar Link Lector</span>
+                </button>
+              ` : ''}
               ${tempAdminUsers.length > 1 ? `
                 <button
                   type="button"
@@ -3752,7 +3827,8 @@
                 id="adm-role-${idx}"
                 class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#00C5BB]"
               >
-                <option value="member" ${!u.isAdmin ? 'selected' : ''}>Equipo</option>
+                <option value="member" ${(!u.isAdmin && u.role !== 'gpnet_reader') ? 'selected' : ''}>Equipo</option>
+                <option value="gpnet_reader" ${u.role === 'gpnet_reader' ? 'selected' : ''}>Lector GPNET (Solo GPNET · Hoja de Ruta y Reporte)</option>
                 <option value="admin" ${u.isAdmin ? 'selected' : ''}>Administrador</option>
               </select>
             </div>
@@ -3833,6 +3909,10 @@
 
       for (let i = 0; i < tempAdminUsers.length; i++) {
         const u = tempAdminUsers[i];
+        u.role = u.isAdmin ? 'admin' : (u.role === 'gpnet_reader' ? 'gpnet_reader' : 'member');
+        if (u.role === 'gpnet_reader') {
+          u.assignedCompanies = ['gpnet'];
+        }
         if (!u.isAdmin && (!Array.isArray(u.assignedCompanies) || u.assignedCompanies.length === 0)) {
           showToast(`Seleccioná al menos una empresa o "Todas las empresas" para ${u.fullName}`);
           return;
@@ -4026,13 +4106,15 @@
       }
 
       errBox.classList.add('hidden');
+      const resolvedRole = matched.isAdmin ? 'admin' : (matched.role === 'gpnet_reader' ? 'gpnet_reader' : 'member');
       state.currentUser = {
         id: matched.id,
         username: matched.username,
         fullName: matched.fullName,
         initials: matched.initials,
         isAdmin: Boolean(matched.isAdmin),
-        assignedCompanies: Array.isArray(matched.assignedCompanies) ? matched.assignedCompanies : ['ALL']
+        role: resolvedRole,
+        assignedCompanies: resolvedRole === 'gpnet_reader' ? ['gpnet'] : (Array.isArray(matched.assignedCompanies) ? matched.assignedCompanies : ['ALL'])
       };
       localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.currentUser));
       passField.value = '';
@@ -4115,9 +4197,49 @@
       refreshIcons();
     }
 
+    function isGpnetReader() {
+      return Boolean(state.currentUser && !state.currentUser.isAdmin && state.currentUser.role === 'gpnet_reader');
+    }
+
+    function applyReaderModeRestrictions() {
+      const reader = isGpnetReader();
+      // Botón "Punto3" para volver al selector de empresas: oculto para Lector GPNET para que no vea nada de Punto3
+      const backP3Btn = document.querySelector('#stage-gpnet header button[onclick="showPortalStage()"]');
+      if (backP3Btn) {
+        backP3Btn.classList.toggle('!hidden', reader);
+      }
+      // Botón "Crear Evento / Campaña" en header: oculto para Lector GPNET
+      const createActBtn = document.querySelector('#stage-gpnet header button[onclick="openActivityModal()"]');
+      if (createActBtn) {
+        createActBtn.classList.toggle('!hidden', reader);
+      }
+      // Pestañas permitidas para Lector GPNET: solo 'roadmap' (Hoja de Ruta) y 'stats' (Reporte)
+      document.querySelectorAll('#stage-gpnet nav .gp-tab-btn').forEach(btn => {
+        const tName = btn.getAttribute('data-tab');
+        if (reader) {
+          const allowed = (tName === 'roadmap' || tName === 'stats');
+          btn.classList.toggle('!hidden', !allowed);
+        } else {
+          btn.classList.remove('!hidden');
+        }
+      });
+      // Botón "+ Agregar en Otros" y acciones de edición/creación para Lector GPNET
+      const addOtroBtn = document.querySelector('#roadmap-otros-section button[onclick="openOtroModal()"]');
+      if (addOtroBtn) {
+        addOtroBtn.classList.toggle('!hidden', reader);
+      }
+      if (reader && state.activeGpnetTab && state.activeGpnetTab !== 'roadmap' && state.activeGpnetTab !== 'stats') {
+        switchGpnetTab('roadmap');
+      }
+    }
+
     function showPortalStage() {
       if (!state.currentUser) {
         showLoginStage();
+        return;
+      }
+      if (isGpnetReader()) {
+        enterClient('gpnet');
         return;
       }
       toggleShareMode(false);
@@ -4374,8 +4496,17 @@
       if (stYr) stYr.value = String(state.selectedYear || 2026);
       initMonthSelector();
       renderAllGPNET();
+      applyReaderModeRestrictions();
+      if (isGpnetReader() && state.activeGpnetTab !== 'roadmap' && state.activeGpnetTab !== 'stats') {
+        switchGpnetTab('roadmap');
+      }
       refreshIcons();
-      runWorkspaceEntryReminders();
+      if (!isGpnetReader()) {
+        runWorkspaceEntryReminders();
+      } else {
+        const remBanner = document.getElementById('workspace-reminders-banner');
+        if (remBanner) remBanner.classList.add('hidden');
+      }
     }
 
     // ========================================================================
@@ -5210,6 +5341,9 @@
           return 'partner-datadog';
         case 'Oracle':
           return 'partner-oracle';
+        case 'Interno':
+        case 'Otros':
+          return 'partner-gpnet-cross';
         default:
           return 'partner-interno';
       }
@@ -5222,6 +5356,8 @@
         case 'GWS': return '#2563eb';
         case 'Datadog': return '#9333ea';
         case 'Oracle': return '#ef4444';
+        case 'Interno':
+        case 'Otros': return '#16a34a';
         default: return '#64748b';
       }
     }
@@ -5760,7 +5896,7 @@
       { code: 'GD', label: 'GD · Generación de Demanda' },
       { code: 'POS', label: 'POS · Posicionamiento' },
       { code: 'RELAC', label: 'RELAC · Relacionamiento' },
-      { code: 'OTRO', label: 'OTRO · Otro' }
+      { code: 'OTRO', label: 'OTRO · Otros' }
     ];
 
     function toggleRoadmapPartnerDropdown(ev) {
@@ -5972,7 +6108,7 @@
                           const axesTxt = getActivityAxesList(a).join(' + ');
                           return `
                           <div
-                            onclick="openActivityModal('${escapeHtml(a.id)}')"
+                            onclick="if(isGpnetReader()){openActivityInfoModal('${escapeHtml(a.id)}');}else{openActivityModal('${escapeHtml(a.id)}');}"
                             class="cursor-pointer p-3 rounded-2xl border ${getPartnerBadgeClasses(a.partner)} hover:shadow-md transition"
                           >
                             <div class="flex items-center justify-between gap-1 text-[10px] font-bold mb-1">
@@ -5990,13 +6126,14 @@
                       </div>
                     </div>
 
+                    ${isGpnetReader() ? '' : `
                     <button
                       type="button"
                       onclick="openActivityModal(null, '${state.selectedYear || 2026}-${String(mIdx + 1).padStart(2, '0')}-15')"
                       class="mt-3 w-full py-1.5 rounded-xl border border-dashed border-slate-300 hover:border-[#86dd30] hover:bg-[#86dd30]/10 text-[11px] font-semibold text-slate-500 hover:text-[#2d2a26] transition"
                     >
                       + Agregar en ${MONTHS_ES[mIdx]}
-                    </button>
+                    </button>`}
                   </div>
                 `;
               }).join('')}
@@ -6010,7 +6147,7 @@
           const axesTxt = getActivityAxesList(a).join(' + ');
           return `
             <div
-              onclick="openActivityModal('${escapeHtml(a.id)}')"
+              onclick="if(isGpnetReader()){openActivityInfoModal('${escapeHtml(a.id)}');}else{openActivityModal('${escapeHtml(a.id)}');}"
               class="cursor-pointer p-2.5 rounded-xl border text-xs ${getPartnerBadgeClasses(a.partner)} ${isBoth ? 'shadow-xs' : ''} hover:shadow-md transition"
             >
               <div class="flex items-center justify-between gap-1 text-[10px] font-bold opacity-85 mb-0.5">
@@ -6098,8 +6235,125 @@
         case 'GWS': return 'background:#eff6ff; border-color:#bfdbfe; border-left:5px solid #2563eb; color:#1e293b;';
         case 'Datadog': return 'background:#faf5ff; border-color:#e9d5ff; border-left:5px solid #9333ea; color:#1e293b;';
         case 'Oracle': return 'background:#fef2f2; border-color:#fecaca; border-left:5px solid #ef4444; color:#1e293b;';
+        case 'Interno':
+        case 'Otros': return 'background:#f0fdf4; border-color:#bbf7d0; border-left:5px solid #16a34a; color:#1e293b;';
         default: return 'background:#f8fafc; border-color:#cbd5e1; border-left:5px solid #64748b; color:#1e293b;';
       }
+    }
+
+    function toggleRoadmapExportMenu(ev) {
+      if (ev) ev.stopPropagation();
+      const menu = document.getElementById('roadmap-export-menu');
+      if (!menu) return;
+      menu.classList.toggle('hidden');
+      refreshIcons();
+    }
+
+    function closeRoadmapExportMenu() {
+      const menu = document.getElementById('roadmap-export-menu');
+      if (menu) menu.classList.add('hidden');
+    }
+
+    function exportPlanningToGoogleSlide() {
+      const company = state.companies.find(c => c.id === state.activeCompanyId) || DEFAULT_COMPANIES[0];
+      const list = getFilteredRoadmapActivities();
+      const visibleMonths = getActiveHorizonMonths();
+      const filteredInHorizon = list.filter(a => visibleMonths.includes(getMonthFromDate(a.date)));
+      const modeLabel = state.roadmapMode === 'matrix' ? 'Matriz' : 'Bloques';
+      const titleText = `${company.name} · ${getHorizonSummaryTitle()} (${modeLabel})`;
+
+      const slideChunks = [];
+      for (let i = 0; i < visibleMonths.length; i += 3) {
+        slideChunks.push(visibleMonths.slice(i, i + 3));
+      }
+
+      const slidesHtml = slideChunks.map((chunk, idx) => {
+        const mRange = chunk.map(m => MONTHS_ES[m]).join(' · ');
+        return `
+          <section style="page-break-after:always; min-height:540px; background:#ffffff; border:3px solid #2d2a26; border-radius:20px; padding:24px; margin-bottom:20px; font-family:'Poppins',sans-serif;">
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#2d2a26; color:#fff; padding:14px 18px; border-radius:14px; margin-bottom:16px;">
+              <div>
+                <div style="font-size:10px; font-weight:800; color:#86dd30; letter-spacing:0.08em;">GOOGLE SLIDE / PRESENTACIÓN · ${escapeHtml(modeLabel.toUpperCase())}</div>
+                <div style="font-size:16px; font-weight:800;">${escapeHtml(titleText)} — ${escapeHtml(mRange)}</div>
+              </div>
+              <div style="font-size:11px; font-weight:700; color:#86dd30;">Slide ${idx + 1} / ${slideChunks.length}</div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(${chunk.length}, minmax(0, 1fr)); gap:12px;">
+              ${chunk.map(mIdx => {
+                const mActs = filteredInHorizon.filter(a => getMonthFromDate(a.date) === mIdx);
+                return `
+                  <div style="border:1px solid #cbd5e1; border-radius:14px; padding:12px; background:#f8fafc;">
+                    <div style="font-weight:800; font-size:13px; color:#2d2a26; border-bottom:2px solid #86dd30; padding-bottom:4px; margin-bottom:10px;">${MONTHS_ES[mIdx]} (${mActs.length})</div>
+                    ${mActs.length === 0
+                      ? `<div style="font-size:11px; color:#94a3b8; font-style:italic;">Sin actividades</div>`
+                      : mActs.map(a => `
+                        <div style="${getPartnerPdfCardStyle(a.partner)} border-radius:8px; padding:8px; margin-bottom:8px; border-width:1px; border-style:solid;">
+                          <div style="font-size:9px; font-weight:800; color:#475569;">${escapeHtml(getCountryCodeLabel(a.country))} · ${escapeHtml(normalizeSolutionName(a.partner))} · ${formatShortDate(a.date)}</div>
+                          <div style="font-size:11px; font-weight:800; color:#0f172a; margin-top:2px;">${escapeHtml(a.title)}</div>
+                        </div>
+                      `).join('')
+                    }
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      const htmlDoc = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8" /><title>${escapeHtml(titleText)}</title></head><body style="background:#e2e8f0; padding:20px;">${slidesHtml}</body></html>`;
+      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hoja_de_ruta_${modeLabel.toLowerCase()}_${state.selectedYear || 2027}_slides.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Presentación / Google Slide descargada (' + modeLabel + ')');
+    }
+
+    function exportPlanningToExcel() {
+      const company = state.companies.find(c => c.id === state.activeCompanyId) || DEFAULT_COMPANIES[0];
+      const list = getFilteredRoadmapActivities();
+      const visibleMonths = getActiveHorizonMonths();
+      const filteredInHorizon = list.filter(a => visibleMonths.includes(getMonthFromDate(a.date)));
+      const modeLabel = state.roadmapMode === 'matrix' ? 'Matriz' : 'Bloques';
+
+      const escCell = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      let tableHtml = '';
+
+      if (state.roadmapMode === 'matrix') {
+        const regions = [
+          { code: 'AMBOS', label: 'Cross Chile y México' },
+          { code: 'CH', label: 'Chile' },
+          { code: 'MX', label: 'México' }
+        ];
+        tableHtml = `<table border="1"><thead><tr><th>Región</th>${visibleMonths.map(m => `<th>${escCell(MONTHS_ES[m])}</th>`).join('')}</tr></thead><tbody>` +
+          regions.map(r => `<tr><td><strong>${escCell(r.label)}</strong></td>${visibleMonths.map(mIdx => {
+            const cellActs = filteredInHorizon.filter(a => getMonthFromDate(a.date) === mIdx && !['INTERNO', 'OTRO'].includes(normalizeAxisCode(a.axis)) && a.country === r.code);
+            const txt = cellActs.map(a => `${a.title} (${normalizeSolutionName(a.partner)} · ${formatShortDate(a.date)})`).join(' | ');
+            return `<td>${escCell(txt)}</td>`;
+          }).join('')}</tr>`).join('') +
+          `</tbody></table>`;
+      } else {
+        tableHtml = `<table border="1"><thead><tr><th>Mes</th><th>Fecha</th><th>Región</th><th>Solución</th><th>Eje</th><th>Actividad</th><th>Estado</th></tr></thead><tbody>` +
+          filteredInHorizon.map(a => `<tr><td>${escCell(MONTHS_ES[getMonthFromDate(a.date)])}</td><td>${escCell(formatShortDate(a.date))}</td><td>${escCell(getCountryCodeLabel(a.country))}</td><td>${escCell(normalizeSolutionName(a.partner))}</td><td>${escCell(getActivityAxesList(a).join(' + '))}</td><td>${escCell(a.title)}</td><td>${escCell(a.status)}</td></tr>`).join('') +
+          `</tbody></table>`;
+      }
+
+      const xlsDoc = `<html><head><meta charset="UTF-8" /></head><body><h3>${escCell(company.name)} — ${escCell(getHorizonSummaryTitle())} (${escCell(modeLabel)})</h3>${tableHtml}</body></html>`;
+      const blob = new Blob([xlsDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `hoja_de_ruta_${modeLabel.toLowerCase()}_${state.selectedYear || 2027}.xls`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Excel de Hoja de Ruta (' + modeLabel + ') descargado');
     }
 
     function exportPlanningToPdf() {
@@ -6539,7 +6793,7 @@ function jumpToCalendarMonth(monthIdx) {
                 </button>
                 <button
                   type="button"
-                  onclick="openActivityModal('${escapeHtml(a.id)}')"
+                  onclick="if(isGpnetReader()){openActivityInfoModal('${escapeHtml(a.id)}');}else{openActivityModal('${escapeHtml(a.id)}');}"
                   class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#86dd30] text-[#2d2a26] text-xs font-bold transition"
                 >
                   Editar
@@ -7609,7 +7863,7 @@ function jumpToCalendarMonth(monthIdx) {
         state.tasks.unshift({
           id: 'tsk-otro-' + otroItem.id,
           linkedSourceId: otroItem.id,
-          linkedSourceKind: 'Otro',
+          linkedSourceKind: 'Otros',
           title: otroItem.title,
           owners: ['Todos'],
           owner: 'Todos',
@@ -8027,7 +8281,7 @@ function jumpToCalendarMonth(monthIdx) {
         `<option value="${escapeHtml(a.title)}">[${a.kind || 'Actividad'} · ${formatShortDate(a.date)}] ${escapeHtml(a.title)}</option>`
       );
       const otroOpts = (state.otros || []).map(o =>
-        `<option value="${escapeHtml(o.title)}">[Otro] ${escapeHtml(o.title)}</option>`
+        `<option value="${escapeHtml(o.title)}">[Otros] ${escapeHtml(o.title)}</option>`
       );
       const all = [...actOpts, ...otroOpts];
       sel.innerHTML = all.length
@@ -9210,7 +9464,7 @@ function jumpToCalendarMonth(monthIdx) {
         POS: { label: 'Posicionamiento', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 },
         RELAC: { label: 'Relacionamiento', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 },
         INTERNO: { label: 'Interno', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 },
-        OTRO: { label: 'Otro', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 }
+        OTRO: { label: 'Otros', done: 0, planned: 0, leads: 0, prospectos: 0, cost: 0 }
       };
 
       // EVENTOS: Todos los eventos (GD + RELAC + POS...) suman asistencia e inversión general,
@@ -9387,7 +9641,7 @@ function jumpToCalendarMonth(monthIdx) {
 
       // Compatibilidad legado TRANSV/COMMS
       byAxis.TRANSV = {
-        label: 'Interno / Otro',
+        label: 'Otros',
         done: byAxis.INTERNO.done + byAxis.OTRO.done,
         planned: byAxis.INTERNO.planned + byAxis.OTRO.planned,
         leads: 0,
@@ -9458,10 +9712,10 @@ function jumpToCalendarMonth(monthIdx) {
         heading = 'Desglose · Relacionamiento';
       } else if (filterKey === 'INTERNO') {
         subset = list.filter(a => normalizeAxisCode(a.axis) === 'INTERNO');
-        heading = 'Desglose · Interno';
+        heading = 'Desglose · Otros';
       } else if (filterKey === 'OTRO') {
         subset = list.filter(a => normalizeAxisCode(a.axis) === 'OTRO');
-        heading = 'Desglose · Otro';
+        heading = 'Desglose · Otros';
       } else if (filterKey === 'EVENTOS') {
         subset = list.filter(a => (a.kind || 'Evento') === 'Evento');
         heading = 'Desglose · Todos los Eventos (GD, Relacionamiento y Posicionamiento)';
@@ -9748,35 +10002,14 @@ function jumpToCalendarMonth(monthIdx) {
       const otroTotalPlanned = (met.byAxis.OTRO?.planned || 0) + (met.byAxis.INTERNO?.planned || 0);
       const otroTotalDone = (met.byAxis.OTRO?.done || 0) + (met.byAxis.INTERNO?.done || 0);
 
-      // 1. Tarjetas por Eje: cantidad arriba, completados abajo; Interno + Otro unificados en "Otro"
+      // 1. Resumen de Ejecución por Eje (Todo sobre Ejecutadas / Listo): número de ejecutadas arriba y "ejecutadas/total" abajo
       const executedActsList = list.filter(a => a.status === 'Listo');
       const execBox = document.getElementById('report-executed-summary-box');
       if (execBox) {
-        const exCross = executedActsList.filter(a => a.country === 'AMBOS').length;
-        const exCh = executedActsList.filter(a => a.country === 'CH').length;
-        const exMx = executedActsList.filter(a => a.country === 'MX').length;
         execBox.innerHTML = `
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-gp-title font-extrabold text-[#2d2a26]">Ejecutadas (${executedActsList.length})</span>
-            <span class="text-[10px] text-slate-400">Actividades en estado Listo</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
-            <div class="p-3 rounded-xl bg-[#2d2a26] text-white flex items-center justify-between">
-              <span class="font-bold text-[#86dd30]">Total actividades</span>
-              <strong class="text-sm font-extrabold">${executedActsList.length}</strong>
-            </div>
-            <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
-              <span class="font-bold text-slate-600">Cross Chile y México</span>
-              <strong class="text-sm font-extrabold text-[#2d2a26]">${exCross}</strong>
-            </div>
-            <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
-              <span class="font-bold text-slate-600">Chile</span>
-              <strong class="text-sm font-extrabold text-[#2d2a26]">${exCh}</strong>
-            </div>
-            <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
-              <span class="font-bold text-slate-600">México</span>
-              <strong class="text-sm font-extrabold text-[#2d2a26]">${exMx}</strong>
-            </div>
+            <span class="text-[10px] text-slate-400">Detalle de actividades ejecutadas (Listo)</span>
           </div>
           ${executedActsList.length === 0
             ? `<p class="text-xs text-slate-400 italic">Sin actividades ejecutadas en el período seleccionado.</p>`
@@ -9792,11 +10025,11 @@ function jumpToCalendarMonth(monthIdx) {
         `;
       }
       const axisCards = [
-        { key: 'ALL', title: 'Total', count: met.byAxis.ALL.planned, done: met.byAxis.ALL.done, dark: true },
-        { key: 'GD', title: 'GD · Demanda', count: met.byAxis.GD.planned, done: met.byAxis.GD.done },
-        { key: 'POS', title: 'Posicionamiento', count: met.byAxis.POS.planned, done: met.byAxis.POS.done },
-        { key: 'RELAC', title: 'Relacionamiento', count: met.byAxis.RELAC.planned, done: met.byAxis.RELAC.done },
-        { key: 'OTRO', title: 'Otro', count: otroTotalPlanned, done: otroTotalDone }
+        { key: 'ALL', title: 'Total Ejecutadas', execNum: met.byAxis.ALL.done, ratioStr: `${met.byAxis.ALL.done}/${met.byAxis.ALL.planned}`, dark: true },
+        { key: 'GD', title: 'GD · Demanda', execNum: met.byAxis.GD.done, ratioStr: `${met.byAxis.GD.done}/${met.byAxis.GD.planned}` },
+        { key: 'POS', title: 'Posicionamiento', execNum: met.byAxis.POS.done, ratioStr: `${met.byAxis.POS.done}/${met.byAxis.POS.planned}` },
+        { key: 'RELAC', title: 'Relacionamiento', execNum: met.byAxis.RELAC.done, ratioStr: `${met.byAxis.RELAC.done}/${met.byAxis.RELAC.planned}` },
+        { key: 'OTRO', title: 'Otros', execNum: otroTotalDone, ratioStr: `${otroTotalDone}/${otroTotalPlanned}` }
       ];
 
       axisWrap.innerHTML = axisCards.map(c => `
@@ -9813,8 +10046,8 @@ function jumpToCalendarMonth(monthIdx) {
             <span class="text-[10px] font-gp-title font-bold truncate ${c.dark ? 'text-[#86dd30]' : 'text-slate-500'}">${c.title}</span>
             <i data-lucide="chevron-down-circle" class="w-3.5 h-3.5 shrink-0 ${c.dark ? 'text-[#86dd30]' : 'text-slate-400'}"></i>
           </div>
-          <p class="text-2xl font-gp-title font-extrabold mt-1">${c.count}</p>
-          <p class="text-[11px] mt-1 ${c.dark ? 'text-white/75' : 'text-slate-600 font-semibold'}">${c.done}/${c.count} completos</p>
+          <p class="text-2xl font-gp-title font-extrabold mt-1">${c.execNum}</p>
+          <p class="text-[11px] mt-1 ${c.dark ? 'text-white/75' : 'text-slate-600 font-semibold'}">${c.ratioStr}</p>
         </button>
       `).join('');
 
@@ -9947,11 +10180,11 @@ function jumpToCalendarMonth(monthIdx) {
         { label: 'Eventos Presenciales', color: '#16a34a', count: 0 },
         { label: 'Webinars / Eventos Online', color: '#2563eb', count: 0 },
         { label: 'Campañas Digitales & Outbound', color: '#9333ea', count: 0 },
-        { label: 'Otro', color: '#eab308', count: 0 }
+        { label: 'Otros', color: '#eab308', count: 0 }
       ];
       list.forEach(a => {
         const cat = classifyActivityDisplayType(a);
-        const mappedCat = cat === 'Acciones Internas / Relac.' ? 'Otro' : cat;
+        const mappedCat = cat === 'Acciones Internas / Relac.' ? 'Otros' : cat;
         const target = typeSlicesDef.find(s => s.label === mappedCat) || typeSlicesDef[3];
         target.count++;
       });
@@ -11365,6 +11598,47 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
       const fEditTask = document.getElementById('form-edit-task');
       if (fEditTask) fEditTask.addEventListener('submit', handleEditTaskSubmit);
 
+      // Soporte de enlace directo para Lector GPNET (?lector=gpnet&user=...&pass=... o #lector-gpnet)
+      try {
+        const searchParams = new URLSearchParams(window.location.search || '');
+        const hashStr = window.location.hash || '';
+        const wantsReader = searchParams.get('lector') === 'gpnet' || hashStr.includes('lector-gpnet');
+        if (wantsReader) {
+          const qUser = (searchParams.get('user') || '').trim();
+          const qPass = (searchParams.get('pass') || '').trim();
+          const usersNow = getUsers();
+          let readerUser = null;
+          if (qUser) {
+            readerUser = usersNow.find(u =>
+              u.username.toLowerCase() === qUser.toLowerCase() ||
+              u.fullName.toLowerCase() === qUser.toLowerCase()
+            );
+          }
+          if (!readerUser) {
+            readerUser = usersNow.find(u => !u.isAdmin && u.role === 'gpnet_reader');
+          }
+          if (readerUser && (!qPass || readerUser.password === qPass)) {
+            state.currentUser = {
+              id: readerUser.id,
+              username: readerUser.username,
+              fullName: readerUser.fullName,
+              initials: readerUser.initials,
+              isAdmin: false,
+              role: 'gpnet_reader',
+              assignedCompanies: ['gpnet']
+            };
+            localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.currentUser));
+            enterClient('gpnet');
+            if (hashStr.includes('stats') || searchParams.get('vista') === 'reporte') {
+              switchGpnetTab('stats');
+            } else {
+              switchGpnetTab('roadmap');
+            }
+            return;
+          }
+        }
+      } catch (e) {}
+
       // Restaurar sesión activa si existe
       try {
         const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
@@ -11372,14 +11646,16 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
           const parsed = JSON.parse(savedSession);
           if (parsed && parsed.username && parsed.fullName) {
             const latest = getUsers().find(u => u.id === parsed.id || u.username === parsed.username);
+            const resRole = latest ? (latest.isAdmin ? 'admin' : (latest.role === 'gpnet_reader' ? 'gpnet_reader' : 'member')) : (parsed.role || 'member');
             state.currentUser = latest ? {
               id: latest.id,
               username: latest.username,
               fullName: latest.fullName,
               initials: latest.initials,
               isAdmin: Boolean(latest.isAdmin),
-              assignedCompanies: Array.isArray(latest.assignedCompanies) ? latest.assignedCompanies : ['ALL']
-            } : parsed;
+              role: resRole,
+              assignedCompanies: resRole === 'gpnet_reader' ? ['gpnet'] : (Array.isArray(latest.assignedCompanies) ? latest.assignedCompanies : ['ALL'])
+            } : Object.assign({}, parsed, { role: resRole, assignedCompanies: resRole === 'gpnet_reader' ? ['gpnet'] : (parsed.assignedCompanies || ['ALL']) });
             showPortalStage();
             return;
           }
