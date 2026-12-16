@@ -1201,6 +1201,15 @@
            TAB 3: CALENDARIO MENSUAL COMPARTIBLE
            ==================================================================== -->
       <div id="tab-calendar" class="gp-tab-panel hidden space-y-4">
+        <!-- Actividades del Mes Seleccionado arriba del Calendario (no se incluye en la descarga del calendario) -->
+        <div id="calendar-month-activities-top" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5 hide-on-share">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="cal-top-activities-title" class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Actividades del Mes</h3>
+            <span id="cal-top-activities-count" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[11px] font-bold text-slate-600">0</span>
+          </div>
+          <div id="cal-top-activities-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
         <!-- Barra de Herramientas del Calendario (Oculta en Modo Compartir) -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 hide-on-share">
           <div class="flex flex-wrap items-center gap-2">
@@ -5070,15 +5079,18 @@
       const kpiBar = document.getElementById('gpnet-kpi-bar');
       const tasksOnlyBar = document.getElementById('tasks-only-total-bar');
       const tasksHeroTotal = document.getElementById('tasks-hero-total');
+      const showFourCards = (tabName === 'roadmap' || tabName === 'stats');
+      if (kpiBar) {
+        kpiBar.classList.toggle('!hidden', !showFourCards);
+      }
+
       if (tabName === 'tasks') {
-        if (kpiBar) kpiBar.classList.add('!hidden');
         if (tasksOnlyBar) tasksOnlyBar.classList.remove('hidden');
         if (tasksHeroTotal) {
           const totPend = state.tasks.filter(t => t.status !== 'Listo' && isEventAutoTaskVisibleNow(t)).length;
           tasksHeroTotal.textContent = String(totPend);
         }
       } else {
-        if (kpiBar) kpiBar.classList.remove('!hidden');
         if (tasksOnlyBar) tasksOnlyBar.classList.add('hidden');
       }
 
@@ -6985,20 +6997,45 @@ function jumpToCalendarMonth(monthIdx) {
       const year = state.calendarYear || state.selectedYear || 2026;
       const month = state.calendarMonth;
 
-      const yearActs = state.activities.filter(a => getYearFromDate(a.date) === year);
-      const bothYearCount = yearActs.filter(a => a.country === 'AMBOS').length;
-      const chOnlyYearCount = yearActs.filter(a => a.country === 'CH').length;
-      const mxOnlyYearCount = yearActs.filter(a => a.country === 'MX').length;
-      const chYearCount = chOnlyYearCount + bothYearCount;
-      const mxYearCount = mxOnlyYearCount + bothYearCount;
+      const monthActs = state.activities.filter(a => getYearFromDate(a.date) === year && getMonthFromDate(a.date) === month);
+      const bothMonthCount = monthActs.filter(a => a.country === 'AMBOS').length;
+      const chOnlyMonthCount = monthActs.filter(a => a.country === 'CH').length;
+      const mxOnlyMonthCount = monthActs.filter(a => a.country === 'MX').length;
+      const totalMonthCount = monthActs.length;
+      const sumMonthThree = chOnlyMonthCount + mxOnlyMonthCount + bothMonthCount;
+
+      const topTitleEl = document.getElementById('cal-top-activities-title');
+      const topCountEl = document.getElementById('cal-top-activities-count');
+      const topListEl = document.getElementById('cal-top-activities-list');
+      const visibleMonthActs = monthActs
+        .filter(a => matchesCountryFilter(a.country, state.calendarCountry))
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      if (topTitleEl) topTitleEl.textContent = `Actividades de ${MONTHS_ES[month]} ${year}`;
+      if (topCountEl) topCountEl.textContent = `${visibleMonthActs.length}`;
+      if (topListEl) {
+        if (visibleMonthActs.length === 0) {
+          topListEl.innerHTML = `<span class="text-xs text-slate-400 italic">No hay actividades cargadas en ${MONTHS_ES[month]} ${year}.</span>`;
+        } else {
+          topListEl.innerHTML = visibleMonthActs.map(a => `
+            <button
+              type="button"
+              onclick="openActivityModal('${escapeHtml(a.id)}')"
+              class="px-3 py-1.5 rounded-xl border text-xs font-bold text-left ${getPartnerBadgeClasses(a.partner)} hover:shadow-xs transition inline-flex items-center gap-1.5"
+            >
+              <span>${formatShortDate(a.date)}</span>
+              <span>·</span>
+              <span>${a.country === 'CH' ? 'CL' : a.country === 'MX' ? 'MX' : 'CL+MX'}</span>
+              <span>·</span>
+              <span>${escapeHtml(a.title)}</span>
+            </button>
+          `).join('');
+        }
+      }
 
       if (titleEl) titleEl.textContent = `${MONTHS_ES[month].toUpperCase()} ${year}`;
       if (regionEl) {
-        regionEl.textContent = state.calendarCountry === 'CH'
-          ? `Chile (CH): ${chYearCount} (Solo CH: ${chOnlyYearCount} · CL+MX: ${bothYearCount}) · Total ${year}: ${yearActs.length}`
-          : state.calendarCountry === 'MX'
-          ? `México (MX): ${mxYearCount} (Solo MX: ${mxOnlyYearCount} · CL+MX: ${bothYearCount}) · Total ${year}: ${yearActs.length}`
-          : `Total ${year}: ${yearActs.length} (CL+MX: ${bothYearCount}) · CH: ${chYearCount} · MX: ${mxYearCount}`;
+        regionEl.textContent = `${MONTHS_ES[month]}: ${totalMonthCount} (Solo CH: ${chOnlyMonthCount} · Solo MX: ${mxOnlyMonthCount} · Conjunto: ${bothMonthCount})`;
       }
 
       // Calcular primer día de la semana (Lunes = 0 ... Domingo = 6)
