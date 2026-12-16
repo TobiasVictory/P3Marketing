@@ -852,11 +852,18 @@
       <div id="gpnet-kpi-bar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6 hide-on-share">
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
           <div>
-            <p id="kpi-total-label" class="text-[11px] font-gp-title font-bold text-slate-400">Total Actividades 2027</p>
+            <p id="kpi-total-label" class="text-[11px] font-gp-title font-bold text-slate-400">Total actividades</p>
             <p id="kpi-total" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-[#86dd30]/20 text-[#2d2a26] flex items-center justify-center shrink-0">
             <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-gp-title font-bold text-slate-400">Ambos países</p>
+            <p id="kpi-joint" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
           </div>
         </div>
 
@@ -871,13 +878,6 @@
           <div>
             <p class="text-[11px] font-gp-title font-bold text-slate-400">México</p>
             <p id="kpi-mx" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
-          <div>
-            <p class="text-[11px] font-gp-title font-bold text-slate-400">Ambos países</p>
-            <p id="kpi-joint" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
           </div>
         </div>
       </div>
@@ -919,30 +919,44 @@
 
             <!-- Filtro País -->
             <select id="filter-country" onchange="renderRoadmap()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 font-medium outline-none focus:border-[#86dd30]">
-              <option value="ALL">🌎 País: Chile &amp; México</option>
-              <option value="CH">🇨🇱 Solo Chile (CH)</option>
-              <option value="MX">🇲🇽 Solo México (MX)</option>
+              <option value="ALL">País: Chile &amp; México</option>
+              <option value="CH">Chile</option>
+              <option value="MX">México</option>
             </select>
 
-            <!-- Filtro Partner -->
-            <select id="filter-partner" onchange="renderRoadmap()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 font-medium outline-none focus:border-[#86dd30]">
-              <option value="ALL">🤝 Todas las Soluciones</option>
-              <option value="GPNET Cross">GPNET Cross</option>
-              <option value="GCP">GCP</option>
-              <option value="GWS">GWS</option>
-              <option value="Datadog">Datadog</option>
-              <option value="Oracle">Oracle</option>
-              <option value="Interno">Interno / Comms</option>
-            </select>
+            <!-- Filtro Multi-Solución -->
+            <div class="relative" id="roadmap-partner-multi-wrap">
+              <button
+                type="button"
+                id="btn-roadmap-partner-multi"
+                onclick="toggleRoadmapPartnerDropdown(event)"
+                class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 hover:border-[#86dd30] font-medium inline-flex items-center gap-1.5 transition"
+              >
+                <span id="roadmap-partner-btn-label">Soluciones: Todas</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500"></i>
+              </button>
+              <div
+                id="roadmap-partner-dropdown"
+                class="hidden absolute left-0 mt-1.5 w-60 rounded-2xl bg-white border-2 border-slate-200 shadow-xl p-2.5 z-40 space-y-1 text-xs"
+              ></div>
+            </div>
 
-            <!-- Filtro Eje -->
-            <select id="filter-axis" onchange="renderRoadmap()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 font-medium outline-none focus:border-[#86dd30]">
-              <option value="ALL">📌 Todos los Ejes</option>
-              <option value="GD">GD · Generación de Demanda</option>
-              <option value="POS">POS · Posicionamiento</option>
-              <option value="RELAC">RELAC · Relacionamiento</option>
-              <option value="OTRO">OTRO · Otro</option>
-            </select>
+            <!-- Filtro Multi-Eje -->
+            <div class="relative" id="roadmap-axis-multi-wrap">
+              <button
+                type="button"
+                id="btn-roadmap-axis-multi"
+                onclick="toggleRoadmapAxisDropdown(event)"
+                class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 hover:border-[#86dd30] font-medium inline-flex items-center gap-1.5 transition"
+              >
+                <span id="roadmap-axis-btn-label">Ejes: Todos</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500"></i>
+              </button>
+              <div
+                id="roadmap-axis-dropdown"
+                class="hidden absolute left-0 mt-1.5 w-64 rounded-2xl bg-white border-2 border-slate-200 shadow-xl p-2.5 z-40 space-y-1 text-xs"
+              ></div>
+            </div>
 
             <!-- Buscador -->
             <div class="relative">
@@ -1068,8 +1082,8 @@
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-extrabold border partner-oracle shadow-2xs">
             Oracle
           </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-bold border partner-interno">
-            Interno / Comms
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-extrabold border partner-gpnet-cross shadow-2xs">
+            Otros
           </span>
         </div>
 
@@ -1352,13 +1366,23 @@
           <form id="form-new-task" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
               <div class="lg:col-span-6">
-                <label class="block text-[11px] font-gp-title font-bold text-slate-600 mb-1">Actividad / Campaña / Evento Relacionado *</label>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-[11px] font-gp-title font-bold text-slate-600">Actividad Relacionada <span class="text-slate-400 font-normal">(Opcional)</span></label>
+                  <button type="button" onclick="toggleManualTaskTitleInput()" id="btn-toggle-manual-task-title" class="text-[11px] font-bold text-[#5ea31d] hover:underline">
+                    + Pendiente sin actividad
+                  </button>
+                </div>
                 <select
                   id="task-title"
                   onchange="onTaskLinkedActivityChange(this.value)"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-white text-[#2d2a26] outline-none focus:border-[#86dd30]"
-                  required
                 ></select>
+                <input
+                  id="task-manual-title"
+                  type="text"
+                  placeholder="Escribí el título del pendiente libre..."
+                  class="hidden mt-2 w-full px-3.5 py-2.5 rounded-xl border border-[#86dd30] text-sm font-bold bg-white text-[#2d2a26] outline-none"
+                />
               </div>
 
               <div class="lg:col-span-2">
@@ -1765,6 +1789,43 @@
             </div>
             <div id="report-axis-summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
 
+            <!-- Ejecutadas (Listo): Total ejecutadas | Cross Chile y México | Chile | México -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-gp-title font-extrabold text-[#2d2a26]">Ejecutadas (${executedActsList.length})</span>
+                <span class="text-[10px] text-slate-400">Actividades en estado Listo</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+                <div class="p-3 rounded-xl bg-[#2d2a26] text-white flex items-center justify-between">
+                  <span class="font-bold text-[#86dd30]">Total ejecutadas</span>
+                  <strong class="text-sm font-extrabold">${executedActsList.length}</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
+                  <span class="font-bold text-slate-600">Cross Chile y México</span>
+                  <strong class="text-sm font-extrabold text-[#2d2a26]">${executedActsList.filter(a => a.country === 'AMBOS').length}</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
+                  <span class="font-bold text-slate-600">Chile</span>
+                  <strong class="text-sm font-extrabold text-[#2d2a26]">${executedActsList.filter(a => a.country === 'CH').length}</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
+                  <span class="font-bold text-slate-600">México</span>
+                  <strong class="text-sm font-extrabold text-[#2d2a26]">${executedActsList.filter(a => a.country === 'MX').length}</strong>
+                </div>
+              </div>
+              ${executedActsList.length === 0
+                ? `<p class="text-xs text-slate-400 italic">Sin actividades ejecutadas en el período seleccionado.</p>`
+                : `<div class="divide-y divide-slate-200/80 bg-white rounded-xl border border-slate-200 px-3">
+                    ${executedActsList.map(ex => `
+                      <div class="py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-bold text-[#2d2a26]">${escapeHtml(ex.title)}</span>
+                        <span class="text-[11px] text-slate-500">${escapeHtml(getCountryCodeLabel(ex.country))} · ${escapeHtml(normalizeSolutionName(ex.partner))} · ${formatShortDate(ex.date)}</span>
+                      </div>
+                    `).join('')}
+                  </div>`
+              }
+            </div>
+
             <!-- Panel Desplegable Drilldown -->
             <div id="report-drilldown-panel" class="hidden rounded-2xl bg-slate-50 border-2 border-[#2d2a26] p-4 space-y-3">
               <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
@@ -1801,7 +1862,7 @@
             <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Chile vs. México</h3>
+                  <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Actividad por país</h3>
                 </div>
                 <span id="pie-country-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-[11px] font-extrabold text-[#2d2a26]">0 act.</span>
               </div>
@@ -1814,7 +1875,7 @@
             <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Generación de Demanda por Solución</h3>
+                  <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Generación de Demanda por LOB</h3>
                   <p class="text-[11px] text-slate-400">Exclusivo GD · Conectado a Leads por país</p>
                 </div>
                 <span class="px-2.5 py-1 rounded-full bg-[#86dd30]/25 text-[10px] font-extrabold text-[#2d2a26]">SOLO GD</span>
@@ -1829,7 +1890,7 @@
               <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
                 <div class="flex items-center justify-between gap-2">
                   <div>
-                    <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Evolución Mensual · Generación de Demanda</h3>
+                    <h3 class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Evolución mensual de leads</h3>
                   </div>
                   <span id="chart-month-range-lbl" class="text-[11px] font-bold text-slate-500">Ene – Dic</span>
                 </div>
@@ -2796,7 +2857,7 @@
           <input
             id="otro-title"
             type="text"
-            placeholder="Ej: Stock Merch 1H / Puente de Compromiso Social"
+            placeholder="Ej: Stock Merch / Puente de Compromiso Social"
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
             required
           />
@@ -2804,12 +2865,26 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Mes Inicio</label>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Mes de Inicio</label>
             <select id="otro-start-month" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]"></select>
           </div>
           <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Mes Fin</label>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Mes de Fin</label>
             <select id="otro-end-month" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Fecha Inicio <span class="text-slate-400 font-normal">(Opcional)</span></label>
+            <input id="otro-start-date" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]" />
+          </div>
+          <div>
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Fecha Fin <span class="text-slate-400 font-normal">(Opcional)</span></label>
+            <input id="otro-end-date" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Meses puntuales o repetidos <span class="text-slate-400 font-normal">(Opcional · ej: Diciembre y Junio)</span></label>
+            <div id="otro-months-checkboxes" class="flex flex-wrap gap-1.5 p-2 rounded-xl border border-slate-200 bg-slate-50">
+              ${''.join([f'<label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold cursor-pointer"><input type="checkbox" class="otro-month-cb rounded" value="{i}" /><span>{m.slice(0,3)}</span></label>' for i, m in enumerate(['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'])])}
+            </div>
           </div>
           <div>
             <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">País / Mercado</label>
@@ -3455,32 +3530,31 @@
       renderMultiOwnerCheckboxes('task-owners-checkboxes', 'task-owner-cb', ['Todos']);
       renderMultiOwnerCheckboxes('act-owners-checkboxes', 'act-owner-cb', ['Todos']);
 
-      // Actualizar píldoras de filtro por responsable en Pendientes
+      // Actualizar píldoras de filtro por responsable en Pendientes (permite elegir 1, 2 o más personas)
       const filterWrap = document.getElementById('task-owner-filters');
       if (filterWrap) {
+        const selList = Array.isArray(state.taskOwnerFilters) && state.taskOwnerFilters.length ? state.taskOwnerFilters : ['ALL'];
         const buttons = [
           { label: 'Todos', val: 'ALL' },
           ...users.map(u => ({ label: u.fullName, val: u.fullName }))
         ];
-        if (state.taskOwnerFilter !== 'ALL' && !users.some(u => u.fullName === state.taskOwnerFilter)) {
-          state.taskOwnerFilter = 'ALL';
-        }
         filterWrap.innerHTML = `
-          <span class="text-xs font-gp-title font-bold text-slate-500">Filtrar por responsable:</span>
+          <span class="text-xs font-gp-title font-bold text-slate-500">Filtrar responsables (podés marcar 2 o más):</span>
           ${buttons.map(b => {
-            const active = state.taskOwnerFilter === b.val;
+            const active = selList.includes(b.val);
             return `
               <button
                 type="button"
                 data-owner-filter="${escapeHtml(b.val)}"
                 onclick="setTaskOwnerFilter('${escapeHtml(b.val)}')"
-                class="task-owner-btn px-3 py-1.5 rounded-full text-xs ${
+                class="task-owner-btn px-3 py-1.5 rounded-full text-xs inline-flex items-center gap-1.5 ${
                   active
-                    ? 'font-bold bg-[#2d2a26] text-white'
+                    ? 'font-extrabold bg-[#2d2a26] text-[#86dd30]'
                     : 'font-semibold bg-white border border-slate-200 text-slate-700 hover:border-[#86dd30]'
                 }"
               >
-                ${escapeHtml(b.label)}
+                <span>${active ? '✓' : '+'}</span>
+                <span>${escapeHtml(b.label)}</span>
               </button>
             `;
           }).join('')}
@@ -5188,20 +5262,27 @@
       }
     }
 
-    // Helpers de Gastos / Costos Acumulables por Actividad
+    // Helpers de Gastos / Costos Acumulables + Reembolso Google (50% si dice Sí)
     function getActivityExpensesList(act) {
       if (!act || !Array.isArray(act.expenses)) return [];
       return act.expenses
         .map(ex => ({
           id: ex.id || ('exp-' + Math.random().toString(36).slice(2, 8)),
           item: String(ex.item || '').trim(),
-          amount: parseNumericMetric(ex.amount)
+          amount: parseNumericMetric(ex.amount),
+          googleReimbursable: ex.googleReimbursable === 'SI' || ex.googleReimbursable === true ? 'SI' : 'NO'
         }))
         .filter(ex => ex.item || ex.amount > 0);
     }
 
     function getActivityTotalCost(act) {
       return getActivityExpensesList(act).reduce((sum, ex) => sum + (ex.amount || 0), 0);
+    }
+
+    function getActivityGoogleReimbursement(act) {
+      return getActivityExpensesList(act)
+        .filter(ex => ex.googleReimbursable === 'SI')
+        .reduce((sum, ex) => sum + ((ex.amount || 0) * 0.5), 0);
     }
 
     function formatCurrencyAmount(val) {
@@ -5216,26 +5297,35 @@
       row.className = 'expense-item-row grid grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200';
       const itemVal = expData && expData.item ? expData.item : '';
       const amtVal = expData && expData.amount ? expData.amount : '';
+      const reimVal = expData && (expData.googleReimbursable === 'SI' || expData.googleReimbursable === true) ? 'SI' : 'NO';
       row.innerHTML = `
         <input
           type="text"
-          class="exp-item-input col-span-7 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-[#2d2a26] outline-none focus:border-[#86dd30]"
+          class="exp-item-input col-span-5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-[#2d2a26] outline-none focus:border-[#86dd30]"
           placeholder="Ítem / Concepto (ej: Catering, Invitación, Envío, Pauta...)"
           value="${escapeHtml(itemVal)}"
           oninput="recalcExpenseContainerTotal('${containerId}', '${modePrefix}')"
         />
-        <div class="col-span-4 relative">
-          <span class="absolute inset-y-0 left-2.5 flex items-center text-xs font-bold text-slate-400">$</span>
+        <div class="col-span-3 relative">
+          <span class="absolute inset-y-0 left-2 flex items-center text-xs font-bold text-slate-400">$</span>
           <input
             type="number"
             min="0"
             step="any"
-            class="exp-amount-input w-full pl-6 pr-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-extrabold text-[#2d2a26] outline-none focus:border-[#86dd30]"
+            class="exp-amount-input w-full pl-5 pr-2 py-1.5 rounded-lg border border-slate-200 text-xs font-extrabold text-[#2d2a26] outline-none focus:border-[#86dd30]"
             placeholder="Monto"
             value="${escapeHtml(amtVal)}"
             oninput="recalcExpenseContainerTotal('${containerId}', '${modePrefix}')"
           />
         </div>
+        <select
+          class="exp-google-reimb-select col-span-3 px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-bold bg-slate-50 text-[#2d2a26] outline-none focus:border-[#86dd30]"
+          onchange="recalcExpenseContainerTotal('${containerId}', '${modePrefix}')"
+          title="Reembolsa Google (50% si dice Sí)"
+        >
+          <option value="NO" ${reimVal === 'NO' ? 'selected' : ''}>Google: No</option>
+          <option value="SI" ${reimVal === 'SI' ? 'selected' : ''}>Google: Sí (50%)</option>
+        </select>
         <button
           type="button"
           onclick="this.closest('.expense-item-row').remove(); recalcExpenseContainerTotal('${containerId}', '${modePrefix}');"
@@ -5255,16 +5345,18 @@
       return rows.map((r, idx) => ({
         id: 'exp-' + Date.now() + '-' + idx,
         item: (r.querySelector('.exp-item-input')?.value || '').trim(),
-        amount: parseNumericMetric(r.querySelector('.exp-amount-input')?.value || 0)
+        amount: parseNumericMetric(r.querySelector('.exp-amount-input')?.value || 0),
+        googleReimbursable: (r.querySelector('.exp-google-reimb-select')?.value || 'NO') === 'SI' ? 'SI' : 'NO'
       })).filter(ex => ex.item || ex.amount > 0);
     }
 
     function recalcExpenseContainerTotal(containerId, modePrefix) {
       const items = readExpensesFromContainer(containerId);
       const total = items.reduce((sum, x) => sum + x.amount, 0);
+      const reimb50 = items.filter(x => x.googleReimbursable === 'SI').reduce((sum, x) => sum + (x.amount * 0.5), 0);
       if (modePrefix === 'act') {
         const pill = document.getElementById('act-expenses-total-pill');
-        if (pill) pill.textContent = `Total: ${formatCurrencyAmount(total)}`;
+        if (pill) pill.textContent = `Total: ${formatCurrencyAmount(total)} · Google (50%): ${formatCurrencyAmount(reimb50)}`;
       } else {
         const pill = document.getElementById('stat-expenses-total-pill');
         const act = state.activities.find(a => a.id === state.currentPostEventActivityId);
@@ -5276,7 +5368,7 @@
         const cplTxt = axCode !== 'GD'
           ? `N/A (${axCode})`
           : (leadsVal > 0 && total > 0 ? formatCurrencyAmount(total / leadsVal) : 'Sin leads aún');
-        if (pill) pill.textContent = `Total: ${formatCurrencyAmount(total)} · CPL: ${cplTxt}`;
+        if (pill) pill.textContent = `Total: ${formatCurrencyAmount(total)} · Google (50%): ${formatCurrencyAmount(reimb50)} · CPL: ${cplTxt}`;
       }
     }
 
@@ -5404,9 +5496,9 @@
     }
 
     function getCountryFlag(country) {
-      if (country === 'CH') return '🇨🇱 CH';
-      if (country === 'MX') return '🇲🇽 MX';
-      return '🌎 CH & MX';
+      if (country === 'CH') return 'Chile';
+      if (country === 'MX') return 'México';
+      return 'Cross Chile y México';
     }
 
     function getYearFromDate(dateStr) {
@@ -5485,7 +5577,7 @@
       const navRmLbl = document.getElementById('nav-tab-roadmap-label');
       const gYearSel = document.getElementById('global-year-select');
       const rmYearSel = document.getElementById('roadmap-filter-year');
-      if (elTotalLbl) elTotalLbl.textContent = `Total Actividades ${yr}`;
+      if (elTotalLbl) elTotalLbl.textContent = 'Total actividades';
       if (navRmLbl) navRmLbl.textContent = 'Hoja de Ruta';
       if (gYearSel) gYearSel.value = String(yr);
       if (rmYearSel) rmYearSel.value = String(yr);
@@ -5517,9 +5609,9 @@
     // TAB 1: HOJA DE RUTA ANUAL 2027 (TRIMESTRES Y MATRIZ 12 MESES)
     // ========================================================================
     function getCountryCodeLabel(country) {
-      if (country === 'CH') return 'CL · Chile';
-      if (country === 'MX') return 'MX · México';
-      return 'CL & MX';
+      if (country === 'CH') return 'Chile';
+      if (country === 'MX') return 'México';
+      return 'Cross Chile y México';
     }
 
     function setRoadmapMode(mode) {
@@ -5553,9 +5645,18 @@
 
     function setRoadmapPresetHorizon(monthsCount) {
       const h = [3, 6, 9, 12].includes(parseInt(monthsCount, 10)) ? parseInt(monthsCount, 10) : 12;
-      state.customTimeFilter = null;
+      const yr = state.selectedYear || 2027;
       state.roadmapHorizon = h;
       state.roadmapStartMonth = 0;
+      if (h === 12) {
+        state.customTimeFilter = null;
+      } else {
+        state.customTimeFilter = {
+          qty: h,
+          unit: 'months',
+          startDate: `${yr}-01-01`
+        };
+      }
       const pop = document.getElementById('roadmap-custom-popover');
       if (pop) pop.classList.add('hidden');
       syncPresetButtonsHighlight(h);
@@ -5635,6 +5736,10 @@
       if (!act || !act.date) return false;
       const { qty, unit, startDate } = state.customTimeFilter;
       if (!qty || qty <= 0 || unit === 'ALL') return true;
+      if (unit === 'months') {
+        const allowedMonths = getActiveHorizonMonths();
+        return allowedMonths.includes(getMonthFromDate(act.date));
+      }
       const startDay = parseIsoDateToDayNumber(startDate);
       const actDay = parseIsoDateToDayNumber(act.date);
       if (startDay === null || actDay === null) return true;
@@ -5676,18 +5781,159 @@
       return `Planning Anual ${yr} (Todo el Año)`;
     }
 
+    state.roadmapSelectedPartners = state.roadmapSelectedPartners || ['ALL'];
+    state.roadmapSelectedAxes = state.roadmapSelectedAxes || ['ALL'];
+
+    const ROADMAP_SOLUTIONS_LIST = ['GPNET Cross', 'GCP', 'GWS', 'Datadog', 'Oracle'];
+    const ROADMAP_AXES_LIST = [
+      { code: 'GD', label: 'GD · Generación de Demanda' },
+      { code: 'POS', label: 'POS · Posicionamiento' },
+      { code: 'RELAC', label: 'RELAC · Relacionamiento' },
+      { code: 'OTRO', label: 'OTRO · Otro' }
+    ];
+
+    function toggleRoadmapPartnerDropdown(ev) {
+      if (ev) ev.stopPropagation();
+      const dd = document.getElementById('roadmap-partner-dropdown');
+      const axDd = document.getElementById('roadmap-axis-dropdown');
+      if (axDd) axDd.classList.add('hidden');
+      if (!dd) return;
+      renderRoadmapPartnerDropdown();
+      dd.classList.toggle('hidden');
+    }
+
+    function toggleRoadmapAxisDropdown(ev) {
+      if (ev) ev.stopPropagation();
+      const dd = document.getElementById('roadmap-axis-dropdown');
+      const ptDd = document.getElementById('roadmap-partner-dropdown');
+      if (ptDd) ptDd.classList.add('hidden');
+      if (!dd) return;
+      renderRoadmapAxisDropdown();
+      dd.classList.toggle('hidden');
+    }
+
+    function onRoadmapPartnerCheckboxChange(val, checked) {
+      let cur = Array.isArray(state.roadmapSelectedPartners) ? [...state.roadmapSelectedPartners] : ['ALL'];
+      if (val === 'ALL') {
+        cur = ['ALL'];
+      } else {
+        cur = cur.filter(x => x !== 'ALL');
+        if (checked) {
+          if (!cur.includes(val)) cur.push(val);
+        } else {
+          cur = cur.filter(x => x !== val);
+        }
+        if (cur.length === 0) cur = ['ALL'];
+      }
+      state.roadmapSelectedPartners = cur;
+      renderRoadmapPartnerDropdown();
+      renderRoadmap();
+    }
+
+    function onRoadmapAxisCheckboxChange(val, checked) {
+      let cur = Array.isArray(state.roadmapSelectedAxes) ? [...state.roadmapSelectedAxes] : ['ALL'];
+      if (val === 'ALL') {
+        cur = ['ALL'];
+      } else {
+        cur = cur.filter(x => x !== 'ALL');
+        if (checked) {
+          if (!cur.includes(val)) cur.push(val);
+        } else {
+          cur = cur.filter(x => x !== val);
+        }
+        if (cur.length === 0) cur = ['ALL'];
+      }
+      state.roadmapSelectedAxes = cur;
+      renderRoadmapAxisDropdown();
+      renderRoadmap();
+    }
+
+    function renderRoadmapPartnerDropdown() {
+      const dd = document.getElementById('roadmap-partner-dropdown');
+      const lbl = document.getElementById('roadmap-partner-btn-label');
+      const sel = Array.isArray(state.roadmapSelectedPartners) && state.roadmapSelectedPartners.length ? state.roadmapSelectedPartners : ['ALL'];
+      const isAll = sel.includes('ALL');
+      if (lbl) {
+        if (isAll) lbl.textContent = 'Soluciones: Todas';
+        else if (sel.length === 1) lbl.textContent = `Solución: ${sel[0] === 'Interno' ? 'Otros' : sel[0]}`;
+        else lbl.textContent = `Soluciones (${sel.length})`;
+      }
+      if (!dd) return;
+      dd.innerHTML = `
+        <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl ${isAll ? 'bg-[#2d2a26] text-[#86dd30]' : 'hover:bg-slate-50 text-[#2d2a26]'} cursor-pointer font-extrabold">
+          <input type="checkbox" ${isAll ? 'checked' : ''} onchange="onRoadmapPartnerCheckboxChange('ALL', this.checked)" class="rounded border-slate-300" />
+          <span>Todas las Soluciones</span>
+        </label>
+        ${ROADMAP_SOLUTIONS_LIST.map(sk => {
+          const active = !isAll && sel.includes(sk);
+          const dispName = sk === 'Interno' ? 'Otros' : sk;
+          return `
+            <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl ${active ? 'bg-[#86dd30]/20 text-[#2d2a26]' : 'hover:bg-slate-50 text-slate-700'} cursor-pointer font-semibold">
+              <input type="checkbox" ${active ? 'checked' : ''} onchange="onRoadmapPartnerCheckboxChange('${escapeHtml(sk)}', this.checked)" class="rounded border-slate-300" />
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${getPartnerHexColor(sk)};"></span>
+                ${escapeHtml(dispName)}
+              </span>
+            </label>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function renderRoadmapAxisDropdown() {
+      const dd = document.getElementById('roadmap-axis-dropdown');
+      const lbl = document.getElementById('roadmap-axis-btn-label');
+      const sel = Array.isArray(state.roadmapSelectedAxes) && state.roadmapSelectedAxes.length ? state.roadmapSelectedAxes : ['ALL'];
+      const isAll = sel.includes('ALL');
+      if (lbl) {
+        if (isAll) lbl.textContent = 'Ejes: Todos';
+        else if (sel.length === 1) lbl.textContent = `Eje: ${sel[0]}`;
+        else lbl.textContent = `Ejes (${sel.join(' + ')})`;
+      }
+      if (!dd) return;
+      dd.innerHTML = `
+        <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl ${isAll ? 'bg-[#2d2a26] text-[#86dd30]' : 'hover:bg-slate-50 text-[#2d2a26]'} cursor-pointer font-extrabold">
+          <input type="checkbox" ${isAll ? 'checked' : ''} onchange="onRoadmapAxisCheckboxChange('ALL', this.checked)" class="rounded border-slate-300" />
+          <span>Todos los Ejes</span>
+        </label>
+        ${ROADMAP_AXES_LIST.map(ax => {
+          const active = !isAll && sel.includes(ax.code);
+          return `
+            <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl ${active ? 'bg-[#86dd30]/20 text-[#2d2a26]' : 'hover:bg-slate-50 text-slate-700'} cursor-pointer font-semibold">
+              <input type="checkbox" ${active ? 'checked' : ''} onchange="onRoadmapAxisCheckboxChange('${escapeHtml(ax.code)}', this.checked)" class="rounded border-slate-300" />
+              <span>${escapeHtml(ax.label)}</span>
+            </label>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function matchesMultiSolutionFilter(actPartner) {
+      const sel = Array.isArray(state.roadmapSelectedPartners) && state.roadmapSelectedPartners.length ? state.roadmapSelectedPartners : ['ALL'];
+      if (sel.includes('ALL')) return true;
+      const norm = normalizeSolutionName(actPartner);
+      return sel.some(s => normalizeSolutionName(s) === norm);
+    }
+
+    function matchesMultiAxisFilter(act) {
+      const sel = Array.isArray(state.roadmapSelectedAxes) && state.roadmapSelectedAxes.length ? state.roadmapSelectedAxes : ['ALL'];
+      if (sel.includes('ALL')) return true;
+      const actAxes = getActivityAxesList(act);
+      return actAxes.some(ax => sel.includes(normalizeAxisCode(ax)));
+    }
+
     function getFilteredRoadmapActivities() {
+      renderRoadmapPartnerDropdown();
+      renderRoadmapAxisDropdown();
       const yr = state.selectedYear || 2026;
       const country = document.getElementById('filter-country')?.value || 'ALL';
-      const partner = document.getElementById('filter-partner')?.value || 'ALL';
-      const axis = document.getElementById('filter-axis')?.value || 'ALL';
       const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
 
       return state.activities
         .filter(a => getYearFromDate(a.date) === yr)
         .filter(a => matchesCountryFilter(a.country, country))
-        .filter(a => matchesSolutionFilter(a.partner, partner))
-        .filter(a => matchesAxisFilter(a.axis, axis))
+        .filter(a => matchesMultiSolutionFilter(a.partner))
+        .filter(a => matchesMultiAxisFilter(a))
         .filter(a => {
           if (!search) return true;
           const haystack = `${a.title} ${a.industry} ${a.partner} ${a.channel} ${a.owner} ${a.notes || ''}`.toLowerCase();
@@ -5705,7 +5951,7 @@
       const horizonBanner = `
         <div class="mb-4 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-gp-title font-extrabold text-[#2d2a26]">${escapeHtml(getHorizonSummaryTitle())}</span>
-          <span class="text-slate-500">Mostrando <strong>${visibleMonths.length}</strong> ${visibleMonths.length === 1 ? 'mes' : 'meses'} · Referencias: <strong>CL</strong> (Chile) y <strong>MX</strong> (México)</span>
+          <span class="text-slate-500">Mostrando <strong>${visibleMonths.length}</strong> ${visibleMonths.length === 1 ? 'mes' : 'meses'} · <strong>${list.length}</strong> ${list.length === 1 ? 'actividad' : 'actividades'}</span>
         </div>
       `;
 
@@ -5751,14 +5997,16 @@
                       <div class="space-y-2.5">
                         ${mActs.length === 0 ? `
                           <p class="text-xs text-slate-400 italic py-3">Sin acciones con los filtros actuales.</p>
-                        ` : mActs.map(a => `
+                        ` : mActs.map(a => {
+                          const axesTxt = getActivityAxesList(a).join(' + ');
+                          return `
                           <div
                             onclick="openActivityModal('${escapeHtml(a.id)}')"
                             class="cursor-pointer p-3 rounded-2xl border ${getPartnerBadgeClasses(a.partner)} hover:shadow-md transition"
                           >
                             <div class="flex items-center justify-between gap-1 text-[10px] font-bold mb-1">
                               <span>${getCountryFlag(a.country)} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
-                              <span class="px-1.5 py-0.5 rounded bg-white/70 text-[#2d2a26]">${escapeHtml(getAxisBadgeLabel(a.axis))}${getActivityTouchesList(a).length > 0 ? ` · ${1 + getActivityTouchesList(a).length} Toques` : ''}</span>
+                              <span class="px-1.5 py-0.5 rounded bg-white/70 text-[#2d2a26]">${escapeHtml(axesTxt)}${getActivityTouchesList(a).length > 0 ? ` · ${1 + getActivityTouchesList(a).length} Toques` : ''}</span>
                             </div>
                             <p class="text-xs font-extrabold leading-snug text-[#2d2a26]">${escapeHtml(a.title)}</p>
                             <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[10px] opacity-90">
@@ -5766,7 +6014,8 @@
                               <span>${formatShortDate(a.date)}${a.endDate ? ` → Fin: ${formatShortDate(a.endDate)}` : ''}</span>
                             </div>
                           </div>
-                        `).join('')}
+                        `;
+                        }).join('')}
                       </div>
                     </div>
 
@@ -5794,7 +6043,7 @@
               class="cursor-pointer p-2.5 rounded-xl border text-xs ${getPartnerBadgeClasses(a.partner)} ${isBoth ? 'shadow-xs' : ''} hover:shadow-md transition"
             >
               <div class="flex items-center justify-between gap-1 text-[10px] font-bold opacity-85 mb-0.5">
-                <span>${isBoth ? '🌎 CL + MX' : escapeHtml(getCountryCodeLabel(a.country))} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
+                <span>${isBoth ? 'Cross Chile y México' : escapeHtml(getCountryCodeLabel(a.country))} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
                 <span class="px-1.5 py-0.5 rounded bg-white/75 text-[#2d2a26] text-[9px]">${escapeHtml(axesTxt)}</span>
               </div>
               <p class="font-bold leading-snug text-[#2d2a26]">${escapeHtml(a.title)}</p>
@@ -5817,24 +6066,9 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-200">
-                <tr>
-                  <td class="sticky left-0 z-10 bg-slate-50 px-4 py-4 font-gp-title text-xs font-extrabold text-[#2d2a26] border-r border-slate-200 align-top">
-                    🇨🇱 CHILE
-                  </td>
-                  ${visibleMonths.map(mIdx => {
-                    const chOnlyActs = list.filter(a => getMonthFromDate(a.date) === mIdx && !isNonMatrixAxis(a.axis) && a.country === 'CH');
-                    return `
-                      <td class="p-2.5 align-top border-r border-slate-100 bg-white">
-                        <div class="space-y-2">
-                          ${chOnlyActs.length > 0 ? chOnlyActs.map(renderMatrixCard).join('') : '<p class="text-[11px] text-slate-300 italic py-3 text-center">—</p>'}
-                        </div>
-                      </td>
-                    `;
-                  }).join('')}
-                </tr>
                 <tr class="bg-slate-50/70">
                   <td class="sticky left-0 z-10 bg-slate-100 px-4 py-2.5 font-gp-title text-[11px] font-extrabold text-[#2d2a26] border-r border-slate-200 align-middle">
-                    🌎 CHILE + MÉXICO
+                    CROSS CHILE Y MÉXICO
                   </td>
                   ${visibleMonths.map(mIdx => {
                     const bothActs = list.filter(a => getMonthFromDate(a.date) === mIdx && !isNonMatrixAxis(a.axis) && a.country === 'AMBOS');
@@ -5849,7 +6083,22 @@
                 </tr>
                 <tr>
                   <td class="sticky left-0 z-10 bg-slate-50 px-4 py-4 font-gp-title text-xs font-extrabold text-[#2d2a26] border-r border-slate-200 align-top">
-                    🇲🇽 MÉXICO
+                    CHILE
+                  </td>
+                  ${visibleMonths.map(mIdx => {
+                    const chOnlyActs = list.filter(a => getMonthFromDate(a.date) === mIdx && !isNonMatrixAxis(a.axis) && a.country === 'CH');
+                    return `
+                      <td class="p-2.5 align-top border-r border-slate-100 bg-white">
+                        <div class="space-y-2">
+                          ${chOnlyActs.length > 0 ? chOnlyActs.map(renderMatrixCard).join('') : '<p class="text-[11px] text-slate-300 italic py-3 text-center">—</p>'}
+                        </div>
+                      </td>
+                    `;
+                  }).join('')}
+                </tr>
+                <tr>
+                  <td class="sticky left-0 z-10 bg-slate-50 px-4 py-4 font-gp-title text-xs font-extrabold text-[#2d2a26] border-r border-slate-200 align-top">
+                    MÉXICO
                   </td>
                   ${visibleMonths.map(mIdx => {
                     const mxOnlyActs = list.filter(a => getMonthFromDate(a.date) === mIdx && !isNonMatrixAxis(a.axis) && a.country === 'MX');
@@ -5869,6 +6118,17 @@
       }
 
       refreshIcons();
+    }
+
+    function getPartnerPdfCardStyle(partner) {
+      switch (normalizeSolutionName(partner)) {
+        case 'GPNET Cross': return 'background:#f0fdf4; border-color:#bbf7d0; border-left:5px solid #16a34a; color:#1e293b;';
+        case 'GCP': return 'background:#fefce8; border-color:#fef08a; border-left:5px solid #eab308; color:#1e293b;';
+        case 'GWS': return 'background:#eff6ff; border-color:#bfdbfe; border-left:5px solid #2563eb; color:#1e293b;';
+        case 'Datadog': return 'background:#faf5ff; border-color:#e9d5ff; border-left:5px solid #9333ea; color:#1e293b;';
+        case 'Oracle': return 'background:#fef2f2; border-color:#fecaca; border-left:5px solid #ef4444; color:#1e293b;';
+        default: return 'background:#f8fafc; border-color:#cbd5e1; border-left:5px solid #64748b; color:#1e293b;';
+      }
     }
 
     function exportPlanningToPdf() {
@@ -5893,86 +6153,82 @@
       const primary = (company.isGpnetOfficial || company.id === 'gpnet') ? '#86dd30' : (company.primaryColor || '#00C5BB');
       const dark = (company.isGpnetOfficial || company.id === 'gpnet') ? '#2d2a26' : (company.darkColor || '#195150');
 
-      sheet.innerHTML = `
-        <div class="border-b-4 pb-3 mb-4 flex items-center justify-between gap-4" style="border-color: ${escapeHtml(primary)};">
-          <div>
-            <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Punto3 Marketing · ${escapeHtml(company.name)}</p>
-            <h1 class="text-lg font-extrabold" style="color: ${escapeHtml(dark)};">${escapeHtml(getHorizonSummaryTitle())} · ${isMatrixPdf ? 'Matriz' : 'Bloques'}</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Referencia: <strong>CL</strong> = Chile · <strong>MX</strong> = México · <strong>CL + MX</strong> = Ambos · Total en horizonte: <strong>${filteredInHorizon.length}</strong></p>
+      const renderPdfMiniCard = (a) => {
+        const colHex = getPartnerHexColor(a.partner);
+        const axesTxt = getActivityAxesList(a).join(' + ');
+        return `
+          <div style="${getPartnerPdfCardStyle(a.partner)} border-radius:8px; padding:6px 8px; margin-bottom:6px; border-width:1px; border-style:solid;">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:8.5px; font-weight:800; margin-bottom:2px;">
+              <span>${escapeHtml(getCountryCodeLabel(a.country))} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
+              <span style="background:${colHex}; color:#fff; padding:1px 5px; border-radius:4px; font-size:8px;">${escapeHtml(axesTxt)}</span>
+            </div>
+            <div style="font-size:10px; font-weight:800; line-height:1.25; color:#0f172a;">${escapeHtml(a.title)}</div>
+            <div style="font-size:8.5px; color:#475569; margin-top:2px;">${formatShortDate(a.date)}${a.endDate ? ` → ${formatShortDate(a.endDate)}` : ''} · ${escapeHtml(a.industry || '')}</div>
           </div>
-          <div class="text-right text-xs text-slate-500">
-            <p class="font-bold" style="color: ${escapeHtml(dark)};">${escapeHtml(company.tagline || 'Planificación 2027')}</p>
+        `;
+      };
+
+      sheet.innerHTML = `
+        <div style="border-bottom:4px solid ${escapeHtml(primary)}; padding-bottom:10px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:flex-end; gap:16px;">
+          <div>
+            <p style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:#64748b;">Punto3 Marketing · ${escapeHtml(company.name)}</p>
+            <h1 style="font-size:18px; font-weight:800; color:${escapeHtml(dark)}; margin-top:2px;">${escapeHtml(getHorizonSummaryTitle())} · ${isMatrixPdf ? 'Matriz' : 'Bloques'}</h1>
+            <p style="font-size:11px; color:#475569; margin-top:2px;">Actividades en horizonte: <strong>${filteredInHorizon.length}</strong> · Orden: <strong>Cross Chile y México</strong> · <strong>Chile</strong> · <strong>México</strong></p>
+          </div>
+          <div style="text-align:right; font-size:11px; color:#64748b;">
+            <p style="font-weight:800; color:${escapeHtml(dark)};">${escapeHtml(company.tagline || 'Planificación')}</p>
             <p>Emitido: ${new Date().toLocaleDateString('es-AR')}</p>
           </div>
         </div>
 
         ${isMatrixPdf ? `
-          <div class="w-full">
-            <table class="w-full table-fixed text-left border-collapse border border-slate-300 text-[9px]">
+          <div style="width:100%;">
+            <table style="width:100%; table-layout:fixed; border-collapse:collapse; border:1px solid #cbd5e1; font-size:9px;">
               <thead>
-                <tr style="background-color: ${escapeHtml(dark)}; color: #fff;">
-                  <th class="p-1.5 border border-slate-300 w-24">Región</th>
-                  ${visibleMonths.map(mIdx => `<th class="p-1.5 border border-slate-300 text-center">${MONTHS_ES[mIdx].slice(0, 3)}</th>`).join('')}
+                <tr style="background:${escapeHtml(dark)}; color:#fff;">
+                  <th style="padding:6px; border:1px solid #cbd5e1; width:110px; text-align:left;">Región</th>
+                  ${visibleMonths.map(mIdx => `<th style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${MONTHS_ES[mIdx].slice(0, 3)}</th>`).join('')}
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td class="p-1.5 font-extrabold border border-slate-300 bg-slate-50 align-top">🇨🇱 CHILE</td>
-                  ${visibleMonths.map(mIdx => {
-                    const chOnlyA = filteredInHorizon.filter(a => getMonthFromDate(a.date) === mIdx && !['INTERNO', 'OTRO'].includes(normalizeAxisCode(a.axis)) && a.country === 'CH');
-                    return `<td class="p-1 border border-slate-300 align-top">
-                      ${chOnlyA.map(a => `<div class="mb-1 p-1 rounded bg-white border-l-4 border-slate-400 text-[8.5px] leading-tight"><strong>${escapeHtml(a.title)}</strong> · ${formatShortDate(a.date)}</div>`).join('')}
-                    </td>`;
-                  }).join('')}
-                </tr>
-                <tr class="bg-slate-50">
-                  <td class="p-1.5 font-extrabold border border-slate-300 bg-slate-100 align-middle">🌎 CHILE + MÉXICO</td>
+                  <td style="padding:6px; font-weight:800; border:1px solid #cbd5e1; background:#f8fafc; vertical-align:middle;">Cross Chile y México</td>
                   ${visibleMonths.map(mIdx => {
                     const bothA = filteredInHorizon.filter(a => getMonthFromDate(a.date) === mIdx && !['INTERNO', 'OTRO'].includes(normalizeAxisCode(a.axis)) && a.country === 'AMBOS');
-                    return `<td class="p-1 border border-slate-300 align-middle">
-                      ${bothA.map(a => `<div class="mb-1 p-1 rounded bg-white border-l-4 border-emerald-600 text-[8.5px] leading-tight"><strong>${escapeHtml(a.title)}</strong> · ${formatShortDate(a.date)}</div>`).join('')}
-                    </td>`;
+                    return `<td style="padding:4px; border:1px solid #cbd5e1; vertical-align:top;">${bothA.map(renderPdfMiniCard).join('')}</td>`;
                   }).join('')}
                 </tr>
                 <tr>
-                  <td class="p-1.5 font-extrabold border border-slate-300 bg-slate-50 align-top">🇲🇽 MÉXICO</td>
+                  <td style="padding:6px; font-weight:800; border:1px solid #cbd5e1; background:#ffffff; vertical-align:top;">Chile</td>
+                  ${visibleMonths.map(mIdx => {
+                    const chOnlyA = filteredInHorizon.filter(a => getMonthFromDate(a.date) === mIdx && !['INTERNO', 'OTRO'].includes(normalizeAxisCode(a.axis)) && a.country === 'CH');
+                    return `<td style="padding:4px; border:1px solid #cbd5e1; vertical-align:top;">${chOnlyA.map(renderPdfMiniCard).join('')}</td>`;
+                  }).join('')}
+                </tr>
+                <tr>
+                  <td style="padding:6px; font-weight:800; border:1px solid #cbd5e1; background:#ffffff; vertical-align:top;">México</td>
                   ${visibleMonths.map(mIdx => {
                     const mxOnlyA = filteredInHorizon.filter(a => getMonthFromDate(a.date) === mIdx && !['INTERNO', 'OTRO'].includes(normalizeAxisCode(a.axis)) && a.country === 'MX');
-                    return `<td class="p-1 border border-slate-300 align-top">
-                      ${mxOnlyA.map(a => `<div class="mb-1 p-1 rounded bg-white border-l-4 border-slate-400 text-[8.5px] leading-tight"><strong>${escapeHtml(a.title)}</strong> · ${formatShortDate(a.date)}</div>`).join('')}
-                    </td>`;
+                    return `<td style="padding:4px; border:1px solid #cbd5e1; vertical-align:top;">${mxOnlyA.map(renderPdfMiniCard).join('')}</td>`;
                   }).join('')}
                 </tr>
               </tbody>
             </table>
           </div>
         ` : `
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px;">
             ${visibleMonths.map(mIdx => {
               const mActs = filteredInHorizon.filter(a => getMonthFromDate(a.date) === mIdx);
               return `
-                <div class="border border-slate-200 rounded-2xl p-3.5 print-break-avoid">
-                  <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2.5">
-                    <h2 class="text-sm font-extrabold text-slate-900">${MONTHS_ES[mIdx]} ${state.selectedYear || 2026}</h2>
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${mActs.length}</span>
+                <div style="border:1px solid #cbd5e1; border-radius:14px; padding:10px; background:#fff;" class="print-break-avoid">
+                  <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:6px; margin-bottom:8px;">
+                    <h2 style="font-size:12px; font-weight:800; color:#0f172a;">${MONTHS_ES[mIdx]} ${state.selectedYear || 2026}</h2>
+                    <span style="font-size:10px; font-weight:800; padding:2px 7px; border-radius:999px; background:#f1f5f9; color:#334155;">${mActs.length}</span>
                   </div>
-                  ${mActs.length === 0 ? `
-                    <p class="text-xs text-slate-400 italic">Sin actividades agendadas.</p>
-                  ` : `
-                    <div class="space-y-2">
-                      ${mActs.map(a => `
-                        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
-                          <div class="flex items-center justify-between text-[10px] font-bold text-slate-600 mb-0.5">
-                            <span>${escapeHtml(getCountryCodeLabel(a.country))} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
-                            <span>${formatShortDate(a.date)}</span>
-                          </div>
-                          <p class="text-xs font-bold text-slate-900">${escapeHtml(a.title)}</p>
-                          <p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(a.industry)} · ${escapeHtml(a.channel)} · Resp: ${escapeHtml(a.owner)}</p>
-                          ${a.stats && a.stats.resumen ? `<p class="text-[10px] text-emerald-800 mt-1"><strong>Stats:</strong> ${escapeHtml(a.stats.resumen)}</p>` : ''}
-                        </div>
-                      `).join('')}
-                    </div>
-                  `}
+                  ${mActs.length === 0
+                    ? `<p style="font-size:10.5px; color:#94a3b8; font-style:italic;">Sin actividades agendadas.</p>`
+                    : mActs.map(renderPdfMiniCard).join('')
+                  }
                 </div>
               `;
             }).join('')}
@@ -5994,17 +6250,27 @@
     // SECCIÓN "OTROS" EN HOJA DE RUTA (INICIATIVAS TRANSVERSALES)
     // ========================================================================
     function getOtroActiveMonths(item) {
+      if (Array.isArray(item.specificMonths) && item.specificMonths.length > 0) {
+        return item.specificMonths.map(x => parseInt(x, 10)).filter(m => !isNaN(m) && m >= 0 && m <= 11);
+      }
       if (Array.isArray(item.activeMonths) && item.activeMonths.length > 0) {
         return item.activeMonths.map(x => parseInt(x, 10)).filter(m => !isNaN(m) && m >= 0 && m <= 11);
       }
-      const titleLow = String(item.title || '').toLowerCase();
-      if (titleLow.includes('merch') || titleLow.includes('stock')) {
-        return [0, 5];
+      let sM = Math.max(0, Math.min(11, parseInt(item.startMonth ?? 0, 10) || 0));
+      let eM = Math.max(0, Math.min(11, parseInt(item.endMonth ?? sM, 10) || 0));
+      if (item.startDate && item.startDate.includes('-')) {
+        sM = getMonthFromDate(item.startDate);
       }
-      const sM = Math.max(0, Math.min(11, parseInt(item.startMonth ?? 0, 10) || 0));
-      const eM = Math.max(sM, Math.min(11, parseInt(item.endMonth ?? sM, 10) || sM));
+      if (item.endDate && item.endDate.includes('-')) {
+        eM = getMonthFromDate(item.endDate);
+      }
       const arr = [];
-      for (let m = sM; m <= eM; m++) arr.push(m);
+      if (sM <= eM) {
+        for (let m = sM; m <= eM; m++) arr.push(m);
+      } else {
+        for (let m = sM; m <= 11; m++) arr.push(m);
+        for (let m = 0; m <= eM; m++) arr.push(m);
+      }
       return arr;
     }
 
@@ -6022,19 +6288,25 @@
           <table class="min-w-[860px] w-full text-left border-collapse text-xs">
             <thead>
               <tr class="bg-slate-100 border-b border-slate-200 font-gp-title text-[10px] text-slate-600">
-                <th class="px-4 py-2.5 w-52">Otros</th>
+                <th class="px-4 py-2.5 w-60">Otros</th>
                 ${MONTHS_ES.map(m => `<th class="px-2 py-2.5 text-center">${m.slice(0, 3)}</th>`).join('')}
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${list.map(item => {
                 const activeMonths = new Set(getOtroActiveMonths(item));
+                const sLabel = MONTHS_ES[item.startMonth ?? 0] || 'Enero';
+                const eLabel = MONTHS_ES[item.endMonth ?? 11] || 'Diciembre';
+                const rangeSub = (item.startDate || item.endDate)
+                  ? `${sLabel} – ${eLabel} (${item.startDate ? formatShortDate(item.startDate) : 'Inicio'} → ${item.endDate ? formatShortDate(item.endDate) : 'Fin'})`
+                  : `${sLabel} – ${eLabel}`;
                 return `
                   <tr class="hover:bg-slate-50/70">
                     <td class="px-4 py-2.5 font-bold text-[#2d2a26]">
-                      <button type="button" onclick="openOtroModal('${escapeHtml(item.id)}')" class="text-left hover:underline font-extrabold text-xs text-[#2d2a26]">
+                      <button type="button" onclick="openOtroModal('${escapeHtml(item.id)}')" class="text-left hover:underline font-extrabold text-xs text-[#2d2a26] block">
                         ${escapeHtml(item.title)}
                       </button>
+                      <span class="block text-[10px] font-semibold text-slate-500">${escapeHtml(rangeSub)}</span>
                     </td>
                     ${MONTHS_ES.map((m, mIdx) => {
                       const hasBar = activeMonths.has(mIdx);
@@ -6044,8 +6316,9 @@
                             <button
                               type="button"
                               onclick="openOtroModal('${escapeHtml(item.id)}')"
-                              title="${escapeHtml(item.title)} · ${m}"
-                              class="w-full h-5 rounded-md bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] font-extrabold text-[9px] flex items-center justify-center shadow-2xs transition"
+                              title="${escapeHtml(item.title)} · ${m} (${escapeHtml(rangeSub)})"
+                              style="background-color:#86dd30; color:#2d2a26; border-left:4px solid #16a34a;"
+                              class="w-full h-5 rounded-md font-extrabold text-[9px] flex items-center justify-center shadow-2xs transition"
                             >●</button>
                           ` : `<span class="text-slate-200 text-[10px]">·</span>`}
                         </td>
@@ -6077,7 +6350,10 @@
       document.getElementById('otro-notes').value = '';
       document.getElementById('otro-country').value = 'AMBOS';
       document.getElementById('otro-status').value = 'En Proceso';
-      sSel.value = '0';
+      if (document.getElementById('otro-start-date')) document.getElementById('otro-start-date').value = '';
+      if (document.getElementById('otro-end-date')) document.getElementById('otro-end-date').value = '';
+      document.querySelectorAll('#otro-months-checkboxes .otro-month-cb').forEach(cb => { cb.checked = false; });
+      sSel.value = '11';
       eSel.value = '5';
       if (delBtn) delBtn.classList.add('hidden');
 
@@ -6089,6 +6365,12 @@
           document.getElementById('otro-notes').value = existing.notes || '';
           document.getElementById('otro-country').value = existing.country || 'AMBOS';
           document.getElementById('otro-status').value = existing.status || 'En Proceso';
+          if (document.getElementById('otro-start-date')) document.getElementById('otro-start-date').value = existing.startDate || '';
+          if (document.getElementById('otro-end-date')) document.getElementById('otro-end-date').value = existing.endDate || '';
+          const specSet = new Set(Array.isArray(existing.specificMonths) ? existing.specificMonths.map(Number) : []);
+          document.querySelectorAll('#otro-months-checkboxes .otro-month-cb').forEach(cb => {
+            cb.checked = specSet.has(parseInt(cb.value, 10));
+          });
           sSel.value = String(existing.startMonth ?? 0);
           eSel.value = String(existing.endMonth ?? 11);
           if (delBtn) delBtn.classList.remove('hidden');
@@ -6109,14 +6391,24 @@
       const id = document.getElementById('otro-id').value;
       const title = document.getElementById('otro-title').value.trim();
       if (!title) return;
-      const startMonth = parseInt(document.getElementById('otro-start-month').value, 10) || 0;
-      const endMonth = Math.max(startMonth, parseInt(document.getElementById('otro-end-month').value, 10) || 0);
+      const sDate = (document.getElementById('otro-start-date')?.value || '').trim();
+      const eDate = (document.getElementById('otro-end-date')?.value || '').trim();
+      let startMonth = parseInt(document.getElementById('otro-start-month').value, 10);
+      let endMonth = parseInt(document.getElementById('otro-end-month').value, 10);
+      if (isNaN(startMonth)) startMonth = sDate ? getMonthFromDate(sDate) : 0;
+      if (isNaN(endMonth)) endMonth = eDate ? getMonthFromDate(eDate) : startMonth;
 
+      const specificMonths = Array.from(document.querySelectorAll('#otro-months-checkboxes .otro-month-cb'))
+        .filter(cb => cb.checked)
+        .map(cb => parseInt(cb.value, 10));
       const payload = {
         id: id || ('otro-' + Date.now()),
         title,
         startMonth,
         endMonth,
+        startDate: sDate,
+        endDate: eDate,
+        specificMonths,
         country: document.getElementById('otro-country').value,
         status: document.getElementById('otro-status').value,
         notes: document.getElementById('otro-notes').value.trim()
@@ -6975,7 +7267,6 @@ function jumpToCalendarMonth(monthIdx) {
     function renderCalendar() {
       const grid = document.getElementById('calendar-grid');
       const titleEl = document.getElementById('cal-header-title');
-      const regionEl = document.getElementById('cal-region-badge');
       if (!grid) return;
 
       const year = state.calendarYear || state.selectedYear || 2026;
@@ -6996,29 +7287,27 @@ function jumpToCalendarMonth(monthIdx) {
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
       if (topTitleEl) topTitleEl.textContent = `Actividades de ${MONTHS_ES[month]} ${year}`;
-      if (topCountEl) topCountEl.textContent = `${visibleMonthActs.length}`;
+      if (topCountEl) topCountEl.textContent = `${totalMonthCount}`;
       if (topListEl) {
-        topListEl.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5';
-        if (visibleMonthActs.length === 0) {
-          topListEl.innerHTML = `<span class="col-span-full text-xs text-slate-400 italic">No hay actividades cargadas en ${MONTHS_ES[month]} ${year}.</span>`;
-        } else {
-          topListEl.innerHTML = visibleMonthActs.map(a => `
-            <div
-              onclick="openActivityModal('${escapeHtml(a.id)}')"
-              class="cursor-pointer p-3 rounded-2xl border ${getPartnerBadgeClasses(a.partner)} hover:shadow-md transition"
-            >
-              <div class="flex items-center justify-between gap-1 text-[10px] font-bold mb-1">
-                <span>${getCountryFlag(a.country)} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
-                <span class="px-1.5 py-0.5 rounded bg-white/70 text-[#2d2a26]">${escapeHtml(getAxisBadgeLabel(a.axis))}${getActivityTouchesList(a).length > 0 ? ` · ${1 + getActivityTouchesList(a).length} Toques` : ''}</span>
-              </div>
-              <p class="text-xs font-extrabold leading-snug text-[#2d2a26]">${escapeHtml(a.title)}</p>
-              <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[10px] opacity-90">
-                <span>${escapeHtml(a.industry)}</span>
-                <span>${formatShortDate(a.date)}${a.endDate ? ` → Fin: ${formatShortDate(a.endDate)}` : ''}</span>
-              </div>
-            </div>
-          `).join('');
-        }
+        topListEl.className = 'grid grid-cols-1 sm:grid-cols-4 gap-2.5';
+        topListEl.innerHTML = `
+          <div class="px-3.5 py-2.5 rounded-xl bg-[#2d2a26] text-white flex items-center justify-between text-xs">
+            <span class="font-bold text-[#86dd30]">Total actividades</span>
+            <strong class="text-sm font-extrabold text-white">${totalMonthCount}</strong>
+          </div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-600">Cross Chile y México</span>
+            <strong class="text-sm font-extrabold text-[#2d2a26]">${bothMonthCount}</strong>
+          </div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-600">Chile</span>
+            <strong class="text-sm font-extrabold text-[#2d2a26]">${chOnlyMonthCount}</strong>
+          </div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-600">México</span>
+            <strong class="text-sm font-extrabold text-[#2d2a26]">${mxOnlyMonthCount}</strong>
+          </div>
+        `;
       }
 
       if (titleEl) titleEl.textContent = `${MONTHS_ES[month].toUpperCase()} ${year}`;
@@ -7148,14 +7437,55 @@ function jumpToCalendarMonth(monthIdx) {
     // ========================================================================
     // TAB 4: PENDIENTES & RESPONSABLES + COMENTARIOS EN TARJETAS
     // ========================================================================
+    state.taskOwnerFilters = state.taskOwnerFilters || ['ALL'];
+
+    function toggleManualTaskTitleInput() {
+      const sel = document.getElementById('task-title');
+      const inp = document.getElementById('task-manual-title');
+      const btn = document.getElementById('btn-toggle-manual-task-title');
+      if (!sel || !inp) return;
+      const isManual = inp.classList.contains('hidden');
+      if (isManual) {
+        inp.classList.remove('hidden');
+        sel.classList.add('hidden');
+        sel.value = '';
+        if (btn) btn.textContent = '← Elegir actividad existente';
+        inp.focus();
+      } else {
+        inp.classList.add('hidden');
+        sel.classList.remove('hidden');
+        inp.value = '';
+        if (btn) btn.textContent = '+ Pendiente sin actividad';
+      }
+    }
+
     function setTaskOwnerFilter(owner) {
-      state.taskOwnerFilter = owner;
-      document.querySelectorAll('.task-owner-btn').forEach(btn => {
-        const active = btn.getAttribute('data-owner-filter') === owner;
-        btn.className = active
-          ? 'task-owner-btn px-3 py-1.5 rounded-full text-xs font-bold bg-[#2d2a26] text-white'
-          : 'task-owner-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-[#86dd30]';
-      });
+      let cur = Array.isArray(state.taskOwnerFilters) && state.taskOwnerFilters.length ? [...state.taskOwnerFilters] : ['ALL'];
+      if (owner === 'ALL') {
+        cur = ['ALL'];
+      } else {
+        cur = cur.filter(x => x !== 'ALL');
+        if (cur.includes(owner)) {
+          cur = cur.filter(x => x !== owner);
+        } else {
+          cur.push(owner);
+        }
+        if (cur.length === 0) cur = ['ALL'];
+      }
+      state.taskOwnerFilters = cur;
+      state.taskOwnerFilter = cur.length === 1 ? cur[0] : 'MULTI';
+      renderTasksBoard();
+    }
+
+    function matchesTaskOwnersFilter(task) {
+      const sel = Array.isArray(state.taskOwnerFilters) && state.taskOwnerFilters.length ? state.taskOwnerFilters : ['ALL'];
+      if (sel.includes('ALL')) return true;
+      return sel.some(person => itemInvolvesUser(task, person));
+    }
+
+    state.expandedTaskCards = state.expandedTaskCards || {};
+    function toggleTaskCardExpand(taskId) {
+      state.expandedTaskCards[taskId] = !state.expandedTaskCards[taskId];
       renderTasksBoard();
     }
 
@@ -7528,12 +7858,17 @@ function jumpToCalendarMonth(monthIdx) {
     function handleNewTaskSubmit(e) {
       e.preventDefault();
       const titleInput = document.getElementById('task-title');
+      const manualTitleInput = document.getElementById('task-manual-title');
       const countryInput = document.getElementById('task-country');
       const dueInput = document.getElementById('task-due');
       const subitemsWrap = document.getElementById('new-task-subitems-list');
 
-      const title = titleInput.value.trim();
-      if (!title) return;
+      const manualVal = (manualTitleInput && !manualTitleInput.classList.contains('hidden')) ? manualTitleInput.value.trim() : '';
+      const title = manualVal || titleInput.value.trim();
+      if (!title) {
+        showToast('Seleccioná una actividad o escribí un pendiente');
+        return;
+      }
       const linkedAct = (state.activities || []).find(a => a.title === title);
       const linkedOtro = !linkedAct ? (state.otros || []).find(o => o.title === title) : null;
       const resolvedCountry = (countryInput && countryInput.value) || (linkedAct && linkedAct.country) || (linkedOtro && linkedOtro.country) || 'CH';
@@ -7564,6 +7899,9 @@ function jumpToCalendarMonth(monthIdx) {
 
       state.tasks.unshift(newTask);
       titleInput.value = '';
+      if (manualTitleInput) { manualTitleInput.value = ''; manualTitleInput.classList.add('hidden'); titleInput.classList.remove('hidden'); }
+      const tBtn = document.getElementById('btn-toggle-manual-task-title');
+      if (tBtn) tBtn.textContent = '+ Pendiente sin actividad';
       dueInput.value = '';
       if (subitemsWrap) subitemsWrap.innerHTML = '';
       renderMultiOwnerCheckboxes('task-owners-checkboxes', 'task-owner-cb', ['Todos']);
@@ -7769,14 +8107,12 @@ function jumpToCalendarMonth(monthIdx) {
       if (countProcEl) countProcEl.textContent = `Total pendientes: ${totalActivePending}`;
 
       const regularTasks = state.tasks.filter(t => !t.isEventChecklist);
-      const byOwner = regularTasks.filter(t =>
-        state.taskOwnerFilter === 'ALL' || itemInvolvesUser(t, state.taskOwnerFilter)
-      );
+      const byOwner = regularTasks.filter(t => matchesTaskOwnersFilter(t));
 
       const groups = {
         'Pendiente': byOwner.filter(t => t.status === 'Pendiente'),
         'En Proceso': byOwner.filter(t => t.status === 'En Proceso'),
-        'Listo': state.tasks.filter(t => t.status === 'Listo' && (state.taskOwnerFilter === 'ALL' || itemInvolvesUser(t, state.taskOwnerFilter)))
+        'Listo': state.tasks.filter(t => t.status === 'Listo' && matchesTaskOwnersFilter(t))
       };
 
       document.getElementById('count-col-pendiente').textContent = groups['Pendiente'].length;
@@ -7841,8 +8177,17 @@ function jumpToCalendarMonth(monthIdx) {
               </div>
             </div>
 
-            <!-- Título principal -->
-            <p class="text-base font-extrabold text-[#2d2a26] leading-snug">${escapeHtml(t.title)}</p>
+            <!-- Título principal (clic para ver/ocultar detalle completo) -->
+            <button
+              type="button"
+              onclick="toggleTaskCardExpand('${escapeHtml(t.id)}')"
+              class="w-full text-left flex items-start justify-between gap-2 group"
+            >
+              <span class="text-base font-extrabold text-[#2d2a26] group-hover:text-[#5ea31d] leading-snug transition">${escapeHtml(t.title)}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 group-hover:bg-[#86dd30]/30 text-[11px] font-extrabold text-[#2d2a26] shrink-0">
+                ${state.expandedTaskCards[t.id] ? 'Ocultar' : 'Ver detalle'}
+              </span>
+            </button>
 
             <!-- Propietarios / Responsables asignados -->
             <div class="flex flex-wrap items-center gap-1.5">
@@ -7855,6 +8200,7 @@ function jumpToCalendarMonth(monthIdx) {
               `).join('')}
             </div>
 
+            <div class="${state.expandedTaskCards[t.id] ? 'space-y-4' : 'hidden'}">
             <!-- Tareas por usuario dentro de la misma tarea -->
             <div class="rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100/70 border border-slate-200/90 p-4 space-y-3 shadow-2xs">
               <div class="flex items-center justify-between">
@@ -8029,6 +8375,7 @@ function jumpToCalendarMonth(monthIdx) {
                   Comentar
                 </button>
               </form>
+            </div>
             </div>
           </div>
         `;
@@ -9055,11 +9402,18 @@ function jumpToCalendarMonth(monthIdx) {
         cost: byAxis.INTERNO.cost + byAxis.OTRO.cost
       };
 
+      const googleReimburseTotal = activitiesList.reduce((acc, a) => acc + getActivityGoogleReimbursement(a), 0);
+      const googleReimburseDone = activitiesList.filter(a => a.status === 'Listo').reduce((acc, a) => acc + getActivityGoogleReimbursement(a), 0);
+      const googleReimbursePending = Math.max(0, googleReimburseTotal - googleReimburseDone);
+
       return {
         totalPlanned,
         totalDone,
         totalTouches,
         totalCost,
+        googleReimburseTotal,
+        googleReimburseDone,
+        googleReimbursePending,
         gdCostTotal,
         gdLeadsTotal,
         avgCostPerActivity,
@@ -9401,6 +9755,7 @@ function jumpToCalendarMonth(monthIdx) {
       const otroTotalDone = (met.byAxis.OTRO?.done || 0) + (met.byAxis.INTERNO?.done || 0);
 
       // 1. Tarjetas por Eje: cantidad arriba, completados abajo; Interno + Otro unificados en "Otro"
+      const executedActsList = list.filter(a => a.status === 'Listo');
       const axisCards = [
         { key: 'ALL', title: 'Total', count: met.byAxis.ALL.planned, done: met.byAxis.ALL.done, dark: true },
         { key: 'GD', title: 'GD · Demanda', count: met.byAxis.GD.planned, done: met.byAxis.GD.done },
@@ -9509,14 +9864,14 @@ function jumpToCalendarMonth(monthIdx) {
           </div>
         </div>
 
-        <!-- Columna 3: ESTADÍSTICA PRESUPUESTO (3 boxes: Total Leads GD, Inversión GD, CPL) -->
+        <!-- Columna 3: ESTADÍSTICAS CON PRESUPUESTO + GASTO TOTAL AL LADO + REEMBOLSO GOOGLE -->
         <div onclick="openReportDrilldown('LEADS')" class="cursor-pointer bg-white rounded-3xl p-5 border-2 border-[#86dd30] shadow-sm space-y-3 transition">
-          <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
-            <div>
-              <span class="px-2.5 py-0.5 rounded-full bg-[#86dd30]/25 text-[#2d2a26] font-gp-title text-[10px] font-extrabold">ESTADÍSTICA PRESUPUESTO</span>
-              <h4 class="font-gp-title text-sm font-extrabold text-[#2d2a26] mt-1">Resumen High Level</h4>
+          <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 flex-1">
+              <h4 class="font-gp-title text-sm font-extrabold text-[#2d2a26]">Estadísticas con presupuesto</h4>
+              <span class="text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">${formatCurrencyAmount(met.totalCost)} invertido</span>
             </div>
-            <div class="w-9 h-9 rounded-2xl bg-[#86dd30]/25 text-[#2d2a26] flex items-center justify-center">
+            <div class="w-9 h-9 rounded-2xl bg-[#86dd30]/25 text-[#2d2a26] flex items-center justify-center shrink-0">
               <i data-lucide="trending-up" class="w-4 h-4"></i>
             </div>
           </div>
@@ -9525,13 +9880,19 @@ function jumpToCalendarMonth(monthIdx) {
             <div id="box-total-leads-gd" class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
               <span class="text-[10px] font-extrabold text-slate-500 uppercase block">Total de Leads GD</span>
               <strong class="text-xl font-extrabold text-[#2d2a26]">${met.totalLeads.toLocaleString('en-US')}</strong>
-              <span class="block text-[11px] font-semibold text-slate-600 mt-0.5">🇨🇱 Chile: <strong>${leadsCh.toLocaleString('en-US')}</strong> · 🇲🇽 México: <strong>${leadsMx.toLocaleString('en-US')}</strong></span>
+              <span class="block text-[11px] font-semibold text-slate-600 mt-0.5">Chile: <strong>${leadsCh.toLocaleString('en-US')}</strong> · México: <strong>${leadsMx.toLocaleString('en-US')}</strong></span>
             </div>
 
             <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
               <span class="text-[10px] font-extrabold text-slate-500 uppercase block">Inversión GD</span>
               <strong class="text-lg font-extrabold text-[#2d2a26]">${formatCurrencyAmount(met.gdCostTotal)}</strong>
-              <span class="block text-[11px] font-semibold text-slate-600 mt-0.5">${gdInvPct}% del gasto total · Gastado total: <strong>${formatCurrencyAmount(met.totalCost)}</strong></span>
+              <span class="block text-[11px] font-semibold text-slate-600 mt-0.5">${gdInvPct}% del gasto total</span>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-sky-50/80 border border-sky-200">
+              <span class="text-[10px] font-extrabold text-sky-900 uppercase block">Reembolsado / a reembolsar por Google</span>
+              <strong class="text-base font-extrabold text-sky-950">${formatCurrencyAmount(met.googleReimburseTotal)}</strong>
+              <span class="block text-[10px] font-semibold text-sky-800 mt-0.5">Reembolsado (Listo): <strong>${formatCurrencyAmount(met.googleReimburseDone)}</strong> · Por reembolsar: <strong>${formatCurrencyAmount(met.googleReimbursePending)}</strong></span>
             </div>
 
             <div class="p-3 rounded-2xl bg-[#86dd30]/25 border border-[#86dd30]">
@@ -9649,42 +10010,49 @@ function jumpToCalendarMonth(monthIdx) {
         `;
       }
 
-      // 5. Gráfico 3: Evolución Mensual — SOLO GENERACIÓN DE DEMANDA (GD) + Cantidad de Eventos GD abajo
+      // 5. Gráfico 3: Evolución mensual de leads (barra dividida en Chile vs México)
       const visibleMonths = [];
       for (let m = mFrom; m <= mTo; m++) visibleMonths.push(m);
-      const monthGdCounts = visibleMonths.map(mIdx => {
+      const monthLeadSeries = visibleMonths.map(mIdx => {
         const mGdItems = gdList.filter(a => getMonthFromDate(a.date) === mIdx);
-        const mGdEvents = mGdItems.filter(a => (a.kind || 'Evento') === 'Evento').length;
-        const mGdLeads = mGdItems.reduce((acc, a) => acc + parseNumericMetric(a.stats?.leads), 0);
-        return { mIdx, count: mGdItems.length, gdEvents: mGdEvents, leads: mGdLeads };
+        const mChLeads = mGdItems.filter(a => a.country === 'CH' || a.country === 'AMBOS').reduce((acc, a) => acc + parseNumericMetric(a.stats?.leads), 0);
+        const mMxLeads = mGdItems.filter(a => a.country === 'MX' || a.country === 'AMBOS').reduce((acc, a) => acc + parseNumericMetric(a.stats?.leads), 0);
+        const totalMLeads = mGdItems.reduce((acc, a) => acc + parseNumericMetric(a.stats?.leads), 0);
+        return { mIdx, totalLeads: totalMLeads, chLeads: mChLeads, mxLeads: mMxLeads };
       });
-      const maxMonthGdVal = Math.max(1, ...monthGdCounts.map(x => x.count));
-      const totalGdEventsInPeriod = monthGdCounts.reduce((acc, x) => acc + x.gdEvents, 0);
+      const maxMonthLeads = Math.max(1, ...monthLeadSeries.map(x => x.totalLeads));
 
       monthChart.innerHTML = `
         <div class="h-44 flex items-end gap-1.5 pt-5 pb-2 px-1 border-b border-slate-200">
-          ${monthGdCounts.map(item => {
-            const hPct = item.count === 0 ? 4 : Math.max(18, Math.round((item.count / maxMonthGdVal) * 100));
+          ${monthLeadSeries.map(item => {
+            const hPct = item.totalLeads === 0 ? 4 : Math.max(18, Math.round((item.totalLeads / maxMonthLeads) * 100));
+            const denom = Math.max(1, item.chLeads + item.mxLeads);
+            const chShare = Math.round((item.chLeads / denom) * 100);
+            const mxShare = 100 - chShare;
             return `
               <div class="flex-1 flex flex-col items-center justify-end h-full gap-1 min-w-0">
-                <span class="text-[10px] font-extrabold text-[#2d2a26] leading-none">${item.count > 0 ? item.count : ''}</span>
-                ${item.leads > 0 ? `<span class="text-[9px] font-extrabold text-emerald-700 leading-none">${item.leads}L</span>` : ''}
+                <span class="text-[10px] font-extrabold text-[#2d2a26] leading-none">${item.totalLeads > 0 ? item.totalLeads : ''}</span>
                 <div
-                  class="w-full rounded-t-lg transition-all ${item.count > 0 ? 'bg-[#86dd30]' : 'bg-slate-200'}"
+                  class="w-full rounded-t-lg overflow-hidden flex flex-col justify-end transition-all ${item.totalLeads > 0 ? 'border border-slate-300' : 'bg-slate-200'}"
                   style="height: ${hPct}%;"
-                  title="${MONTHS_ES[item.mIdx]}: ${item.count} actividades GD · ${item.gdEvents} Eventos GD · ${item.leads} Leads GD"
-                ></div>
+                  title="${MONTHS_ES[item.mIdx]}: Total ${item.totalLeads} leads · Chile: ${item.chLeads} · México: ${item.mxLeads}"
+                >
+                  ${item.totalLeads > 0 ? `
+                    <div style="height:${mxShare}%; background:#16a34a;" class="w-full flex items-center justify-center text-[8px] font-extrabold text-white leading-none">${item.mxLeads > 0 ? item.mxLeads : ''}</div>
+                    <div style="height:${chShare}%; background:#2563eb;" class="w-full flex items-center justify-center text-[8px] font-extrabold text-white leading-none">${item.chLeads > 0 ? item.chLeads : ''}</div>
+                  ` : ''}
+                </div>
                 <span class="text-[10px] font-bold text-slate-600">${MONTHS_ES[item.mIdx].slice(0, 3)}</span>
-                <span class="px-1 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[9px] font-extrabold leading-none" title="Eventos de Generación de Demanda en ${MONTHS_ES[item.mIdx]}">
-                  ${item.gdEvents} Ev
-                </span>
               </div>
             `;
           }).join('')}
         </div>
         <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-          <span>Total Acciones GD: <strong>${gdList.length}</strong> · Eventos de GD: <strong class="text-indigo-800">${totalGdEventsInPeriod}</strong></span>
-          <span>Total Leads GD: <strong class="text-emerald-700">${met.byAxis.GD.leads}</strong></span>
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#2563eb]"></span>Chile</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#16a34a]"></span>México</span>
+          </div>
+          <span>Total Leads: <strong>${met.totalLeads}</strong></span>
         </div>
       `;
 
