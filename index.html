@@ -1208,13 +1208,9 @@
            TAB 3: CALENDARIO MENSUAL COMPARTIBLE
            ==================================================================== -->
       <div id="tab-calendar" class="gp-tab-panel hidden space-y-4">
-        <!-- Actividades del Mes Seleccionado arriba del Calendario (no se incluye en la descarga del calendario) -->
-        <div id="calendar-month-activities-top" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5 hide-on-share">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 id="cal-top-activities-title" class="font-gp-title text-xs font-extrabold text-[#2d2a26]">Actividades del Mes</h3>
-            <span id="cal-top-activities-count" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[11px] font-bold text-slate-600">0</span>
-          </div>
-          <div id="cal-top-activities-list" class="flex flex-wrap gap-2"></div>
+        <!-- Resumen del Mes Seleccionado arriba del Calendario (mismo formato de 4 tarjetas que Hoja de Ruta) -->
+        <div id="calendar-month-activities-top" class="hide-on-share">
+          <div id="cal-top-activities-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
         </div>
 
         <!-- Barra de Herramientas del Calendario (Oculta en Modo Compartir) -->
@@ -1789,9 +1785,8 @@
             </div>
             <div id="report-axis-summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
 
+            <!-- Lista dinámica de Ejecutadas (Listo) -->
             <div id="report-executed-summary-box" class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-3"></div>
-
-            </div>
 
             <!-- Panel Desplegable Drilldown -->
             <div id="report-drilldown-panel" class="hidden rounded-2xl bg-slate-50 border-2 border-[#2d2a26] p-4 space-y-3">
@@ -2729,6 +2724,7 @@
               <input
                 id="cloud-sync-url"
                 type="url"
+                autocomplete="off"
                 placeholder="Ej: https://api.jsonbin.io/v3/b/6758..."
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-mono outline-none focus:border-[#00C5BB]"
               />
@@ -2739,6 +2735,7 @@
               <input
                 id="cloud-sync-key"
                 type="password"
+                autocomplete="new-password"
                 placeholder="Ej: $2a$10$..."
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-mono outline-none focus:border-[#00C5BB]"
               />
@@ -2850,6 +2847,7 @@
           <div class="sm:col-span-2">
             <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Meses puntuales o repetidos <span class="text-slate-400 font-normal">(Opcional · ej: Diciembre y Junio)</span></label>
             <div id="otro-months-checkboxes" class="flex flex-wrap gap-1.5 p-2 rounded-xl border border-slate-200 bg-slate-50"><label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold cursor-pointer"><input type="checkbox" class="otro-month-cb rounded" value="0" /><span>Ene</span></label><label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold cursor-pointer"><input type="checkbox" class="otro-month-cb rounded" value="1" /><span>Feb</span></label><label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold cursor-pointer"><input type="checkbox" class="otro-month-cb rounded" value="2" /><span>Mar</span></label><label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold cursor-pointer"><input type="checkbox" class="otro-month-cb rounded" value="3" /><span>Abr</span></label><label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold cursor-pointer"><input type="checkbox" class="otro-month-cb rounded" value="4" /><span>May</span></label><label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold cursor-pointer"><input type="checkbox" class="otro-month-cb rounded" value="5" /><span>Jun</span></label><label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold cursor-pointer"><input type="checkbox" class="otro-month-cb rounded" value="6" /><span>Jul</span></label><label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold cursor-pointer"><input type="checkbox" class="otro-month-cb rounded" value="7" /><span>Ago</span></label><label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold cursor-pointer"><input type="checkbox" class="otro-month-cb rounded" value="8" /><span>Sep</span></label><label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold cursor-pointer"><input type="checkbox" class="otro-month-cb rounded" value="9" /><span>Oct</span></label><label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold cursor-pointer"><input type="checkbox" class="otro-month-cb rounded" value="10" /><span>Nov</span></label><label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold cursor-pointer"><input type="checkbox" class="otro-month-cb rounded" value="11" /><span>Dic</span></label></div>
+          </div>
           <div>
             <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">País / Mercado</label>
             <select id="otro-country" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]">
@@ -5110,10 +5108,12 @@
       const kpiBar = document.getElementById('gpnet-kpi-bar');
       const tasksOnlyBar = document.getElementById('tasks-only-total-bar');
       const tasksHeroTotal = document.getElementById('tasks-hero-total');
+      state.activeGpnetTab = tabName;
       const showFourCards = (tabName === 'roadmap' || tabName === 'stats');
       if (kpiBar) {
         kpiBar.classList.toggle('!hidden', !showFourCards);
       }
+      updateKpis();
 
       if (tabName === 'tasks') {
         if (tasksOnlyBar) tasksOnlyBar.classList.remove('hidden');
@@ -5531,11 +5531,18 @@
 
     function updateKpis() {
       const yr = state.selectedYear || 2026;
-      const yearActs = state.activities.filter(a => getYearFromDate(a.date) === yr);
-      const total = yearActs.length;
-      const bothCount = yearActs.filter(a => a.country === 'AMBOS').length;
-      const chOnlyCount = yearActs.filter(a => a.country === 'CH').length;
-      const mxOnlyCount = yearActs.filter(a => a.country === 'MX').length;
+      const isReportTab = state.activeGpnetTab === 'stats';
+      let baseActs;
+      if (isReportTab && Array.isArray(window.__lastFilteredReportList)) {
+        baseActs = window.__lastFilteredReportList.filter(a => a.status === 'Listo');
+      } else {
+        const yrActs = state.activities.filter(a => getYearFromDate(a.date) === yr);
+        baseActs = isReportTab ? yrActs.filter(a => a.status === 'Listo') : yrActs;
+      }
+      const total = baseActs.length;
+      const bothCount = baseActs.filter(a => a.country === 'AMBOS').length;
+      const chOnlyCount = baseActs.filter(a => a.country === 'CH').length;
+      const mxOnlyCount = baseActs.filter(a => a.country === 'MX').length;
 
       const elTotalLbl = document.getElementById('kpi-total-label');
       const navRmLbl = document.getElementById('nav-tab-roadmap-label');
@@ -6261,9 +6268,12 @@
                 const activeMonths = new Set(getOtroActiveMonths(item));
                 const sLabel = MONTHS_ES[item.startMonth ?? 0] || 'Enero';
                 const eLabel = MONTHS_ES[item.endMonth ?? 11] || 'Diciembre';
-                const rangeSub = (item.startDate || item.endDate)
-                  ? `${sLabel} – ${eLabel} (${item.startDate ? formatShortDate(item.startDate) : 'Inicio'} → ${item.endDate ? formatShortDate(item.endDate) : 'Fin'})`
-                  : `${sLabel} – ${eLabel}`;
+                const hasSpecific = Array.isArray(item.specificMonths) && item.specificMonths.length > 0;
+                const rangeSub = hasSpecific
+                  ? item.specificMonths.map(idx => MONTHS_ES[idx] || '').filter(Boolean).join(' · ')
+                  : ((item.startDate || item.endDate)
+                      ? `${sLabel} – ${eLabel} (${item.startDate ? formatShortDate(item.startDate) : 'Inicio'} → ${item.endDate ? formatShortDate(item.endDate) : 'Fin'})`
+                      : `${sLabel} – ${eLabel}`);
                 return `
                   <tr class="hover:bg-slate-50/70">
                     <td class="px-4 py-2.5 font-bold text-[#2d2a26]">
@@ -7250,14 +7260,14 @@ function jumpToCalendarMonth(monthIdx) {
         .filter(a => matchesCountryFilter(a.country, state.calendarCountry))
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
-      if (topTitleEl) topTitleEl.textContent = `Actividades de ${MONTHS_ES[month]} ${year}`;
+      if (topTitleEl) topTitleEl.textContent = `${MONTHS_ES[month]} ${year}`;
       if (topCountEl) topCountEl.textContent = `${totalMonthCount}`;
       if (topListEl) {
         topListEl.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5';
         topListEl.innerHTML = `
           <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
             <div>
-              <p class="text-[11px] font-gp-title font-bold text-slate-400">Total actividades</p>
+              <p class="text-[11px] font-gp-title font-bold text-slate-400">Total actividades · ${MONTHS_ES[month]}</p>
               <p class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">${totalMonthCount}</p>
             </div>
             <div class="w-10 h-10 rounded-xl bg-[#86dd30]/20 text-[#2d2a26] flex items-center justify-center shrink-0">
@@ -7322,7 +7332,7 @@ function jumpToCalendarMonth(monthIdx) {
         cells.push(`
           <div
             onclick="openActivityModal(null, '${dateIso}')"
-            class="group min-h-[115px] p-2 'hover:bg-slate-50/80' transition cursor-pointer flex flex-col justify-between"
+            class="group min-h-[115px] p-2 hover:bg-slate-50/80 transition cursor-pointer flex flex-col justify-between"
           >
             <div>
               <div class="flex items-center justify-between mb-1.5">
@@ -8114,224 +8124,336 @@ function jumpToCalendarMonth(monthIdx) {
         const subtasks = Array.isArray(t.subtasks) ? t.subtasks : [];
         const ownersList = getItemOwnersList(t);
         const doneCount = subtasks.filter(s => s.done).length;
-        const isExpanded = Boolean(state.expandedTaskCards && state.expandedTaskCards[t.id]);
-        const dueBadge = getTaskDueBadge(t.dueDate, t.status);
-        const isDueSoonOrOverdue = t.status !== 'Listo' && dueBadge && (dueBadge.text.includes('Vencida') || dueBadge.text.includes('Vence hoy') || dueBadge.text.includes('Mañana'));
+        const todayDayNum = parseIsoDateToDayNumber(getTodayIsoLocal());
+        const dueDayNum = t.dueDate ? parseIsoDateToDayNumber(t.dueDate) : null;
+        const isOverdue = t.status !== 'Listo' && dueDayNum !== null && todayDayNum !== null && dueDayNum < todayDayNum;
+        const isDueSoon = t.status !== 'Listo' && isTaskDueSoonOrOverdue(t);
+        const showDueAlert = isOverdue || isDueSoon;
+        const dueAlertLabel = isOverdue ? '⚠ Vencida' : (dueDayNum === todayDayNum ? '⚠ Vence hoy' : '⚠ Vence mañana');
 
         return `
-          <div class="bg-white rounded-2xl p-4 border-2 ${isDueSoonOrOverdue ? 'border-amber-400' : 'border-slate-200/90'} hover:border-[#86dd30] shadow-2xs transition space-y-3">
-            <!-- Cabecera compacta: solo el título -->
-            <div class="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onclick="toggleTaskCardExpand('${escapeHtml(t.id)}')"
-                class="flex-1 text-left flex items-center gap-2 font-gp-title text-sm font-extrabold text-[#2d2a26] hover:text-[#5ea31d] transition cursor-pointer"
-                title="Tocar para ver o plegar el detalle"
-              >
-                <i data-lucide="${isExpanded ? 'chevron-down' : 'chevron-right'}" class="w-4 h-4 text-[#5ea31d] shrink-0"></i>
-                <span class="leading-snug">${escapeHtml(t.title)}</span>
-              </button>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${t.status !== 'Listo' ? `
-                  <button
-                    type="button"
-                    onclick="changeTaskStatus('${escapeHtml(t.id)}', '${t.status === 'Pendiente' ? 'En Proceso' : 'Listo'}')"
-                    class="px-2.5 py-1 rounded-lg bg-[#86dd30]/25 hover:bg-[#86dd30] text-[#2d2a26] text-[11px] font-extrabold transition"
-                    title="${t.status === 'Pendiente' ? 'Pasar a En Proceso' : 'Marcar como Listo'}"
-                  >
-                    ${t.status === 'Pendiente' ? 'Iniciar' : 'Listo'}
-                  </button>
-                ` : `
-                  <button
-                    type="button"
-                    onclick="changeTaskStatus('${escapeHtml(t.id)}', 'Pendiente')"
-                    class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 text-[11px] font-bold transition"
-                  >
-                    Reabrir
-                  </button>
-                `}
+          <div class="bg-white rounded-2xl p-4 border-2 ${showDueAlert ? 'border-amber-400' : 'border-slate-200/90'} hover:border-[#86dd30] shadow-sm transition">
+            <!-- Título principal únicamente (clic para desplegar detalle abajo) -->
+            <button
+              type="button"
+              onclick="toggleTaskCardExpand('${escapeHtml(t.id)}')"
+              class="w-full text-left flex items-center justify-between gap-2 group cursor-pointer"
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="${state.expandedTaskCards[t.id] ? 'chevron-down' : 'chevron-right'}" class="w-4 h-4 text-[#5ea31d] shrink-0"></i>
+                <span class="text-sm font-extrabold text-[#2d2a26] group-hover:text-[#5ea31d] leading-snug transition">${escapeHtml(t.title)}</span>
               </div>
-            </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${showDueAlert ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-extrabold">${dueAlertLabel}</span>` : ''}
+              </div>
+            </button>
 
-            ${!isExpanded ? '' : `
-              <!-- Detalle desplegable -->
-              <div class="pt-3 border-t border-slate-100 space-y-3.5">
-                ${isDueSoonOrOverdue ? `
-                  <div class="rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs font-extrabold text-amber-950 flex items-center gap-2">
-                    <span>⚠ Alerta de vencimiento: ${escapeHtml(dueBadge.text)}${t.dueDate ? ` (${formatShortDate(t.dueDate)})` : ''}</span>
-                  </div>
-                ` : ''}
-
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-slate-700">
-                      ${getCountryFlag(t.country)}
+            <div class="${state.expandedTaskCards[t.id] ? 'space-y-4 pt-3.5 mt-3.5 border-t border-slate-100' : 'hidden'}">
+              <!-- Cabecera de metadatos dentro del desplegable: País, Vencimiento, Editar / Eliminar -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">
+                    ${getCountryFlag(t.country)}
+                  </span>
+                  ${t.dueDate ? `
+                    <span class="px-2.5 py-1 rounded-lg ${showDueAlert ? 'bg-amber-100 border border-amber-300 text-amber-950' : 'bg-amber-50 border border-amber-200 text-amber-900'} text-xs font-bold">
+                      Vence: ${formatShortDate(t.dueDate)}${showDueAlert ? ` (${dueAlertLabel.replace('⚠ ', '')})` : ''}
                     </span>
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-[#2d2a26]">
-                      Resp: ${escapeHtml(formatItemOwnersLabel(t))}
-                    </span>
-                    ${t.dueDate ? `
-                      <span class="px-2.5 py-1 rounded-lg ${dueBadge ? dueBadge.cls : 'bg-amber-50 text-amber-900'} text-xs font-bold">
-                        Vence: ${formatShortDate(t.dueDate)}${dueBadge ? ` · ${escapeHtml(dueBadge.text)}` : ''}
-                      </span>
-                    ` : `
-                      <span class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-400 text-xs">Sin fecha límite</span>
-                    `}
-                  </div>
-                  <div class="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onclick="openEditTaskModal('${escapeHtml(t.id)}')"
-                      class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#86dd30] text-slate-700 hover:text-[#2d2a26] text-xs font-bold inline-flex items-center gap-1 transition"
-                    >
-                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                      <span>Editar</span>
-                    </button>
-                    <button
-                      type="button"
-                      onclick="deleteTask('${escapeHtml(t.id)}')"
-                      class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition"
-                      title="Eliminar tarea"
-                    >
-                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </div>
+                  ` : `
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-400 text-xs">Sin fecha límite</span>
+                  `}
                 </div>
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onclick="openEditTaskModal('${escapeHtml(t.id)}')"
+                    class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#86dd30] text-slate-700 hover:text-[#2d2a26] text-xs font-bold inline-flex items-center gap-1 transition"
+                    title="Editar tarea, responsables o ítems"
+                  >
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    <span>Editar</span>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deleteTask('${escapeHtml(t.id)}')"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition"
+                    title="Eliminar pendiente"
+                  >
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
 
-                ${subtasks.length > 0 ? `
-                  <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 space-y-2">
-                    <div class="flex items-center justify-between text-[11px]">
-                      <span class="font-gp-title font-bold text-slate-500">Acciones por persona</span>
-                      <span class="font-bold text-[#2d2a26]">${doneCount}/${subtasks.length} listas</span>
-                    </div>
-                    <div class="space-y-1.5">
-                      ${subtasks.map(st => `
-                        <label class="flex items-start gap-2 text-xs bg-white px-2.5 py-2 rounded-xl border border-slate-100 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            ${st.done ? 'checked' : ''}
-                            onchange="toggleTaskSubitem('${escapeHtml(t.id)}', '${escapeHtml(st.id)}')"
-                            class="mt-0.5 rounded border-slate-300 text-[#2d2a26]"
-                          />
-                          <div class="flex-1 min-w-0">
-                            <span class="font-extrabold text-[#2d2a26]">${escapeHtml(st.owner || 'Responsable')}:</span>
-                            <span class="${st.done ? 'line-through text-slate-400' : 'text-slate-700'}">${escapeHtml(st.text)}</span>
-                          </div>
-                        </label>
-                      `).join('')}
-                    </div>
-                  </div>
-                ` : ''}
+              <!-- Propietarios / Responsables asignados -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-400 mr-1">Responsables:</span>
+                ${ownersList.map(ow => `
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${ow === 'Todos' ? 'bg-[#2d2a26] text-[#86dd30]' : 'bg-[#86dd30]/25 text-[#2d2a26]'} text-xs font-extrabold">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                    ${escapeHtml(ow)}
+                  </span>
+                `).join('')}
+              </div>
+            <!-- Tareas por usuario dentro de la misma tarea -->
+            <div class="rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100/70 border border-slate-200/90 p-4 space-y-3 shadow-2xs">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-gp-title font-extrabold text-[#2d2a26]">
+                  Tareas por Usuario ${subtasks.length > 0 ? `(${doneCount}/${subtasks.length})` : ''}
+                </span>
+              </div>
 
-                <!-- Agregar acción rápida a un usuario -->
-                <form onsubmit="addSubtaskToExistingTask(event, '${escapeHtml(t.id)}')" class="grid grid-cols-1 sm:grid-cols-12 gap-1.5">
-                  <select id="add-sub-owner-${escapeHtml(t.id)}" class="sm:col-span-4 px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
-                    ${getUsers().map(u => `<option value="${escapeHtml(u.fullName)}">${escapeHtml(u.fullName)}</option>`).join('')}
+              ${(() => {
+                const activeSubtasks = subtasks.filter(sub => (sub.status || (sub.done ? 'Listo' : 'Pendiente')) !== 'Listo');
+                const doneSubtasks = subtasks.filter(sub => (sub.status || (sub.done ? 'Listo' : 'Pendiente')) === 'Listo');
+                const renderSubRow = (sub, isDoneRow) => {
+                  const curSubSt = sub.status || (sub.done ? 'Listo' : 'Pendiente');
+                  const subComments = Array.isArray(sub.comments) ? sub.comments : [];
+                  return `
+                    <div class="p-3.5 rounded-2xl bg-white border ${isDoneRow ? 'border-emerald-200/80 bg-emerald-50/30' : 'border-slate-200'} space-y-2.5 shadow-2xs">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-sm leading-snug flex-1 min-w-[180px]">
+                          <span class="inline-block px-2.5 py-0.5 rounded-lg bg-[#2d2a26] text-[#86dd30] font-bold text-xs mr-1.5">${escapeHtml(sub.owner)}</span>
+                          <span class="${isDoneRow ? 'line-through text-slate-500 font-medium' : 'text-[#2d2a26] font-bold'}">${escapeHtml(sub.text)}</span>
+                          ${sub.dueDate ? `<span class="ml-1.5 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">📅 ${formatShortDate(sub.dueDate)}</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                          <select
+                            onchange="setTaskSubitemStatus('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}', this.value)"
+                            class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 text-[#2d2a26] outline-none focus:border-[#86dd30]"
+                          >
+                            <option value="Pendiente" ${curSubSt === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                            <option value="En Proceso" ${curSubSt === 'En Proceso' ? 'selected' : ''}>En Proceso</option>
+                            <option value="Listo" ${curSubSt === 'Listo' ? 'selected' : ''}>Listo</option>
+                          </select>
+                          <button type="button" onclick="editSubtaskItem('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}')" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700" title="Editar tarea">Editar</button>
+                          <button type="button" onclick="deleteSubtaskItem('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}')" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-500 text-red-600 hover:text-white text-xs font-bold transition" title="Eliminar tarea">×</button>
+                        </div>
+                      </div>
+
+                      ${subComments.length > 0 ? `
+                        <div class="space-y-1.5 pl-2.5 border-l-2 border-[#86dd30]">
+                          ${subComments.map((sc, scIdx) => `
+                            <div class="flex items-start justify-between gap-2 text-xs bg-slate-50 px-3 py-1.5 rounded-xl">
+                              <span class="text-slate-700 leading-relaxed"><strong class="text-[#2d2a26]">${escapeHtml(sc.author)}:</strong> ${escapeHtml(sc.text)}${sc.edited ? ' <em class="text-[10px] text-slate-400">(editado)</em>' : ''}</span>
+                              <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="editSubtaskComment('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}', ${scIdx})" class="text-[11px] font-bold text-slate-500 hover:text-[#2d2a26]">Editar</button>
+                                <button type="button" onclick="deleteSubtaskComment('${escapeHtml(t.id)}', '${escapeHtml(sub.id)}', ${scIdx})" class="text-xs font-bold text-slate-400 hover:text-red-600">×</button>
+                              </div>
+                            </div>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+
+                      <form onsubmit="addSubtaskComment(event, '${escapeHtml(t.id)}', '${escapeHtml(sub.id)}')" class="flex items-center gap-2">
+                        <input
+                          id="sub-comment-inp-${escapeHtml(t.id)}-${escapeHtml(sub.id)}"
+                          type="text"
+                          placeholder="Comentario..."
+                          class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-slate-50 outline-none focus:border-[#86dd30]"
+                        />
+                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-[#86dd30] text-[#2d2a26] font-bold text-xs transition shrink-0">Comentar</button>
+                      </form>
+                    </div>
+                  `;
+                };
+
+                return `
+                  ${activeSubtasks.length > 0 ? `
+                    <div class="space-y-2.5">
+                      ${activeSubtasks.map(sub => renderSubRow(sub, false)).join('')}
+                    </div>
+                  ` : `
+                    <p class="text-xs text-slate-400 italic py-1">${doneSubtasks.length > 0 ? 'Todas las tareas de este bloque están en Listos.' : 'Agregá tareas con responsable, fecha y estado.'}</p>
+                  `}
+
+                  ${doneSubtasks.length > 0 ? `
+                    <details class="rounded-2xl bg-emerald-50/50 border border-emerald-200/80 p-3">
+                      <summary class="cursor-pointer list-none flex items-center justify-between text-xs font-gp-title font-extrabold text-emerald-900">
+                        <span>✓ Listos (${doneSubtasks.length})</span>
+                        <span class="text-[11px] font-semibold text-emerald-700">Ver / ocultar</span>
+                      </summary>
+                      <div class="mt-2.5 space-y-2">
+                        ${doneSubtasks.map(sub => renderSubRow(sub, true)).join('')}
+                      </div>
+                    </details>
+                  ` : ''}
+                `;
+              })()}
+
+              <form onsubmit="addSubtaskWithMeta(event, '${escapeHtml(t.id)}')" class="rounded-2xl bg-white border border-slate-200 p-3 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <select id="add-sub-owner-${escapeHtml(t.id)}" class="sm:col-span-4 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
+                    ${users.map(u => `<option value="${escapeHtml(u.fullName)}">${escapeHtml(u.fullName)}</option>`).join('')}
                   </select>
+                  <input
+                    id="add-sub-date-${escapeHtml(t.id)}"
+                    type="date"
+                    class="sm:col-span-4 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 outline-none focus:border-[#86dd30]"
+                  />
+                  <select id="add-sub-status-${escapeHtml(t.id)}" class="sm:col-span-4 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="En Proceso">En Proceso</option>
+                    <option value="Listo">Listo</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-2">
                   <input
                     id="add-sub-text-${escapeHtml(t.id)}"
                     type="text"
-                    placeholder="Asignar acción a usuario..."
-                    class="sm:col-span-6 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#86dd30]"
+                    placeholder="Nombre de la tarea a hacer..."
+                    class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 outline-none focus:border-[#86dd30]"
                   />
-                  <button type="submit" class="sm:col-span-2 py-1.5 px-2 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] text-xs font-bold transition">
-                    + Ítem
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] text-xs font-extrabold shrink-0 transition">
+                    + Agregar tarea
                   </button>
-                </form>
-
-                <!-- Comentarios -->
-                <div class="pt-2 border-t border-slate-100 space-y-2">
-                  <p class="text-[11px] font-gp-title font-bold text-slate-400">Comentarios (${comments.length})</p>
-                  ${comments.length > 0 ? `
-                    <div class="space-y-1.5 max-h-36 overflow-y-auto pr-1">
-                      ${comments.map((c, cIdx) => `
-                        <div class="bg-slate-50 rounded-xl px-3 py-2 text-xs border border-slate-100">
-                          <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400 mb-0.5">
-                            <span class="font-bold text-[#2d2a26]">${escapeHtml(c.author)}</span>
-                            <div class="flex items-center gap-1.5">
-                              <span>${escapeHtml(c.date)}</span>
-                              <button type="button" onclick="editTaskComment('${escapeHtml(t.id)}', ${cIdx})" class="text-slate-500 hover:text-[#2d2a26] font-bold" title="Editar comentario">Editar</button>
-                            </div>
-                          </div>
-                          <p class="text-slate-700 leading-relaxed">${escapeHtml(c.text)}${c.edited ? ' <span class="text-[10px] text-slate-400">(editado)</span>' : ''}</p>
-                        </div>
-                      `).join('')}
-                    </div>
-                  ` : ''}
-
-                  <form onsubmit="addTaskComment(event, '${escapeHtml(t.id)}')" class="flex gap-1.5">
-                    <input
-                      id="comment-input-${escapeHtml(t.id)}"
-                      type="text"
-                      placeholder="Escribir comentario..."
-                      class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#86dd30]"
-                    />
-                    <button
-                      type="submit"
-                      class="px-3 py-1.5 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] text-xs font-bold transition"
-                    >
-                      Comentar
-                    </button>
-                  </form>
                 </div>
+              </form>
+            </div>
+
+            <!-- Selector rápido de estado -->
+            <div class="pt-2 border-t border-slate-100 flex items-center gap-1.5">
+              ${['Pendiente', 'En Proceso', 'Listo'].map(st => `
+                <button
+                  type="button"
+                  onclick="changeTaskStatus('${escapeHtml(t.id)}', '${st}')"
+                  class="flex-1 py-2 rounded-xl text-xs font-extrabold transition ${
+                    t.status === st
+                      ? 'bg-[#2d2a26] text-[#86dd30] shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }"
+                >
+                  ${st}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Sección de Comentarios Amplia y Legible -->
+            <div class="pt-3 border-t border-slate-200/80 space-y-2.5">
+              <div class="flex items-center justify-between text-xs font-extrabold text-[#2d2a26]">
+                <span class="inline-flex items-center gap-1.5">
+                  <i data-lucide="message-square" class="w-4 h-4 text-[#5ea31d]"></i>
+                  <span>Comentarios (${comments.length})</span>
+                </span>
               </div>
-            `}
+
+              ${comments.length > 0 ? `
+                <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                  ${comments.map((c, cIdx) => `
+                    <div class="bg-amber-50/60 border border-amber-200/70 rounded-2xl px-3.5 py-2.5">
+                      <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                        <strong class="text-[#2d2a26] font-extrabold">${escapeHtml(c.author)}</strong>
+                        <div class="flex items-center gap-2">
+                          <span>${escapeHtml(c.date)}</span>
+                          <button type="button" onclick="editTaskComment('${escapeHtml(t.id)}', ${cIdx})" class="text-[11px] font-bold text-slate-500 hover:text-[#2d2a26]" title="Editar comentario">Editar</button>
+                          <button type="button" onclick="deleteTaskComment('${escapeHtml(t.id)}', ${cIdx})" class="text-slate-400 hover:text-red-600 font-bold text-xs" title="Borrar comentario">×</button>
+                        </div>
+                      </div>
+                      <p class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(c.text)}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              <form onsubmit="addTaskComment(event, '${escapeHtml(t.id)}')" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <textarea
+                  id="comment-input-${escapeHtml(t.id)}"
+                  rows="2"
+                  placeholder="Escribir comentario amplio y claro..."
+                  class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#86dd30]"
+                ></textarea>
+                <button
+                  type="submit"
+                  class="px-4 py-2.5 rounded-xl bg-[#86dd30] hover:bg-[#78c928] text-[#2d2a26] text-xs font-extrabold transition shrink-0"
+                >
+                  Comentar
+                </button>
+              </form>
+            </div>
+            </div>
           </div>
         `;
       };
 
       const renderCompletedCard = t => {
+        const who = t.completedBy || formatItemOwnersLabel(t);
+        const when = t.completedAt || (t.dueDate ? formatShortDate(t.dueDate) : 'Fecha no registrada');
         const comments = Array.isArray(t.comments) ? t.comments : [];
-        const ownersList = getItemOwnersList(t);
         return `
-          <div class="bg-white rounded-2xl p-4 border border-emerald-200/80 shadow-2xs space-y-2.5">
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-gp-title text-xs font-extrabold text-[#2d2a26] leading-snug">${escapeHtml(t.title)}</span>
-              <button type="button" onclick="changeTaskStatus('${escapeHtml(t.id)}', 'Pendiente')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-[10px] font-bold text-slate-700 shrink-0">Reabrir</button>
+              <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-xs font-bold text-slate-700">
+                ${getCountryFlag(t.country)}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                ✓ Listo
+              </span>
             </div>
-            <p class="text-[11px] text-emerald-800 font-semibold">
-              Completada por ${escapeHtml(t.completedBy || ownersList.join(', ') || 'Equipo')}${t.completedAt ? ` · ${escapeHtml(t.completedAt)}` : ''}
-            </p>
-            ${comments.length > 0 ? `<p class="text-[11px] text-slate-500 border-t border-slate-100 pt-1.5">${escapeHtml(comments[comments.length - 1].text)}</p>` : ''}
+
+            <p class="text-sm font-bold text-slate-800 leading-snug">${escapeHtml(t.title)}</p>
+
+            <div class="rounded-xl bg-white border border-emerald-200/80 p-3 text-xs space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400">Completado por:</span>
+                <strong class="text-[#2d2a26]">${escapeHtml(who)}</strong>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400">Fecha y hora:</span>
+                <strong class="text-emerald-800">${escapeHtml(when)}</strong>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400">Responsables:</span>
+                <span class="text-slate-700 font-semibold">${escapeHtml(formatItemOwnersLabel(t))}</span>
+              </div>
+            </div>
+
+            ${comments.length > 0 ? `
+              <p class="text-xs text-slate-600 bg-white p-2.5 rounded-xl border border-slate-200">Último comentario: <em>"${escapeHtml(comments[comments.length - 1].text)}"</em></p>
+            ` : ''}
+
+            <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onclick="changeTaskStatus('${escapeHtml(t.id)}', 'Pendiente')"
+                class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#86dd30] text-xs font-bold text-slate-700 transition"
+              >
+                Reabrir tarea
+              </button>
+              <button
+                type="button"
+                onclick="deleteTask('${escapeHtml(t.id)}')"
+                class="text-slate-400 hover:text-red-500 transition p-1"
+                title="Eliminar del historial"
+              >
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
           </div>
         `;
       };
 
-      const colPendiente = document.getElementById('col-pendiente');
-      const colProceso = document.getElementById('col-proceso');
-      const colListo = document.getElementById('col-listo');
-      const cPend = document.getElementById('count-col-pendiente');
-      const cProc = document.getElementById('count-col-proceso');
-      const cList = document.getElementById('count-col-listo');
-
-      const pList = activeTasks.filter(t => t.status === 'Pendiente');
-      const prList = activeTasks.filter(t => t.status === 'En Proceso');
-      const lList = activeTasks.filter(t => t.status === 'Listo');
-
-      if (cPend) cPend.textContent = pList.length;
-      if (cProc) cProc.textContent = prList.length;
-      if (cList) cList.textContent = lList.length;
-
-      if (colPendiente) {
-        colPendiente.innerHTML = pList.length
-          ? pList.map(renderCard).join('')
-          : `<p class="text-xs text-slate-400 italic text-center py-6">Sin tareas en Pendiente.</p>`;
+      if (eventChecklistSection && eventChecklistGrid) {
+        if (visibleEventAutoTasks.length > 0) {
+          eventChecklistSection.classList.remove('hidden');
+          if (countEventAutoEl) countEventAutoEl.textContent = visibleEventAutoTasks.length;
+          eventChecklistGrid.innerHTML = visibleEventAutoTasks.map(renderCard).join('');
+        } else {
+          eventChecklistSection.classList.add('hidden');
+        }
       }
-      if (colProceso) {
-        colProceso.innerHTML = prList.length
-          ? prList.map(renderCard).join('')
-          : `<p class="text-xs text-slate-400 italic text-center py-6">Sin tareas En Proceso.</p>`;
-      }
+
+      const emptyMsg = `<p class="text-xs text-slate-400 italic text-center py-6">Sin tareas en esta columna.</p>`;
+      colPendiente.innerHTML = groups['Pendiente'].length ? groups['Pendiente'].map(renderCard).join('') : emptyMsg;
+      colProceso.innerHTML = groups['En Proceso'].length ? groups['En Proceso'].map(renderCard).join('') : emptyMsg;
       if (colListo) {
-        colListo.innerHTML = lList.length
-          ? lList.map(renderCompletedCard).join('')
+        colListo.innerHTML = groups['Listo'].length
+          ? groups['Listo'].map(renderCompletedCard).join('')
           : `<p class="col-span-full text-xs text-slate-400 italic text-center py-6">Todavía no hay tareas marcadas como Listo.</p>`;
       }
 
       refreshIcons();
     }
 
-// ========================================================================
+    // ========================================================================
     // RECORDATORIOS AL ENTRAR AL ESPACIO + ESTADÍSTICAS POST-EVENTO
     // ========================================================================
     function getTodayIsoLocal() {
@@ -9618,6 +9740,7 @@ function jumpToCalendarMonth(monthIdx) {
       renderReportCommercialMultiDropdown();
       const { list, met, mFrom, mTo, fYear } = getFilteredReportContext();
       window.__lastFilteredReportList = list;
+      if (state.activeGpnetTab === 'stats') updateKpis();
 
       const monthRangeLbl = document.getElementById('chart-month-range-lbl');
       if (monthRangeLbl) monthRangeLbl.textContent = `${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]} ${fYear === 'ALL' ? '(Todos)' : fYear}`;
@@ -9627,15 +9750,7 @@ function jumpToCalendarMonth(monthIdx) {
 
       // 1. Tarjetas por Eje: cantidad arriba, completados abajo; Interno + Otro unificados en "Otro"
       const executedActsList = list.filter(a => a.status === 'Listo');
-      const axisCards = [
-        { key: 'ALL', title: 'Total', count: met.byAxis.ALL.planned, done: met.byAxis.ALL.done, dark: true },
-        { key: 'GD', title: 'GD · Demanda', count: met.byAxis.GD.planned, done: met.byAxis.GD.done },
-        { key: 'POS', title: 'Posicionamiento', count: met.byAxis.POS.planned, done: met.byAxis.POS.done },
-        { key: 'RELAC', title: 'Relacionamiento', count: met.byAxis.RELAC.planned, done: met.byAxis.RELAC.done },
-        { key: 'OTRO', title: 'Otro', count: otroTotalPlanned, done: otroTotalDone }
-      ];
-
-            const execBox = document.getElementById('report-executed-summary-box');
+      const execBox = document.getElementById('report-executed-summary-box');
       if (execBox) {
         const exCross = executedActsList.filter(a => a.country === 'AMBOS').length;
         const exCh = executedActsList.filter(a => a.country === 'CH').length;
@@ -9647,7 +9762,7 @@ function jumpToCalendarMonth(monthIdx) {
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
             <div class="p-3 rounded-xl bg-[#2d2a26] text-white flex items-center justify-between">
-              <span class="font-bold text-[#86dd30]">Total ejecutadas</span>
+              <span class="font-bold text-[#86dd30]">Total actividades</span>
               <strong class="text-sm font-extrabold">${executedActsList.length}</strong>
             </div>
             <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
@@ -9676,8 +9791,15 @@ function jumpToCalendarMonth(monthIdx) {
           }
         `;
       }
+      const axisCards = [
+        { key: 'ALL', title: 'Total', count: met.byAxis.ALL.planned, done: met.byAxis.ALL.done, dark: true },
+        { key: 'GD', title: 'GD · Demanda', count: met.byAxis.GD.planned, done: met.byAxis.GD.done },
+        { key: 'POS', title: 'Posicionamiento', count: met.byAxis.POS.planned, done: met.byAxis.POS.done },
+        { key: 'RELAC', title: 'Relacionamiento', count: met.byAxis.RELAC.planned, done: met.byAxis.RELAC.done },
+        { key: 'OTRO', title: 'Otro', count: otroTotalPlanned, done: otroTotalDone }
+      ];
 
-axisWrap.innerHTML = axisCards.map(c => `
+      axisWrap.innerHTML = axisCards.map(c => `
         <button
           type="button"
           onclick="openReportDrilldown('${c.key}')"
@@ -9777,12 +9899,12 @@ axisWrap.innerHTML = axisCards.map(c => `
           </div>
         </div>
 
-        <!-- Columna 3: ESTADÍSTICAS CON PRESUPUESTO + 4 CUADROS 2x2 -->
+        <!-- Columna 3: ESTADÍSTICAS CON PRESUPUESTO (Mismo formato que las vecinas + 4 cuadros 2x2) -->
         <div onclick="openReportDrilldown('LEADS')" class="cursor-pointer bg-white rounded-3xl p-5 border-2 border-[#86dd30] shadow-sm space-y-4 transition">
           <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
               <span class="px-2.5 py-0.5 rounded-full bg-[#86dd30]/30 text-[#2d2a26] font-gp-title text-[10px] font-extrabold">ESTADÍSTICAS CON PRESUPUESTO</span>
-              <h4 class="font-gp-title text-base font-extrabold text-[#2d2a26] mt-1">$${Number(met.totalCost || 0).toLocaleString('en-US')} <span class="text-xs font-semibold text-slate-500">invertidos</span></h4>
+              <h4 class="font-gp-title text-base font-extrabold text-[#2d2a26] mt-1">$${Number(met.totalCost || 0).toLocaleString('en-US')} <span class="text-xs font-semibold text-slate-400">invertidos</span></h4>
             </div>
             <div class="w-10 h-10 rounded-2xl bg-[#86dd30]/25 text-[#2d2a26] flex items-center justify-center">
               <i data-lucide="dollar-sign" class="w-5 h-5"></i>
@@ -9795,21 +9917,26 @@ axisWrap.innerHTML = axisCards.map(c => `
               <strong class="text-base font-extrabold text-[#2d2a26]">${met.totalLeads.toLocaleString('en-US')}</strong>
               <span class="block text-[10px] text-slate-500">CH: ${leadsCh.toLocaleString('en-US')} · MX: ${leadsMx.toLocaleString('en-US')}</span>
             </div>
+
             <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
               <span class="text-[10px] font-bold text-slate-400 uppercase block">Inversión GD</span>
               <strong class="text-base font-extrabold text-[#2d2a26]">$${Number(met.gdCostTotal || 0).toLocaleString('en-US')}</strong>
-              <span class="block text-[10px] text-slate-500">${gdInvPct}% del total</span>
+              <span class="block text-[10px] text-slate-500">${gdInvPct}% del gasto total</span>
             </div>
-            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-              <span class="text-[10px] font-bold text-slate-400 uppercase block">CPL Promedio</span>
-              <strong class="text-base font-extrabold text-[#2d2a26]">${met.totalLeads > 0 && met.gdCostTotal > 0 ? ('$' + Math.round(met.gdCostTotal / met.totalLeads).toLocaleString('en-US')) : '—'}</strong>
+
+            <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200">
+              <span class="text-[10px] font-bold text-amber-900 uppercase block">Costo por Lead (CPL)</span>
+              <strong class="text-sm font-extrabold text-[#2d2a26]">${met.totalLeads > 0 && met.gdCostTotal > 0 ? ('$' + Math.round(met.totalCpl).toLocaleString('en-US')) : '—'}</strong>
+              <span class="block text-[10px] text-amber-900 font-semibold">Solo Generación de Demanda</span>
             </div>
+
             <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200">
               <span class="text-[10px] font-bold text-emerald-800 uppercase block">Reembolsado / A Reembolsar Google</span>
-              <strong class="text-base font-extrabold text-emerald-900">$${Number(met.googleReimbursementTotal || 0).toLocaleString('en-US')}</strong>
+              <strong class="text-base font-extrabold text-emerald-800">$${Number(met.googleReimburseTotal || 0).toLocaleString('en-US')}</strong>
+              <span class="block text-[10px] text-emerald-700 font-semibold">Listo: $${Number(met.googleReimburseDone || 0).toLocaleString('en-US')} · Pend: $${Number(met.googleReimbursePending || 0).toLocaleString('en-US')}</span>
             </div>
           </div>
-        </div></div>
+        </div>
       `;
 
       // Gráfico 1: Actividad por tipo
