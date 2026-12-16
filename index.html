@@ -854,7 +854,6 @@
           <div>
             <p id="kpi-total-label" class="text-[11px] font-gp-title font-bold text-slate-400">Total Actividades 2027</p>
             <p id="kpi-total" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
-            <p id="kpi-both-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Suma: Solo CH + Solo MX + Conjunto</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-[#86dd30]/20 text-[#2d2a26] flex items-center justify-center shrink-0">
             <i data-lucide="layers" class="w-5 h-5"></i>
@@ -863,29 +862,23 @@
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
           <div>
-            <p class="text-[11px] font-gp-title font-bold text-slate-400">Solo Chile</p>
+            <p class="text-[11px] font-gp-title font-bold text-slate-400">Chile</p>
             <p id="kpi-ch" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
-            <p id="kpi-ch-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Exclusivas Chile (CH)</p>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold shrink-0">🇨🇱 Solo CH</span>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
           <div>
-            <p class="text-[11px] font-gp-title font-bold text-slate-400">Solo México</p>
+            <p class="text-[11px] font-gp-title font-bold text-slate-400">México</p>
             <p id="kpi-mx" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
-            <p id="kpi-mx-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Exclusivas México (MX)</p>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold shrink-0">🇲🇽 Solo MX</span>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
           <div>
-            <p class="text-[11px] font-gp-title font-bold text-slate-400">En Conjunto</p>
+            <p class="text-[11px] font-gp-title font-bold text-slate-400">Ambos países</p>
             <p id="kpi-joint" class="text-2xl font-gp-title font-extrabold text-[#2d2a26] mt-0.5">0</p>
-            <p id="kpi-joint-sub" class="text-[11px] font-semibold text-slate-500 mt-0.5">Compartidas (CL + MX)</p>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-[#86dd30]/25 text-[#2d2a26] text-xs font-extrabold shrink-0">🌎 CL + MX</span>
         </div>
       </div>
 
@@ -1314,7 +1307,6 @@
             </div>
 
             <div class="flex items-center gap-3">
-              <span id="cal-region-badge" class="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold">Chile &amp; México</span>
               <span id="cal-domain-pill" class="px-3 py-1 rounded-full bg-[#86dd30] text-[#2d2a26] font-gp-title text-xs font-extrabold">gpnet.cloud</span>
             </div>
           </div>
@@ -1363,6 +1355,7 @@
                 <label class="block text-[11px] font-gp-title font-bold text-slate-600 mb-1">Actividad / Campaña / Evento Relacionado *</label>
                 <select
                   id="task-title"
+                  onchange="onTaskLinkedActivityChange(this.value)"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-white text-[#2d2a26] outline-none focus:border-[#86dd30]"
                   required
                 ></select>
@@ -5487,7 +5480,6 @@
       const bothCount = yearActs.filter(a => a.country === 'AMBOS').length;
       const chOnlyCount = yearActs.filter(a => a.country === 'CH').length;
       const mxOnlyCount = yearActs.filter(a => a.country === 'MX').length;
-      const sumThree = chOnlyCount + mxOnlyCount + bothCount;
 
       const elTotalLbl = document.getElementById('kpi-total-label');
       const navRmLbl = document.getElementById('nav-tab-roadmap-label');
@@ -5499,23 +5491,15 @@
       if (rmYearSel) rmYearSel.value = String(yr);
 
       const elTotal = document.getElementById('kpi-total');
-      const elBothSub = document.getElementById('kpi-both-sub');
       const elCh = document.getElementById('kpi-ch');
-      const elChSub = document.getElementById('kpi-ch-sub');
       const elMx = document.getElementById('kpi-mx');
-      const elMxSub = document.getElementById('kpi-mx-sub');
       const elJoint = document.getElementById('kpi-joint');
-      const elJointSub = document.getElementById('kpi-joint-sub');
       const alertPill = document.getElementById('tasks-due-alert-pill');
 
       if (elTotal) elTotal.textContent = total;
-      if (elBothSub) elBothSub.textContent = `Suma: ${chOnlyCount} + ${mxOnlyCount} + ${bothCount} = ${sumThree}`;
       if (elCh) elCh.textContent = chOnlyCount;
-      if (elChSub) elChSub.textContent = 'Solo Chile (CH)';
       if (elMx) elMx.textContent = mxOnlyCount;
-      if (elMxSub) elMxSub.textContent = 'Solo México (MX)';
       if (elJoint) elJoint.textContent = bothCount;
-      if (elJointSub) elJointSub.textContent = 'En conjunto (CL + MX)';
 
       const dueSoonList = getUserDueSoonItems();
       const sig = getCurrentReminderSignature();
@@ -7014,29 +6998,30 @@ function jumpToCalendarMonth(monthIdx) {
       if (topTitleEl) topTitleEl.textContent = `Actividades de ${MONTHS_ES[month]} ${year}`;
       if (topCountEl) topCountEl.textContent = `${visibleMonthActs.length}`;
       if (topListEl) {
+        topListEl.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5';
         if (visibleMonthActs.length === 0) {
-          topListEl.innerHTML = `<span class="text-xs text-slate-400 italic">No hay actividades cargadas en ${MONTHS_ES[month]} ${year}.</span>`;
+          topListEl.innerHTML = `<span class="col-span-full text-xs text-slate-400 italic">No hay actividades cargadas en ${MONTHS_ES[month]} ${year}.</span>`;
         } else {
           topListEl.innerHTML = visibleMonthActs.map(a => `
-            <button
-              type="button"
+            <div
               onclick="openActivityModal('${escapeHtml(a.id)}')"
-              class="px-3 py-1.5 rounded-xl border text-xs font-bold text-left ${getPartnerBadgeClasses(a.partner)} hover:shadow-xs transition inline-flex items-center gap-1.5"
+              class="cursor-pointer p-3 rounded-2xl border ${getPartnerBadgeClasses(a.partner)} hover:shadow-md transition"
             >
-              <span>${formatShortDate(a.date)}</span>
-              <span>·</span>
-              <span>${a.country === 'CH' ? 'CL' : a.country === 'MX' ? 'MX' : 'CL+MX'}</span>
-              <span>·</span>
-              <span>${escapeHtml(a.title)}</span>
-            </button>
+              <div class="flex items-center justify-between gap-1 text-[10px] font-bold mb-1">
+                <span>${getCountryFlag(a.country)} · ${escapeHtml(normalizeSolutionName(a.partner))}</span>
+                <span class="px-1.5 py-0.5 rounded bg-white/70 text-[#2d2a26]">${escapeHtml(getAxisBadgeLabel(a.axis))}${getActivityTouchesList(a).length > 0 ? ` · ${1 + getActivityTouchesList(a).length} Toques` : ''}</span>
+              </div>
+              <p class="text-xs font-extrabold leading-snug text-[#2d2a26]">${escapeHtml(a.title)}</p>
+              <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[10px] opacity-90">
+                <span>${escapeHtml(a.industry)}</span>
+                <span>${formatShortDate(a.date)}${a.endDate ? ` → Fin: ${formatShortDate(a.endDate)}` : ''}</span>
+              </div>
+            </div>
           `).join('');
         }
       }
 
       if (titleEl) titleEl.textContent = `${MONTHS_ES[month].toUpperCase()} ${year}`;
-      if (regionEl) {
-        regionEl.textContent = `${MONTHS_ES[month]}: ${totalMonthCount} (Solo CH: ${chOnlyMonthCount} · Solo MX: ${mxOnlyMonthCount} · Conjunto: ${bothMonthCount})`;
-      }
 
       // Calcular primer día de la semana (Lunes = 0 ... Domingo = 6)
       const firstDayJs = new Date(year, month, 1).getDay();
@@ -7524,6 +7509,22 @@ function jumpToCalendarMonth(monthIdx) {
       showToast('Tarea actualizada');
     }
 
+    function onTaskLinkedActivityChange(selectedTitle) {
+      if (!selectedTitle) return;
+      const act = (state.activities || []).find(a => a.title === selectedTitle);
+      const countryInput = document.getElementById('task-country');
+      const dueInput = document.getElementById('task-due');
+      if (act) {
+        if (countryInput && act.country) countryInput.value = act.country;
+        if (dueInput && act.date) dueInput.value = act.date;
+        return;
+      }
+      const otro = (state.otros || []).find(o => o.title === selectedTitle);
+      if (otro && countryInput && otro.country) {
+        countryInput.value = otro.country;
+      }
+    }
+
     function handleNewTaskSubmit(e) {
       e.preventDefault();
       const titleInput = document.getElementById('task-title');
@@ -7533,6 +7534,10 @@ function jumpToCalendarMonth(monthIdx) {
 
       const title = titleInput.value.trim();
       if (!title) return;
+      const linkedAct = (state.activities || []).find(a => a.title === title);
+      const linkedOtro = !linkedAct ? (state.otros || []).find(o => o.title === title) : null;
+      const resolvedCountry = (countryInput && countryInput.value) || (linkedAct && linkedAct.country) || (linkedOtro && linkedOtro.country) || 'CH';
+      const resolvedDue = (dueInput && dueInput.value) || (linkedAct && linkedAct.date) || '';
 
       const selectedOwners = getSelectedMultiOwners('task-owners-checkboxes', 'task-owner-cb');
       const subtasks = Array.from(document.querySelectorAll('#new-task-subitems-list .new-task-subitem-row'))
@@ -7551,8 +7556,8 @@ function jumpToCalendarMonth(monthIdx) {
         owners: selectedOwners,
         owner: selectedOwners.join(', '),
         subtasks,
-        country: countryInput.value,
-        dueDate: dueInput.value || '',
+        country: resolvedCountry,
+        dueDate: resolvedDue,
         status: 'Pendiente',
         comments: []
       };
@@ -7850,11 +7855,11 @@ function jumpToCalendarMonth(monthIdx) {
               `).join('')}
             </div>
 
-            <!-- División de acciones por usuario dentro de la misma tarea -->
-            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+            <!-- Tareas por usuario dentro de la misma tarea -->
+            <div class="rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100/70 border border-slate-200/90 p-4 space-y-3 shadow-2xs">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-gp-title font-extrabold text-[#2d2a26]">
-                  División por Usuario ${subtasks.length > 0 ? `(${doneCount}/${subtasks.length})` : ''}
+                  Tareas por Usuario ${subtasks.length > 0 ? `(${doneCount}/${subtasks.length})` : ''}
                 </span>
               </div>
 
