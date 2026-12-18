@@ -5428,13 +5428,21 @@
     // Helpers de Gastos / Costos Acumulables + Reembolso Google (50% si dice Sí)
     function getActivityExpensesList(act) {
       if (!act || !Array.isArray(act.expenses)) return [];
+      const fallbackYear = getActivityBillingYear(act);
+      const fallbackHalf = getActivityBillingHalf(act);
       return act.expenses
-        .map(ex => ({
-          id: ex.id || ('exp-' + Math.random().toString(36).slice(2, 8)),
-          item: String(ex.item || '').trim(),
-          amount: parseNumericMetric(ex.amount),
-          googleReimbursable: ex.googleReimbursable === 'SI' || ex.googleReimbursable === true ? 'SI' : 'NO'
-        }))
+        .map(ex => {
+          const rYr = parseInt(ex.reimbYear, 10);
+          const rHalf = (ex.reimbHalf === 'H1' || ex.reimbHalf === 'H2') ? ex.reimbHalf : fallbackHalf;
+          return {
+            id: ex.id || ('exp-' + Math.random().toString(36).slice(2, 8)),
+            item: String(ex.item || '').trim(),
+            amount: parseNumericMetric(ex.amount),
+            googleReimbursable: ex.googleReimbursable === 'SI' || ex.googleReimbursable === true ? 'SI' : 'NO',
+            reimbYear: (!isNaN(rYr) && rYr >= 2020) ? rYr : fallbackYear,
+            reimbHalf: rHalf
+          };
+        })
         .filter(ex => ex.item || ex.amount > 0);
     }
 
@@ -5446,6 +5454,37 @@
       return getActivityExpensesList(act)
         .filter(ex => ex.googleReimbursable === 'SI')
         .reduce((sum, ex) => sum + ((ex.amount || 0) * 0.5), 0);
+    }
+
+    function getExpenseImputedPeriod(act, ex) {
+      const execYr = getYearFromDate(act.date);
+      const execHalf = getMonthFromDate(act.date) < 6 ? 'H1' : 'H2';
+      const hasExplicitActBilling = Boolean(act.billingYear || (act.billingHalf === 'H1' || act.billingHalf === 'H2'));
+      const actYr = hasExplicitActBilling ? getActivityBillingYear(act) : execYr;
+      const actHalf = hasExplicitActBilling ? getActivityBillingHalf(act) : execHalf;
+      const rYr = parseInt(ex && ex.reimbYear, 10);
+      const rHalf = (ex && (ex.reimbHalf === 'H1' || ex.reimbHalf === 'H2')) ? ex.reimbHalf : actHalf;
+      return {
+        year: (!isNaN(rYr) && rYr >= 2020) ? rYr : actYr,
+        half: rHalf
+      };
+    }
+
+    function getActivityGoogleReimbursementForPeriod(act, fYear, mFrom, mTo) {
+      if (!act) return { total: 0, h1: 0, h2: 0 };
+      let total = 0, h1 = 0, h2 = 0;
+      getActivityExpensesList(act).forEach(ex => {
+        if (ex.googleReimbursable !== 'SI') return;
+        const p = getExpenseImputedPeriod(act, ex);
+        if (fYear !== 'ALL' && String(p.year) !== String(fYear)) return;
+        const [hMin, hMax] = p.half === 'H1' ? [0, 5] : [6, 11];
+        if (!(hMax >= mFrom && hMin <= mTo)) return;
+        const amt = (ex.amount || 0) * 0.5;
+        total += amt;
+        if (p.half === 'H1') h1 += amt;
+        else h2 += amt;
+      });
+      return { total, h1, h2 };
     }
 
     function formatCurrencyAmount(val) {
@@ -5461,15 +5500,20 @@
       const itemVal = expData && expData.item ? expData.item : '';
       const amtVal = expData && expData.amount ? expData.amount : '';
       const reimVal = expData && (expData.googleReimbursable === 'SI' || expData.googleReimbursable === true) ? 'SI' : 'NO';
+      const defaultActDate = document.getElementById('act-date')?.value || '2026-12-18';
+      const defaultYr = getYearFromDate(defaultActDate);
+      const defaultHalf = getMonthFromDate(defaultActDate) < 6 ? 'H1' : 'H2';
+      const rYrVal = expData && expData.reimbYear ? String(expData.reimbYear) : String(defaultYr);
+      const rHalfVal = expData && (expData.reimbHalf === 'H1' || expData.reimbHalf === 'H2') ? expData.reimbHalf : defaultHalf;
       row.innerHTML = `
         <input
           type="text"
-          class="exp-item-input col-span-5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-[#2d2a26] outline-none focus:border-[#86dd30]"
+          class="exp-item-input col-span-4 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-[#2d2a26] outline-none focus:border-[#86dd30]"
           placeholder="Ítem / Concepto (ej: Catering, Invitación, Envío, Pauta...)"
           value="${escapeHtml(itemVal)}"
           oninput="recalcExpenseContainerTotal('${containerId}', '${modePrefix}')"
         />
-        <div class="col-span-3 relative">
+        <div class="col-span-2 relative">
           <span class="absolute inset-y-0 left-2 flex items-center text-xs font-bold text-slate-400">$</span>
           <input
             type="number"
@@ -5482,12 +5526,31 @@
           />
         </div>
         <select
-          class="exp-google-reimb-select col-span-3 px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-bold bg-slate-50 text-[#2d2a26] outline-none focus:border-[#86dd30]"
+          class="exp-google-reimb-select col-span-2 px-1.5 py-1.5 rounded-lg border border-slate-200 text-[11px] font-bold bg-slate-50 text-[#2d2a26] outline-none focus:border-[#86dd30]"
           onchange="recalcExpenseContainerTotal('${containerId}', '${modePrefix}')"
           title="Reembolsa Google (50% si dice Sí)"
         >
           <option value="NO" ${reimVal === 'NO' ? 'selected' : ''}>Google: No</option>
           <option value="SI" ${reimVal === 'SI' ? 'selected' : ''}>Google: Sí (50%)</option>
+        </select>
+        <select
+          class="exp-reimb-year-select col-span-2 px-1.5 py-1.5 rounded-lg border border-amber-200 text-[10px] font-bold bg-amber-50 text-[#2d2a26] outline-none focus:border-[#86dd30]"
+          onchange="recalcExpenseContainerTotal('${containerId}', '${modePrefix}')"
+          title="Año en que impacta el reembolso/factura"
+        >
+          <option value="2026" ${rYrVal === '2026' ? 'selected' : ''}>Reemb 2026</option>
+          <option value="2027" ${rYrVal === '2027' ? 'selected' : ''}>Reemb 2027</option>
+          <option value="2028" ${rYrVal === '2028' ? 'selected' : ''}>Reemb 2028</option>
+          <option value="2029" ${rYrVal === '2029' ? 'selected' : ''}>Reemb 2029</option>
+          <option value="2030" ${rYrVal === '2030' ? 'selected' : ''}>Reemb 2030</option>
+        </select>
+        <select
+          class="exp-reimb-half-select col-span-1 px-1 py-1.5 rounded-lg border border-amber-200 text-[10px] font-bold bg-amber-50 text-[#2d2a26] outline-none focus:border-[#86dd30]"
+          onchange="recalcExpenseContainerTotal('${containerId}', '${modePrefix}')"
+          title="Half en que impacta el reembolso/factura"
+        >
+          <option value="H1" ${rHalfVal === 'H1' ? 'selected' : ''}>H1</option>
+          <option value="H2" ${rHalfVal === 'H2' ? 'selected' : ''}>H2</option>
         </select>
         <button
           type="button"
@@ -5509,7 +5572,9 @@
         id: 'exp-' + Date.now() + '-' + idx,
         item: (r.querySelector('.exp-item-input')?.value || '').trim(),
         amount: parseNumericMetric(r.querySelector('.exp-amount-input')?.value || 0),
-        googleReimbursable: (r.querySelector('.exp-google-reimb-select')?.value || 'NO') === 'SI' ? 'SI' : 'NO'
+        googleReimbursable: (r.querySelector('.exp-google-reimb-select')?.value || 'NO') === 'SI' ? 'SI' : 'NO',
+        reimbYear: parseInt(r.querySelector('.exp-reimb-year-select')?.value || '2026', 10),
+        reimbHalf: (r.querySelector('.exp-reimb-half-select')?.value || 'H1') === 'H2' ? 'H2' : 'H1'
       })).filter(ex => ex.item || ex.amount > 0);
     }
 
@@ -10107,11 +10172,10 @@ function jumpToCalendarMonth(monthIdx) {
       const metA = computeReportMetrics(filterByYear(yearA), mFrom, mTo);
       const metB = computeReportMetrics(filterByYear(yearB), mFrom, mTo);
       const sumReimbForYear = (yr) => state.activities
-        .filter(a => getActivityBillingYear(a) === yr)
         .filter(a => matchesCountryFilter(a.country, fCountry))
         .filter(a => matchesSolutionFilter(a.partner, fPartner))
         .filter(a => matchesReportCommercialsFilter(a.commercial))
-        .reduce((sum, a) => sum + getActivityGoogleReimbursement(a), 0);
+        .reduce((sum, a) => sum + getActivityGoogleReimbursementForPeriod(a, yr, mFrom, mTo).total, 0);
       metA.googleReimbTotal = sumReimbForYear(yearA);
       metB.googleReimbTotal = sumReimbForYear(yearB);
 
@@ -10171,29 +10235,23 @@ function jumpToCalendarMonth(monthIdx) {
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
       const billingReimbList = state.activities
-        .filter(a => fYear === 'ALL' || String(getActivityBillingYear(a)) === fYear)
-        .filter(a => {
-          const [hMin, hMax] = getActivityBillingMonthRange(a);
-          const overlapsMonthRange = (hMax >= mFrom && hMin <= mTo);
-          const hasExplicitHalf = a.billingHalf === 'H1' || a.billingHalf === 'H2';
-          if (hasExplicitHalf) return overlapsMonthRange;
-          const m = getMonthFromDate(a.date);
-          return m >= mFrom && m <= mTo;
-        })
         .filter(a => matchesCountryFilter(a.country, fCountry))
         .filter(a => matchesSolutionFilter(a.partner, fPartner))
-        .filter(a => matchesReportCommercialsFilter(a.commercial));
+        .filter(a => matchesReportCommercialsFilter(a.commercial))
+        .filter(a => getActivityGoogleReimbursementForPeriod(a, fYear, mFrom, mTo).total > 0);
 
       const met = computeReportMetrics(list, mFrom, mTo);
       let googleReimbTotal = 0, googleReimbH1 = 0, googleReimbH2 = 0;
-      billingReimbList.forEach(a => {
-        const rAmt = getActivityGoogleReimbursement(a);
-        if (rAmt > 0) {
-          googleReimbTotal += rAmt;
-          if (getActivityBillingHalf(a) === 'H1') googleReimbH1 += rAmt;
-          else googleReimbH2 += rAmt;
-        }
-      });
+      state.activities
+        .filter(a => matchesCountryFilter(a.country, fCountry))
+        .filter(a => matchesSolutionFilter(a.partner, fPartner))
+        .filter(a => matchesReportCommercialsFilter(a.commercial))
+        .forEach(a => {
+          const rp = getActivityGoogleReimbursementForPeriod(a, fYear, mFrom, mTo);
+          googleReimbTotal += rp.total;
+          googleReimbH1 += rp.h1;
+          googleReimbH2 += rp.h2;
+        });
       met.googleReimbTotal = googleReimbTotal;
       met.googleReimbH1 = googleReimbH1;
       met.googleReimbH2 = googleReimbH2;
