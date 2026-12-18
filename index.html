@@ -10957,6 +10957,22 @@ function jumpToCalendarMonth(monthIdx) {
         </table>
       `;
 
+      const reimbPdfBanner = `
+        <div class="border border-slate-300 rounded-2xl p-3.5 mb-5 print-break-avoid text-xs bg-slate-50">
+          <p class="font-extrabold text-[#2d2a26] uppercase text-[10px]">Reembolso Google (50%) · Imputación Factura/Half</p>
+          <p class="mt-1">Total imputado a <strong>${escapeHtml(fYear === 'ALL' ? 'Todos los años' : String(fYear))}</strong> (${MONTHS_ES[mFrom]} – ${MONTHS_ES[mTo]}): <strong>${formatCurrencyAmount(met.googleReimbTotal || 0)}</strong> (H1: <strong>${formatCurrencyAmount(met.googleReimbH1 || 0)}</strong> · H2: <strong>${formatCurrencyAmount(met.googleReimbH2 || 0)}</strong>)</p>
+          <p class="text-[10px] text-slate-500 mt-0.5">El CPL y la inversión de ejecución quedan en la fecha del evento; el reembolso se imputa al año/half indicado en cada gasto.</p>
+        </div>
+      `;
+      if (sheet.innerHTML.includes('3. CONSOLIDADO GENERAL')) {
+        sheet.innerHTML = sheet.innerHTML.replace(
+          '<div id="stats-events-table"',
+          reimbPdfBanner + '<div id="stats-events-table"'
+        );
+      } else {
+        sheet.innerHTML += reimbPdfBanner;
+      }
+
       document.body.classList.add('printing-report');
       const cleanup = () => {
         document.body.classList.remove('printing-report');
