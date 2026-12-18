@@ -9979,8 +9979,12 @@ function jumpToCalendarMonth(monthIdx) {
         cost: byAxis.INTERNO.cost + byAxis.OTRO.cost
       };
 
-      const googleReimburseTotal = activitiesList.reduce((acc, a) => acc + getActivityGoogleReimbursement(a), 0);
-      const googleReimburseDone = activitiesList.filter(a => a.status === 'Listo').reduce((acc, a) => acc + getActivityGoogleReimbursement(a), 0);
+      const googleReimburseTotal = budgetPeriod
+        ? activitiesList.reduce((acc, a) => acc + getActivityGoogleReimbursementForPeriod(a, budgetPeriod.fYear, budgetPeriod.mFrom, budgetPeriod.mTo).total, 0)
+        : activitiesList.reduce((acc, a) => acc + getActivityGoogleReimbursement(a), 0);
+      const googleReimburseDone = budgetPeriod
+        ? activitiesList.filter(a => a.status === 'Listo').reduce((acc, a) => acc + getActivityGoogleReimbursementForPeriod(a, budgetPeriod.fYear, budgetPeriod.mFrom, budgetPeriod.mTo).total, 0)
+        : activitiesList.filter(a => a.status === 'Listo').reduce((acc, a) => acc + getActivityGoogleReimbursement(a), 0);
       const googleReimbursePending = Math.max(0, googleReimburseTotal - googleReimburseDone);
 
       return {
@@ -10307,7 +10311,7 @@ function jumpToCalendarMonth(monthIdx) {
           met.expenseItemsAgg[key] = (met.expenseItemsAgg[key] || 0) + (ex.amount || 0);
         });
       });
-      let googleReimbTotal = 0, googleReimbH1 = 0, googleReimbH2 = 0;
+      let googleReimbTotal = 0, googleReimbH1 = 0, googleReimbH2 = 0, googleReimbDone = 0;
       state.activities
         .filter(a => matchesCountryFilter(a.country, fCountry))
         .filter(a => matchesSolutionFilter(a.partner, fPartner))
@@ -10317,10 +10321,14 @@ function jumpToCalendarMonth(monthIdx) {
           googleReimbTotal += rp.total;
           googleReimbH1 += rp.h1;
           googleReimbH2 += rp.h2;
+          if (a.status === 'Listo') googleReimbDone += rp.total;
         });
       met.googleReimbTotal = googleReimbTotal;
       met.googleReimbH1 = googleReimbH1;
       met.googleReimbH2 = googleReimbH2;
+      met.googleReimburseTotal = googleReimbTotal;
+      met.googleReimburseDone = googleReimbDone;
+      met.googleReimbursePending = Math.max(0, googleReimbTotal - googleReimbDone);
       met.billingReimbActivities = billingReimbList;
       return { list, met, mFrom, mTo, fYear, fCountry, fPartner, billingReimbList };
     }
