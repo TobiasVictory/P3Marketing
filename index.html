@@ -2266,6 +2266,54 @@
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
             ></textarea>
           </div>
+
+          <!-- Etiquetas de Campaña (1 o 2 líneas separadas, formato base MKTG_YYYY_H1/H2 + editable) -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="act-campaign-tags" class="text-xs font-gp-title font-bold text-[#2d2a26]">
+                Etiquetas de Campaña <span class="text-slate-400 font-normal">(Hasta 2 líneas · Enter para bajar)</span>
+              </label>
+              <span id="act-campaign-tag-prefix" class="px-2.5 py-0.5 rounded-lg bg-[#2d2a26] text-[#86dd30] font-mono text-[11px] font-bold">MKTG_2026_H2_</span>
+            </div>
+            <textarea
+              id="act-campaign-tags"
+              rows="2"
+              onkeydown="handleCampaignTagsKeydown(event)"
+              oninput="syncCampaignTagPrefixPreview()"
+              placeholder="Escribí etiqueta 1 y apretá Enter para la segunda (ej: GCP_LATAM)..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono text-[#2d2a26] outline-none focus:border-[#86dd30] resize-none"
+            ></textarea>
+            <p class="text-[10px] text-slate-500">Se guarda automáticamente con prefijo <strong>MKTG_{año}_H1/H2_</strong> (o respetando el prefijo si ya lo cargaste). Máximo 2 líneas.</p>
+          </div>
+
+          <!-- Imputación de Factura / Presupuesto / Reembolso (independiente del CPL del año de ejecución) -->
+          <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-gp-title font-bold text-[#2d2a26]">Factura, Presupuesto &amp; Reembolso</span>
+              <span class="text-[10px] font-bold text-amber-900 bg-amber-200/70 px-2 py-0.5 rounded-full">El CPL queda en el año de ejecución</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="act-billing-year" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Año de Factura / Reembolso</label>
+                <select id="act-billing-year" onchange="syncCampaignTagPrefixPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#2d2a26] outline-none focus:border-[#86dd30]">
+                  <option value="">Automático (año del evento)</option>
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                  <option value="2028">2028</option>
+                  <option value="2029">2029</option>
+                  <option value="2030">2030</option>
+                </select>
+              </div>
+              <div>
+                <label for="act-billing-half" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Half / Semestre de Presupuesto</label>
+                <select id="act-billing-half" onchange="syncCampaignTagPrefixPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#2d2a26] outline-none focus:border-[#86dd30]">
+                  <option value="AUTO">Automático (según mes)</option>
+                  <option value="H1">H1 · Primer Half (Ene–Jun)</option>
+                  <option value="H2">H2 · Segundo Half (Jul–Dic)</option>
+                </select>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- SECCIÓN 4: GASTOS Y COSTOS DE LA ACTIVIDAD (LIBRE ÍTEM POR ÍTEM) -->
@@ -4038,7 +4086,11 @@
         state.commercials = cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_COMMERCIALS)) : [];
       }
 
-      persistData();
+      if (backfillExistingActivitiesBillingAndTags()) {
+        persistData();
+      } else {
+        persistData();
+      }
     }
 
     function persistData() {
@@ -6770,7 +6822,17 @@ function jumpToCalendarMonth(monthIdx) {
                 ` : ''}
               </div>
 
-              ${a.notes ? `<p class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-500 line-clamp-2">${escapeHtml(a.notes)}</p>` : ''}
+              ${(Array.isArray(a.campaignTags) && a.campaignTags.length > 0) ? `
+                  <div class="mt-2.5 flex flex-wrap gap-1">
+                    ${a.campaignTags.slice(0, 2).map(tg => `<span class="px-2 py-0.5 rounded bg-[#2d2a26] text-[#86dd30] font-mono text-[10px] font-bold">${escapeHtml(tg)}</span>`).join('')}
+                  </div>
+                ` : ''}
+                ${(a.billingYear && a.billingYear !== getYearFromDate(a.date)) ? `
+                  <div class="mt-1.5 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg inline-block">
+                    Factura/Reemb: ${escapeHtml(String(a.billingYear))} ${escapeHtml(a.billingHalf || '')} · CPL: ${escapeHtml(String(getYearFromDate(a.date)))}
+                  </div>
+                ` : ''}
+                ${a.notes ? `<p class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs text-slate-500 line-clamp-2">${escapeHtml(a.notes)}</p>` : ''}
             </div>
 
             <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
@@ -7279,6 +7341,16 @@ function jumpToCalendarMonth(monthIdx) {
           }
           document.getElementById('act-status').value = existing.status || 'Pendiente';
           document.getElementById('act-notes').value = existing.notes || '';
+          const bYearEl = document.getElementById('act-billing-year');
+          const bHalfEl = document.getElementById('act-billing-half');
+          const tagsEl = document.getElementById('act-campaign-tags');
+          if (bYearEl) bYearEl.value = existing.billingYear ? String(existing.billingYear) : '';
+          if (bHalfEl) bHalfEl.value = existing.billingHalf || 'AUTO';
+          if (tagsEl) {
+            const tList = Array.isArray(existing.campaignTags) ? existing.campaignTags.slice(0, 2) : [];
+            tagsEl.value = tList.join('\n');
+          }
+          syncCampaignTagPrefixPreview();
           getActivityTouchesList(existing).forEach(t => addActivityTouchRow(t));
           getActivityExpensesList(existing).forEach(ex => addExpenseRowInContainer('act-expenses-list', 'act', ex));
           recalcExpenseContainerTotal('act-expenses-list', 'act');
@@ -7300,6 +7372,13 @@ function jumpToCalendarMonth(monthIdx) {
         renderMultiOwnerCheckboxes('act-owners-checkboxes', 'act-owner-cb', ['Todos']);
         const comSel = document.getElementById('act-commercial');
         if (comSel) comSel.value = '';
+        const bYearEl = document.getElementById('act-billing-year');
+        const bHalfEl = document.getElementById('act-billing-half');
+        const tagsEl = document.getElementById('act-campaign-tags');
+        if (bYearEl) bYearEl.value = '';
+        if (bHalfEl) bHalfEl.value = 'AUTO';
+        if (tagsEl) tagsEl.value = '';
+        syncCampaignTagPrefixPreview();
       }
 
       modal.classList.remove('hidden');
@@ -7309,6 +7388,76 @@ function jumpToCalendarMonth(monthIdx) {
     function closeActivityModal() {
       const modal = document.getElementById('modal-activity');
       if (modal) modal.classList.add('hidden');
+    }
+
+    function computeBillingPeriodFromActivity(dateStr, billingYearVal, billingHalfVal) {
+      const execYear = getYearFromDate(dateStr);
+      const execMonth = getMonthFromDate(dateStr);
+      const execHalf = execMonth < 6 ? 'H1' : 'H2';
+      const billYear = (billingYearVal && String(billingYearVal).trim()) ? parseInt(billingYearVal, 10) : execYear;
+      const billHalf = (billingHalfVal === 'H1' || billingHalfVal === 'H2') ? billingHalfVal : execHalf;
+      return {
+        execYear,
+        execHalf,
+        billYear: isNaN(billYear) ? execYear : billYear,
+        billHalf,
+        prefix: `MKTG_${isNaN(billYear) ? execYear : billYear}_${billHalf}_`
+      };
+    }
+
+    function handleCampaignTagsKeydown(e) {
+      if (e.key !== 'Enter') return;
+      const el = e.target;
+      if (!el) return;
+      const lines = el.value.split('\n');
+      if (lines.length >= 2) {
+        e.preventDefault();
+        showToast('Máximo 2 etiquetas de campaña (una por línea)');
+      }
+    }
+
+    function normalizeCampaignTagsList(rawVal, dateStr, billingYearVal, billingHalfVal) {
+      const bp = computeBillingPeriodFromActivity(dateStr, billingYearVal, billingHalfVal);
+      const lines = String(rawVal || '')
+        .split('\n')
+        .map(x => x.trim())
+        .filter(Boolean)
+        .slice(0, 2);
+      if (lines.length === 0) return [];
+      return lines.map(line => {
+        const clean = line.replace(/\s+/g, '_');
+        if (/^MKTG_\d{4}_H[12]_/i.test(clean)) return clean;
+        return bp.prefix + clean.replace(/^_+|_+$/g, '');
+      });
+    }
+
+    function syncCampaignTagPrefixPreview() {
+      const dateStr = document.getElementById('act-date')?.value || '2026-12-18';
+      const bYear = document.getElementById('act-billing-year')?.value || '';
+      const bHalf = document.getElementById('act-billing-half')?.value || 'AUTO';
+      const bp = computeBillingPeriodFromActivity(dateStr, bYear, bHalf);
+      const badge = document.getElementById('act-campaign-tag-prefix');
+      if (badge) badge.textContent = bp.prefix;
+      const ta = document.getElementById('act-campaign-tags');
+      if (ta) {
+        const lines = ta.value.split('\n').slice(0, 2);
+        if (lines.length > 2) ta.value = lines.join('\n');
+      }
+    }
+
+    function backfillExistingActivitiesBillingAndTags() {
+      let changed = false;
+      (state.activities || []).forEach(a => {
+        if (!a) return;
+        const bp = computeBillingPeriodFromActivity(a.date, a.billingYear, a.billingHalf);
+        if (!a.billingYear) { a.billingYear = bp.billYear; changed = true; }
+        if (!a.billingHalf) { a.billingHalf = bp.execHalf; changed = true; }
+        if (!Array.isArray(a.campaignTags)) {
+          a.campaignTags = [];
+          changed = true;
+        }
+      });
+      return changed;
     }
 
     function handleActivitySubmit(e) {
@@ -7350,6 +7499,21 @@ function jumpToCalendarMonth(monthIdx) {
         commercial: (document.getElementById('act-commercial')?.value || '').trim(),
         touches,
         expenses: readExpensesFromContainer('act-expenses-list'),
+        billingYear: (() => {
+          const v = document.getElementById('act-billing-year')?.value || '';
+          return v ? parseInt(v, 10) : getYearFromDate(document.getElementById('act-date').value);
+        })(),
+        billingHalf: (() => {
+          const v = document.getElementById('act-billing-half')?.value || 'AUTO';
+          if (v === 'H1' || v === 'H2') return v;
+          return getMonthFromDate(document.getElementById('act-date').value) < 6 ? 'H1' : 'H2';
+        })(),
+        campaignTags: normalizeCampaignTagsList(
+          document.getElementById('act-campaign-tags')?.value || '',
+          document.getElementById('act-date').value,
+          document.getElementById('act-billing-year')?.value || '',
+          document.getElementById('act-billing-half')?.value || 'AUTO'
+        ),
         status: document.getElementById('act-status').value,
         notes: document.getElementById('act-notes').value.trim()
       };
