@@ -10280,8 +10280,33 @@ function jumpToCalendarMonth(monthIdx) {
         .filter(a => matchesSolutionFilter(a.partner, fPartner))
         .filter(a => matchesReportCommercialsFilter(a.commercial))
         .filter(a => getActivityBudgetCostForPeriod(a, fYear, mFrom, mTo) > 0);
-      const mergedForMetrics = Array.from(new Map([...list, ...budgetList].map(a => [a.id, a])).values());
-      const met = computeReportMetrics(mergedForMetrics, mFrom, mTo, { fYear, mFrom, mTo });
+      const listIds = new Set(list.map(a => a.id));
+      const extraBudgetOnly = budgetList.filter(a => !listIds.has(a.id));
+      const met = computeReportMetrics(list, mFrom, mTo, { fYear, mFrom, mTo });
+      // Sumar el gasto imputado al período de actividades cuya fecha de ejecución cae en otro mes/año
+      extraBudgetOnly.forEach(a => {
+        const bCost = getActivityBudgetCostForPeriod(a, fYear, mFrom, mTo);
+        if (bCost <= 0) return;
+        met.totalCost += bCost;
+        const axKey = normalizeAxisCode(a.axis);
+        if (axKey === 'GD') met.gdCostTotal += bCost;
+        if (met.byAxis[axKey]) met.byAxis[axKey].cost += bCost;
+        if ((a.kind || 'Evento') === 'Evento') {
+          met.evStats.cost += bCost;
+          if (axKey === 'GD') met.evStats.gdCost += bCost;
+        } else if (a.kind === 'Campaña') {
+          met.campStats.cost += bCost;
+          if (axKey === 'GD') met.campStats.gdCost += bCost;
+        }
+        getActivityExpensesList(a).forEach(ex => {
+          const p = getExpenseBudgetPeriod(a, ex);
+          if (fYear !== 'ALL' && String(p.year) !== String(fYear)) return;
+          const [hMin, hMax] = p.half === 'H1' ? [0, 5] : [6, 11];
+          if (!(hMax >= mFrom && hMin <= mTo)) return;
+          const key = (ex.item || 'Otros gastos').trim();
+          met.expenseItemsAgg[key] = (met.expenseItemsAgg[key] || 0) + (ex.amount || 0);
+        });
+      });
       let googleReimbTotal = 0, googleReimbH1 = 0, googleReimbH2 = 0;
       state.activities
         .filter(a => matchesCountryFilter(a.country, fCountry))
