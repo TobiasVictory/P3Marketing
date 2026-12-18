@@ -1833,6 +1833,9 @@
             </div>
           </div>
 
+          <!-- Resumen Reembolso Google (50%) imputado por Año / Half (independiente del CPL) -->
+          <div id="report-google-reimb-summary" class="rounded-2xl bg-[#2d2a26] text-white px-5 py-3.5 border border-[#86dd30]/50 flex flex-wrap items-center justify-between gap-3 text-xs"></div>
+
           <!-- Separación Abarcativa: Estadísticas y Promedios por EVENTOS | por CAMPAÑAS | TOTAL CONSOLIDADO -->
           <div id="stats-split-summary" class="grid grid-cols-1 lg:grid-cols-3 gap-5"></div>
         </div>
@@ -2955,6 +2958,14 @@
             placeholder="Ej: Producción y entrega primer semestre"
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
           />
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-gp-title font-bold text-[#2d2a26]">Tareas / Checklist de este "Otros" <span class="text-slate-400 font-normal">(Sincronizadas con Pendientes)</span></label>
+            <button type="button" onclick="addOtroTaskInputRow()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#86dd30] text-[11px] font-bold text-[#2d2a26]">+ Tarea</button>
+          </div>
+          <div id="otro-tasks-list" class="space-y-1.5"></div>
         </div>
 
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
@@ -6633,6 +6644,7 @@
       if (document.getElementById('otro-start-date')) document.getElementById('otro-start-date').value = '';
       if (document.getElementById('otro-end-date')) document.getElementById('otro-end-date').value = '';
       document.querySelectorAll('#otro-months-checkboxes .otro-month-cb').forEach(cb => { cb.checked = false; });
+      const otList = document.getElementById('otro-tasks-list'); if (otList) otList.innerHTML = '';
       sSel.value = '11';
       eSel.value = '5';
       if (delBtn) delBtn.classList.add('hidden');
@@ -6654,6 +6666,9 @@
           sSel.value = String(existing.startMonth ?? 0);
           eSel.value = String(existing.endMonth ?? 11);
           if (delBtn) delBtn.classList.remove('hidden');
+          const linkedT = state.tasks.find(t => t.linkedSourceId === existing.id);
+          const tList = Array.isArray(existing.tasks) && existing.tasks.length ? existing.tasks : (linkedT && Array.isArray(linkedT.subtasks) ? linkedT.subtasks : []);
+          tList.forEach(st => addOtroTaskInputRow(st.text || '', Boolean(st.done || st.status === 'Listo')));
         }
       }
 
@@ -6703,6 +6718,7 @@
       }
 
       syncLinkedOtroTaskCard(payload);
+      syncOtroTasksToBoard(payload);
       persistData();
       closeOtroModal();
       renderRoadmapOtros();
@@ -7390,6 +7406,24 @@ function jumpToCalendarMonth(monthIdx) {
       if (modal) modal.classList.add('hidden');
     }
 
+        function getActivityBillingYear(act) {
+      if (!act) return 2026;
+      const execYr = getYearFromDate(act.date);
+      const bYr = parseInt(act.billingYear, 10);
+      return (!isNaN(bYr) && bYr >= 2020) ? bYr : execYr;
+    }
+
+    function getActivityBillingHalf(act) {
+      if (!act) return 'H1';
+      if (act.billingHalf === 'H1' || act.billingHalf === 'H2') return act.billingHalf;
+      return getMonthFromDate(act.date) < 6 ? 'H1' : 'H2';
+    }
+
+    function getActivityBillingMonthRange(act) {
+      const h = getActivityBillingHalf(act);
+      return h === 'H1' ? [0, 5] : [6, 11];
+    }
+
     function computeBillingPeriodFromActivity(dateStr, billingYearVal, billingHalfVal) {
       const execYear = getYearFromDate(dateStr);
       const execMonth = getMonthFromDate(dateStr);
@@ -8014,6 +8048,38 @@ function jumpToCalendarMonth(monthIdx) {
           status: 'Pendiente',
           comments: []
         });
+      }
+    }
+
+        function addOtroTaskInputRow(titleVal = '', doneVal = false) {
+      const wrap = document.getElementById('otro-tasks-list');
+      if (!wrap) return;
+      const row = document.createElement('div');
+      row.className = 'otro-task-row flex items-center gap-2 bg-white p-1.5 rounded-xl border border-slate-200';
+      row.innerHTML = `
+        <input type="checkbox" class="otro-task-done rounded border-slate-300" ${doneVal ? 'checked' : ''} />
+        <input type="text" class="otro-task-title flex-1 px-2.5 py-1 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#86dd30]" placeholder="Ej: Revisar stock, pedir cotización..." value="${escapeHtml(titleVal)}" />
+        <button type="button" onclick="this.closest('.otro-task-row').remove()" class="px-2 py-1 text-xs font-bold text-red-600 hover:bg-red-50 rounded-lg">×</button>
+      `;
+      wrap.appendChild(row);
+    }
+
+    function syncOtroTasksToBoard(otroItem) {
+      if (!otroItem || !otroItem.id) return;
+      const rows = Array.from(document.querySelectorAll('#otro-tasks-list .otro-task-row'));
+      const subitems = rows.map((r, i) => ({
+        id: 'otro-sub-' + otroItem.id + '-' + i,
+        owner: state.currentUser ? state.currentUser.fullName : 'Todos',
+        text: (r.querySelector('.otro-task-title')?.value || '').trim(),
+        done: Boolean(r.querySelector('.otro-task-done')?.checked),
+        status: r.querySelector('.otro-task-done')?.checked ? 'Listo' : 'Pendiente'
+      })).filter(x => x.text);
+
+      otroItem.tasks = subitems;
+      const linkedIdx = state.tasks.findIndex(t => t.linkedSourceId === otroItem.id);
+      if (linkedIdx !== -1) {
+        state.tasks[linkedIdx].subtasks = subitems;
+        state.tasks[linkedIdx].title = otroItem.title;
       }
     }
 
@@ -10040,6 +10106,14 @@ function jumpToCalendarMonth(monthIdx) {
 
       const metA = computeReportMetrics(filterByYear(yearA), mFrom, mTo);
       const metB = computeReportMetrics(filterByYear(yearB), mFrom, mTo);
+      const sumReimbForYear = (yr) => state.activities
+        .filter(a => getActivityBillingYear(a) === yr)
+        .filter(a => matchesCountryFilter(a.country, fCountry))
+        .filter(a => matchesSolutionFilter(a.partner, fPartner))
+        .filter(a => matchesReportCommercialsFilter(a.commercial))
+        .reduce((sum, a) => sum + getActivityGoogleReimbursement(a), 0);
+      metA.googleReimbTotal = sumReimbForYear(yearA);
+      metB.googleReimbTotal = sumReimbForYear(yearB);
 
       const rows = [
         { label: 'Actividades Planificadas', a: metA.totalPlanned, b: metB.totalPlanned },
@@ -10049,6 +10123,7 @@ function jumpToCalendarMonth(monthIdx) {
         { label: 'Leads Campañas GD', a: metA.campStats.gdLeads, b: metB.campStats.gdLeads },
         { label: 'Total Leads Generación de Demanda', a: metA.totalLeads, b: metB.totalLeads },
         { label: 'Inversión / Costo Total ($)', a: Math.round(metA.totalCost), b: Math.round(metB.totalCost) },
+        { label: 'Reembolso Google 50% (Imputado)', a: Math.round(metA.googleReimbTotal || 0), b: Math.round(metB.googleReimbTotal || 0) },
         { label: 'Costo por Lead GD (CPL $)', a: Math.round(metA.totalCpl), b: Math.round(metB.totalCpl) }
       ];
 
@@ -10095,8 +10170,35 @@ function jumpToCalendarMonth(monthIdx) {
         .filter(a => matchesReportCommercialsFilter(a.commercial))
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
+      const billingReimbList = state.activities
+        .filter(a => fYear === 'ALL' || String(getActivityBillingYear(a)) === fYear)
+        .filter(a => {
+          const [hMin, hMax] = getActivityBillingMonthRange(a);
+          const overlapsMonthRange = (hMax >= mFrom && hMin <= mTo);
+          const hasExplicitHalf = a.billingHalf === 'H1' || a.billingHalf === 'H2';
+          if (hasExplicitHalf) return overlapsMonthRange;
+          const m = getMonthFromDate(a.date);
+          return m >= mFrom && m <= mTo;
+        })
+        .filter(a => matchesCountryFilter(a.country, fCountry))
+        .filter(a => matchesSolutionFilter(a.partner, fPartner))
+        .filter(a => matchesReportCommercialsFilter(a.commercial));
+
       const met = computeReportMetrics(list, mFrom, mTo);
-      return { list, met, mFrom, mTo, fYear, fCountry, fPartner };
+      let googleReimbTotal = 0, googleReimbH1 = 0, googleReimbH2 = 0;
+      billingReimbList.forEach(a => {
+        const rAmt = getActivityGoogleReimbursement(a);
+        if (rAmt > 0) {
+          googleReimbTotal += rAmt;
+          if (getActivityBillingHalf(a) === 'H1') googleReimbH1 += rAmt;
+          else googleReimbH2 += rAmt;
+        }
+      });
+      met.googleReimbTotal = googleReimbTotal;
+      met.googleReimbH1 = googleReimbH1;
+      met.googleReimbH2 = googleReimbH2;
+      met.billingReimbActivities = billingReimbList;
+      return { list, met, mFrom, mTo, fYear, fCountry, fPartner, billingReimbList };
     }
 
     function buildPieSvgHtml(slices, totalCount) {
@@ -10168,6 +10270,17 @@ function jumpToCalendarMonth(monthIdx) {
 
       // 1. Resumen de Ejecución por Eje (Todo sobre Ejecutadas / Listo): número de ejecutadas arriba y "ejecutadas/total" abajo
       const executedActsList = list.filter(a => a.status === 'Listo');
+      const reimbBanner = document.getElementById('report-google-reimb-summary');
+      if (reimbBanner) {
+        const yrLbl = fYear === 'ALL' ? 'Todos los años' : fYear;
+        reimbBanner.innerHTML = `
+          <div>
+            <span class="font-gp-title text-[10px] text-[#86dd30] font-extrabold uppercase">Reembolso Google (50%) · Imputación Factura/Half</span>
+            <p class="font-bold text-white mt-0.5">Total imputado a ${escapeHtml(String(yrLbl))}: <span class="text-[#86dd30]">${formatCurrencyAmount(met.googleReimbTotal || 0)}</span> (H1: ${formatCurrencyAmount(met.googleReimbH1 || 0)} · H2: ${formatCurrencyAmount(met.googleReimbH2 || 0)})</p>
+          </div>
+          <span class="text-[11px] text-white/70">CPL se calcula en año/mes de ejecución</span>
+        `;
+      }
       const execBox = document.getElementById('report-executed-summary-box');
       if (execBox) {
         execBox.innerHTML = `
