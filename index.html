@@ -5457,17 +5457,20 @@
     }
 
     function getExpenseImputedPeriod(act, ex) {
-      const execYr = getYearFromDate(act.date);
-      const execHalf = getMonthFromDate(act.date) < 6 ? 'H1' : 'H2';
-      const hasExplicitActBilling = Boolean(act.billingYear || (act.billingHalf === 'H1' || act.billingHalf === 'H2'));
+      const execYr = getYearFromDate(act && act.date);
+      const execHalf = getMonthFromDate(act && act.date) < 6 ? 'H1' : 'H2';
+      const rYrRaw = ex && ex.reimbYear !== undefined && ex.reimbYear !== null && String(ex.reimbYear).trim() !== ''
+        ? parseInt(ex.reimbYear, 10)
+        : NaN;
+      const rHalfRaw = ex && (ex.reimbHalf === 'H1' || ex.reimbHalf === 'H2') ? ex.reimbHalf : '';
+
+      const hasExplicitActBilling = Boolean(act && (act.billingYear || act.billingHalf === 'H1' || act.billingHalf === 'H2'));
       const actYr = hasExplicitActBilling ? getActivityBillingYear(act) : execYr;
       const actHalf = hasExplicitActBilling ? getActivityBillingHalf(act) : execHalf;
-      const rYr = parseInt(ex && ex.reimbYear, 10);
-      const rHalf = (ex && (ex.reimbHalf === 'H1' || ex.reimbHalf === 'H2')) ? ex.reimbHalf : actHalf;
-      return {
-        year: (!isNaN(rYr) && rYr >= 2020) ? rYr : actYr,
-        half: rHalf
-      };
+
+      const year = (!isNaN(rYrRaw) && rYrRaw >= 2020) ? rYrRaw : actYr;
+      const half = rHalfRaw || (!isNaN(rYrRaw) && rYrRaw >= 2020 ? (act.billingHalf === 'H1' || act.billingHalf === 'H2' ? act.billingHalf : 'H1') : actHalf);
+      return { year, half };
     }
 
     function getActivityGoogleReimbursementForPeriod(act, fYear, mFrom, mTo) {
@@ -5485,6 +5488,36 @@
         else h2 += amt;
       });
       return { total, h1, h2 };
+    }
+
+    function getExpenseBudgetPeriod(act, ex) {
+      const execYr = getYearFromDate(act && act.date);
+      const execHalf = getMonthFromDate(act && act.date) < 6 ? 'H1' : 'H2';
+      const hasExplicitActBilling = Boolean(act && (act.billingYear || act.billingHalf === 'H1' || act.billingHalf === 'H2'));
+      const actYr = hasExplicitActBilling ? getActivityBillingYear(act) : execYr;
+      const actHalf = hasExplicitActBilling ? getActivityBillingHalf(act) : execHalf;
+      const rYrRaw = ex && ex.reimbYear !== undefined && ex.reimbYear !== null && String(ex.reimbYear).trim() !== ''
+        ? parseInt(ex.reimbYear, 10)
+        : NaN;
+      const rHalfRaw = ex && (ex.reimbHalf === 'H1' || ex.reimbHalf === 'H2') ? ex.reimbHalf : '';
+      const year = (!isNaN(rYrRaw) && rYrRaw >= 2020) ? rYrRaw : actYr;
+      const half = rHalfRaw || (!isNaN(rYrRaw) && rYrRaw >= 2020 ? (act.billingHalf === 'H1' || act.billingHalf === 'H2' ? act.billingHalf : 'H1') : actHalf);
+      return { year, half };
+    }
+
+    function getActivityBudgetCostForPeriod(act, fYear, mFrom, mTo) {
+      if (!act) return 0;
+      const exList = getActivityExpensesList(act);
+      if (exList.length === 0) return 0;
+      let sum = 0;
+      exList.forEach(ex => {
+        const p = getExpenseBudgetPeriod(act, ex);
+        if (fYear !== 'ALL' && String(p.year) !== String(fYear)) return;
+        const [hMin, hMax] = p.half === 'H1' ? [0, 5] : [6, 11];
+        if (!(hMax >= mFrom && hMin <= mTo)) return;
+        sum += (ex.amount || 0);
+      });
+      return sum;
     }
 
     function formatCurrencyAmount(val) {
@@ -9743,7 +9776,7 @@ function jumpToCalendarMonth(monthIdx) {
       return 'Acciones Internas / Relac.';
     }
 
-    function computeReportMetrics(activitiesList, mFrom, mTo) {
+    function computeReportMetrics(activitiesList, mFrom, mTo, budgetPeriod = null) {
       const weeksCount = Math.max(1, ((mTo - mFrom + 1) * 4.33));
 
       let totalPlanned = activitiesList.length;
@@ -9813,7 +9846,9 @@ function jumpToCalendarMonth(monthIdx) {
         const axKey = normalizeAxisCode(a.axis);
         const isGd = axKey === 'GD';
 
-        const actCost = getActivityTotalCost(a);
+        const actCost = budgetPeriod
+          ? getActivityBudgetCostForPeriod(a, budgetPeriod.fYear, budgetPeriod.mFrom, budgetPeriod.mTo)
+          : getActivityTotalCost(a);
         totalCost += actCost;
         if (isGd) gdCostTotal += actCost;
 
@@ -10240,7 +10275,13 @@ function jumpToCalendarMonth(monthIdx) {
         .filter(a => matchesReportCommercialsFilter(a.commercial))
         .filter(a => getActivityGoogleReimbursementForPeriod(a, fYear, mFrom, mTo).total > 0);
 
-      const met = computeReportMetrics(list, mFrom, mTo);
+      const budgetList = state.activities
+        .filter(a => matchesCountryFilter(a.country, fCountry))
+        .filter(a => matchesSolutionFilter(a.partner, fPartner))
+        .filter(a => matchesReportCommercialsFilter(a.commercial))
+        .filter(a => getActivityBudgetCostForPeriod(a, fYear, mFrom, mTo) > 0);
+      const mergedForMetrics = Array.from(new Map([...list, ...budgetList].map(a => [a.id, a])).values());
+      const met = computeReportMetrics(mergedForMetrics, mFrom, mTo, { fYear, mFrom, mTo });
       let googleReimbTotal = 0, googleReimbH1 = 0, googleReimbH2 = 0;
       state.activities
         .filter(a => matchesCountryFilter(a.country, fCountry))
