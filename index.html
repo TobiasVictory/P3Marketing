@@ -1395,11 +1395,36 @@
           <form id="form-new-task" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
               <div class="lg:col-span-6">
-                <div class="flex items-center justify-between mb-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
                   <label class="block text-[11px] font-gp-title font-bold text-slate-600">Actividad Relacionada <span class="text-slate-400 font-normal">(Opcional)</span></label>
-                  <button type="button" onclick="toggleManualTaskTitleInput()" id="btn-toggle-manual-task-title" class="text-[11px] font-bold text-[#5ea31d] hover:underline">
-                    + Pendiente sin actividad
-                  </button>
+                  <div class="flex items-center gap-1.5">
+                    <select id="task-filter-year" onchange="populateTaskActivitySelect()" class="px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold text-[#2d2a26] outline-none focus:border-[#86dd30]" title="Filtrar actividades por año">
+                      <option value="ALL">Año: Todos</option>
+                      <option value="2026">2026</option>
+                      <option value="2027">2027</option>
+                      <option value="2028">2028</option>
+                      <option value="2029">2029</option>
+                      <option value="2030">2030</option>
+                    </select>
+                    <select id="task-filter-month" onchange="populateTaskActivitySelect()" class="px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold text-[#2d2a26] outline-none focus:border-[#86dd30]" title="Filtrar actividades por mes">
+                      <option value="ALL">Mes: Todos</option>
+                      <option value="0">Ene</option>
+                      <option value="1">Feb</option>
+                      <option value="2">Mar</option>
+                      <option value="3">Abr</option>
+                      <option value="4">May</option>
+                      <option value="5">Jun</option>
+                      <option value="6">Jul</option>
+                      <option value="7">Ago</option>
+                      <option value="8">Sep</option>
+                      <option value="9">Oct</option>
+                      <option value="10">Nov</option>
+                      <option value="11">Dic</option>
+                    </select>
+                    <button type="button" onclick="toggleManualTaskTitleInput()" id="btn-toggle-manual-task-title" class="text-[11px] font-bold text-[#5ea31d] hover:underline ml-1">
+                      + Pendiente sin actividad
+                    </button>
+                  </div>
                 </div>
                 <select
                   id="task-title"
@@ -5757,7 +5782,10 @@
       const owners = getItemOwnersList(item).map(o => o.toLowerCase());
       if (owners.includes('todos') || owners.includes(target)) return true;
       if (Array.isArray(item.subtasks)) {
-        return item.subtasks.some(st => (st.owner || '').trim().toLowerCase() === target);
+        return item.subtasks.some(st => {
+          const list = Array.isArray(st.owners) && st.owners.length ? st.owners : String(st.owner || '').split(',');
+          return list.some(o => o.trim().toLowerCase() === target);
+        });
       }
       return false;
     }
@@ -8333,16 +8361,25 @@ function jumpToCalendarMonth(monthIdx) {
       const container = document.getElementById('new-task-subitems-list');
       if (!container) return;
       const users = getUsers();
+      const rowId = 'nsub-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
       const row = document.createElement('div');
-      row.className = 'new-task-subitem-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200';
+      row.className = 'new-task-subitem-row flex flex-col gap-2 bg-white p-2.5 rounded-xl border border-slate-200';
       row.innerHTML = `
-        <select class="subitem-owner sm:col-span-4 px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-bold bg-white">
-          ${users.map(u => `<option value="${escapeHtml(u.fullName)}">${escapeHtml(u.fullName)}</option>`).join('')}
-        </select>
-        <input type="text" class="subitem-text sm:col-span-7 px-3 py-2 rounded-lg border border-slate-200 text-xs" placeholder="¿Qué tiene que hacer esta persona? (ej: Armar piezas)" />
-        <button type="button" onclick="this.closest('.new-task-subitem-row').remove()" class="sm:col-span-1 p-1.5 rounded-lg text-slate-400 hover:text-red-600 flex justify-center" title="Quitar">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" data-sub-owners-wrap>
+            <span class="text-[10px] font-bold uppercase text-slate-400 mr-1">Responsables:</span>
+            ${users.map((u, idx) => `
+              <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold cursor-pointer">
+                <input type="checkbox" class="subitem-owner-cb rounded border-slate-300" value="${escapeHtml(u.fullName)}" ${idx === 0 ? 'checked' : ''} />
+                <span>${escapeHtml(u.fullName)}</span>
+              </label>
+            `).join('')}
+          </div>
+          <button type="button" onclick="this.closest('.new-task-subitem-row').remove()" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600" title="Quitar">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <input type="text" class="subitem-text w-full px-3 py-2 rounded-lg border border-slate-200 text-xs" placeholder="¿Qué tienen que hacer estas personas? (ej: Armar piezas)" />
       `;
       container.appendChild(row);
       refreshIcons();
@@ -8660,8 +8697,11 @@ function jumpToCalendarMonth(monthIdx) {
       if (!container) return;
       const users = getUsers();
       const row = document.createElement('div');
-      row.className = 'edit-task-subitem-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200';
-      const selectedOwner = (subData && subData.owner) ? subData.owner : (users[0] ? users[0].fullName : 'Tobias Victory');
+      row.className = 'edit-task-subitem-row flex flex-col gap-2 bg-white p-2.5 rounded-xl border border-slate-200';
+      const existingOwners = Array.isArray(subData && subData.owners) && subData.owners.length
+        ? subData.owners
+        : (subData && subData.owner ? String(subData.owner).split(',').map(x => x.trim()).filter(Boolean) : (users[0] ? [users[0].fullName] : []));
+      const ownerSet = new Set(existingOwners);
       const textVal = (subData && subData.text) ? subData.text : '';
       const doneVal = Boolean(subData && subData.done);
       const idVal = (subData && subData.id) ? subData.id : ('sub-' + Date.now() + '-' + Math.floor(Math.random() * 1000));
@@ -8669,13 +8709,21 @@ function jumpToCalendarMonth(monthIdx) {
       row.innerHTML = `
         <input type="hidden" class="edit-sub-id" value="${escapeHtml(idVal)}" />
         <input type="hidden" class="edit-sub-done" value="${doneVal ? '1' : '0'}" />
-        <select class="edit-sub-owner sm:col-span-4 px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-bold bg-white">
-          ${users.map(u => `<option value="${escapeHtml(u.fullName)}" ${u.fullName === selectedOwner ? 'selected' : ''}>${escapeHtml(u.fullName)}</option>`).join('')}
-        </select>
-        <input type="text" class="edit-sub-text sm:col-span-7 px-3 py-2 rounded-lg border border-slate-200 text-xs" placeholder="Detalle del ítem..." value="${escapeHtml(textVal)}" />
-        <button type="button" onclick="this.closest('.edit-task-subitem-row').remove()" class="sm:col-span-1 p-1.5 rounded-lg text-slate-400 hover:text-red-600 flex justify-center" title="Quitar ítem">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-bold uppercase text-slate-400 mr-1">Responsables:</span>
+            ${users.map(u => `
+              <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold cursor-pointer">
+                <input type="checkbox" class="edit-sub-owner-cb rounded border-slate-300" value="${escapeHtml(u.fullName)}" ${ownerSet.has(u.fullName) ? 'checked' : ''} />
+                <span>${escapeHtml(u.fullName)}</span>
+              </label>
+            `).join('')}
+          </div>
+          <button type="button" onclick="this.closest('.edit-task-subitem-row').remove()" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600" title="Quitar ítem">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <input type="text" class="edit-sub-text w-full px-3 py-2 rounded-lg border border-slate-200 text-xs" placeholder="Detalle del ítem..." value="${escapeHtml(textVal)}" />
       `;
       container.appendChild(row);
       refreshIcons();
@@ -8692,12 +8740,18 @@ function jumpToCalendarMonth(monthIdx) {
 
       const selectedOwners = getSelectedMultiOwners('edit-task-owners-checkboxes', 'edit-task-owner-cb');
       const subtasks = Array.from(document.querySelectorAll('#edit-task-subitems-list .edit-task-subitem-row'))
-        .map(row => ({
-          id: row.querySelector('.edit-sub-id')?.value || ('sub-' + Date.now()),
-          owner: row.querySelector('.edit-sub-owner')?.value || '',
-          text: row.querySelector('.edit-sub-text')?.value.trim() || '',
-          done: row.querySelector('.edit-sub-done')?.value === '1'
-        }))
+        .map(row => {
+          const checkedOwners = Array.from(row.querySelectorAll('.edit-sub-owner-cb:checked')).map(cb => cb.value).filter(Boolean);
+          const fallbackOwner = row.querySelector('.edit-sub-owner')?.value || (checkedOwners[0] || '');
+          const ownersArr = checkedOwners.length > 0 ? checkedOwners : (fallbackOwner ? [fallbackOwner] : []);
+          return {
+            id: row.querySelector('.edit-sub-id')?.value || ('sub-' + Date.now()),
+            owners: ownersArr,
+            owner: ownersArr.join(', '),
+            text: row.querySelector('.edit-sub-text')?.value.trim() || '',
+            done: row.querySelector('.edit-sub-done')?.value === '1'
+          };
+        })
         .filter(st => st.text);
 
       task.title = title;
@@ -8750,17 +8804,28 @@ function jumpToCalendarMonth(monthIdx) {
 
       const selectedOwners = getSelectedMultiOwners('task-owners-checkboxes', 'task-owner-cb');
       const subtasks = Array.from(document.querySelectorAll('#new-task-subitems-list .new-task-subitem-row'))
-        .map((row, idx) => ({
-          id: 'sub-' + Date.now() + '-' + idx,
-          owner: row.querySelector('.subitem-owner')?.value || '',
-          text: row.querySelector('.subitem-text')?.value.trim() || '',
-          done: false
-        }))
+        .map((row, idx) => {
+          const checkedOwners = Array.from(row.querySelectorAll('.subitem-owner-cb:checked')).map(cb => cb.value).filter(Boolean);
+          const fallbackOwner = row.querySelector('.subitem-owner')?.value || (checkedOwners[0] || '');
+          const ownersArr = checkedOwners.length > 0 ? checkedOwners : (fallbackOwner ? [fallbackOwner] : []);
+          return {
+            id: 'sub-' + Date.now() + '-' + idx,
+            owners: ownersArr,
+            owner: ownersArr.join(', '),
+            text: row.querySelector('.subitem-text')?.value.trim() || '',
+            done: false
+          };
+        })
         .filter(st => st.text);
 
       // Si hay subtareas con responsables específicos y estaba marcado "Todos", sumar esos dueños también
+      const taskFilterYear = document.getElementById('task-filter-year')?.value;
+      const inferredYear = resolvedDue
+        ? getYearFromDate(resolvedDue)
+        : (linkedAct ? getYearFromDate(linkedAct.date) : (taskFilterYear && taskFilterYear !== 'ALL' ? Number(taskFilterYear) : (state.selectedYear || 2026)));
       const newTask = {
         id: 'tsk-' + Date.now(),
+        year: inferredYear,
         title,
         owners: selectedOwners,
         owner: selectedOwners.join(', '),
@@ -8911,17 +8976,34 @@ function jumpToCalendarMonth(monthIdx) {
     function populateTaskActivitySelect() {
       const sel = document.getElementById('task-title');
       if (!sel) return;
+      const ySel = document.getElementById('task-filter-year');
+      const mSel = document.getElementById('task-filter-month');
+      if (ySel && !ySel.dataset.initialized) {
+        const curYr = String(state.selectedYear || 2026);
+        if (Array.from(ySel.options).some(o => o.value === curYr)) ySel.value = curYr;
+        ySel.dataset.initialized = '1';
+      }
+      const fYr = ySel ? ySel.value : 'ALL';
+      const fMo = mSel ? mSel.value : 'ALL';
       const prev = sel.value;
-      const actOpts = (state.activities || []).map(a =>
+
+      const filteredActs = (state.activities || []).filter(a => {
+        if (fYr !== 'ALL' && String(getYearFromDate(a.date)) !== fYr) return false;
+        if (fMo !== 'ALL' && String(getMonthFromDate(a.date)) !== fMo) return false;
+        return true;
+      });
+
+      const actOpts = filteredActs.map(a =>
         `<option value="${escapeHtml(a.title)}">[${a.kind || 'Actividad'} · ${formatShortDate(a.date)}] ${escapeHtml(a.title)}</option>`
       );
-      const otroOpts = (state.otros || []).map(o =>
-        `<option value="${escapeHtml(o.title)}">[Otros] ${escapeHtml(o.title)}</option>`
-      );
+      const otroOpts = (state.otros || [])
+        .filter(o => fYr === 'ALL' || String(o.year || 2027) === fYr)
+        .map(o => `<option value="${escapeHtml(o.title)}">[Otros] ${escapeHtml(o.title)}</option>`);
+
       const all = [...actOpts, ...otroOpts];
       sel.innerHTML = all.length
-        ? `<option value="">Seleccioná un evento, campaña u otro...</option>` + all.join('')
-        : `<option value="">Creá primero un evento o campaña</option>`;
+        ? `<option value="">Seleccioná un evento, campaña u otro (${all.length})...</option>` + all.join('')
+        : `<option value="">Sin actividades para ese año/mes</option>`;
       if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
     }
 
