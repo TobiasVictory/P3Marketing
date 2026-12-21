@@ -1941,8 +1941,8 @@
   <!-- ========================================================================
        MODAL: CREAR / EDITAR EVENTO O CAMPAÑA (DISEÑO PREMIUM + SECUENCIA DE TOQUES)
        ======================================================================== -->
-  <div id="modal-activity" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="bg-white rounded-[28px] max-w-3xl w-full shadow-2xl border border-slate-200/90 overflow-hidden my-6 font-gp-body">
+  <div id="modal-activity" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-[28px] max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200/90 overflow-hidden my-2 font-gp-body">
       <!-- Header Ejecutivo con Barra de Marca -->
       <div class="bg-[#2d2a26] text-white px-6 sm:px-7 py-5 flex items-center justify-between gap-4 border-b-4 border-[#86dd30]">
         <div class="flex items-center gap-3.5">
@@ -1968,11 +1968,20 @@
         </button>
       </div>
 
-      <form id="form-activity" class="p-6 sm:p-7 space-y-6 max-h-[82vh] overflow-y-auto bg-slate-50/40">
+      <!-- Barra de navegación rápida por secciones (no altera ningún campo ni dato) -->
+      <div class="bg-slate-100 border-b border-slate-200 px-4 sm:px-7 py-2 flex items-center gap-1.5 overflow-x-auto text-[11px] font-gp-title font-bold shrink-0">
+        <button type="button" onclick="scrollActivityModalSection('act-sec-1')" class="px-3 py-1 rounded-lg bg-white text-[#2d2a26] border border-slate-200 hover:border-[#86dd30] whitespace-nowrap transition">1. General</button>
+        <button type="button" onclick="scrollActivityModalSection('act-sec-2')" class="px-3 py-1 rounded-lg bg-white text-[#2d2a26] border border-slate-200 hover:border-[#86dd30] whitespace-nowrap transition">2. Toques &amp; Fechas</button>
+        <button type="button" onclick="scrollActivityModalSection('act-sec-3')" class="px-3 py-1 rounded-lg bg-white text-[#2d2a26] border border-slate-200 hover:border-[#86dd30] whitespace-nowrap transition">3. Equipo &amp; Tareas</button>
+        <button type="button" onclick="scrollActivityModalSection('act-sec-4')" class="px-3 py-1 rounded-lg bg-white text-[#2d2a26] border border-slate-200 hover:border-[#86dd30] whitespace-nowrap transition">4. Gastos</button>
+      </div>
+
+      <form id="form-activity" class="flex-1 min-h-0 flex flex-col overflow-hidden bg-slate-50/40">
+        <div id="act-modal-scroll-body" class="p-5 sm:p-7 space-y-6 flex-1 min-h-0 overflow-y-auto">
         <input type="hidden" id="act-id" />
 
         <!-- SECCIÓN 1: IDENTIFICACIÓN Y SEGMENTACIÓN -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-4">
+        <div id="act-sec-1" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-4">
           <div class="flex items-center gap-2 pb-2.5 border-b border-slate-100">
             <span class="w-6 h-6 rounded-lg bg-[#2d2a26] text-[#86dd30] font-gp-title text-xs font-extrabold flex items-center justify-center">1</span>
             <div>
@@ -2019,7 +2028,7 @@
             <!-- Formato -->
             <div class="sm:col-span-4">
               <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Formato *</label>
-              <select id="act-kind" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none focus:border-[#86dd30] transition">
+              <select id="act-kind" onchange="syncEventMilestonesVisibility()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none focus:border-[#86dd30] transition">
                 <option value="Evento">Evento</option>
                 <option value="Campaña">Campaña</option>
                 <option value="Acción Interna">Acción Interna / Proceso</option>
@@ -2092,7 +2101,7 @@
         </div>
 
         <!-- SECCIÓN 2: CRONOGRAMA Y SECUENCIA DE TOQUES (EDICIÓN VISUAL COMPLETA) -->
-        <div class="bg-white rounded-2xl p-5 border-2 border-slate-200/90 shadow-2xs space-y-4">
+        <div id="act-sec-2" class="bg-white rounded-2xl p-5 border-2 border-slate-200/90 shadow-2xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div class="flex items-center gap-2">
               <span class="w-6 h-6 rounded-lg bg-[#2d2a26] text-[#86dd30] font-gp-title text-xs font-extrabold flex items-center justify-center">2</span>
@@ -2205,7 +2214,17 @@
                 </div>
               </div>
             </div>
-          </div>
+          
+            <div class="pt-1">
+              <label for="act-touch1-note" class="block text-[10px] font-bold text-slate-600 mb-1">Comentarios / Foco del Toque 1 <span class="text-slate-400 font-normal">(Opcional)</span></label>
+              <input
+                id="act-touch1-note"
+                type="text"
+                placeholder="Ej: Asunto del correo, segmentación inicial, link o nota de apertura..."
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-[#86dd30]"
+              />
+            </div>
+</div>
 
           <!-- Lista Visual de Próximos Toques (Toque 2, Toque 3, Toque 4...) -->
           <div class="space-y-2.5">
@@ -2218,7 +2237,7 @@
         </div>
 
         <!-- SECCIÓN 3: EQUIPO RESPONSABLE, COMERCIAL Y NOTAS -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-4">
+        <div id="act-sec-3" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-4">
           <div class="flex items-center gap-2 pb-2.5 border-b border-slate-100">
             <span class="w-6 h-6 rounded-lg bg-[#2d2a26] text-[#86dd30] font-gp-title text-xs font-extrabold flex items-center justify-center">3</span>
             <div>
@@ -2370,7 +2389,7 @@
         </div>
 
         <!-- SECCIÓN 4: GASTOS Y COSTOS DE LA ACTIVIDAD (LIBRE ÍTEM POR ÍTEM) -->
-        <div class="bg-white rounded-2xl p-5 border-2 border-slate-200/90 shadow-2xs space-y-3.5">
+        <div id="act-sec-4" class="bg-white rounded-2xl p-5 border-2 border-slate-200/90 shadow-2xs space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
             <div class="flex items-center gap-2">
               <span class="w-6 h-6 rounded-lg bg-[#2d2a26] text-[#86dd30] font-gp-title text-xs font-extrabold flex items-center justify-center">4</span>
@@ -2395,8 +2414,10 @@
           <div id="act-expenses-list" class="space-y-2"></div>
         </div>
 
-        <!-- Footer de Acciones -->
-        <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+        </div>
+
+        <!-- Footer de Acciones (siempre visible) -->
+        <div class="px-5 sm:px-7 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             id="btn-delete-activity"
@@ -3520,6 +3541,7 @@
     const INITIAL_GPNET_OTROS = [
       {
         id: 'otro-1',
+        year: 2027,
         title: 'Stock Merch 1H',
         startMonth: 0,
         endMonth: 5,
@@ -3529,6 +3551,7 @@
       },
       {
         id: 'otro-2',
+        year: 2027,
         title: 'Puente de Compromiso Social',
         startMonth: 0,
         endMonth: 11,
@@ -4146,6 +4169,9 @@
       } catch (e) {
         state.tasks = cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_TASKS)) : [];
       }
+      if (Array.isArray(state.tasks)) {
+        state.tasks = state.tasks.filter(t => !(t && t.isEventChecklist && getYearFromDate(t.dueDate || t.visibleFromDate) < 2027));
+      }
 
       try {
         const rawOtros = localStorage.getItem(STORAGE_KEYS.OTROS_PREFIX + cid);
@@ -4156,6 +4182,9 @@
         }
       } catch (e) {
         state.otros = cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_OTROS)) : [];
+      }
+      if (Array.isArray(state.otros)) {
+        state.otros = state.otros.map(o => ({ ...o, year: o && o.year ? Number(o.year) : 2027 }));
       }
 
       try {
@@ -6483,6 +6512,7 @@
       }
 
       refreshIcons();
+      renderRoadmapOtros();
     }
 
     function getPartnerPdfCardStyle(partner) {
@@ -6760,7 +6790,23 @@
       const container = document.getElementById('roadmap-otros-list');
       if (!container) return;
       const yrCur = state.selectedYear || 2026;
-      const list = (Array.isArray(state.otros) ? state.otros : []).filter(o => !o.year || Number(o.year) === Number(yrCur));
+      const otrosHdr = document.querySelector('#roadmap-otros-section .font-gp-title.text-xs.font-extrabold');
+      if (otrosHdr) otrosHdr.textContent = `OTROS · ${yrCur}`;
+      const countryF = document.getElementById('filter-country')?.value || 'ALL';
+      const searchF = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+      const visibleMonthsSet = new Set(getActiveHorizonMonths());
+      const list = (Array.isArray(state.otros) ? state.otros : [])
+        .filter(o => Number(o.year || 2027) === Number(yrCur))
+        .filter(o => matchesCountryFilter(o.country || 'AMBOS', countryF))
+        .filter(o => {
+          if (!searchF) return true;
+          const hay = `${o.title || ''} ${o.notes || ''} ${o.status || ''}`.toLowerCase();
+          return hay.includes(searchF);
+        })
+        .filter(o => {
+          const months = getOtroActiveMonths(o);
+          return months.length === 0 || months.some(m => visibleMonthsSet.has(m));
+        });
       if (list.length === 0) {
         container.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-3">Sin iniciativas cargadas en OTROS.</p>`;
         return;
@@ -7546,17 +7592,40 @@ function jumpToCalendarMonth(monthIdx) {
       lbl.textContent = sel.includes('Todos') ? 'Todos' : sel.join(' · ');
     }
 
-    function addActivityQuickTaskRow(textVal = '', dueVal = '') {
+    function addActivityQuickTaskRow(textVal = '', dueVal = '', ownerVal = '') {
       const list = document.getElementById('act-quick-tasks-list');
       if (!list) return;
+      const users = getUsers();
+      const actOwners = getSelectedMultiOwners('act-owners-checkboxes', 'act-owner-cb');
+      const fallbackOwner = ownerVal || (actOwners.length === 1 ? actOwners[0] : 'Todos');
+      const ownerOpts = [
+        `<option value="Todos" ${fallbackOwner === 'Todos' ? 'selected' : ''}>Todos</option>`,
+        ...users.map(u => `<option value="${escapeHtml(u.fullName)}" ${fallbackOwner === u.fullName ? 'selected' : ''}>${escapeHtml(u.fullName)}</option>`)
+      ].join('');
       const row = document.createElement('div');
       row.className = 'act-quick-task-row grid grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200';
       row.innerHTML = `
-        <input type="text" class="act-qt-text col-span-7 px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#86dd30]" placeholder="Ej: Pedir piezas de diseño / confirmar sala..." value="${escapeHtml(textVal)}" />
-        <input type="date" class="act-qt-due col-span-4 px-2 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#86dd30]" value="${escapeHtml(dueVal)}" />
+        <input type="text" class="act-qt-text col-span-5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#86dd30]" placeholder="Ej: Pedir piezas de diseño / confirmar sala..." value="${escapeHtml(textVal)}" />
+        <select class="act-qt-owner col-span-3 px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-[#2d2a26] outline-none focus:border-[#86dd30]" title="Responsable de esta tarea">${ownerOpts}</select>
+        <input type="date" class="act-qt-due col-span-3 px-2 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#86dd30]" value="${escapeHtml(dueVal)}" />
         <button type="button" onclick="this.closest('.act-quick-task-row').remove()" class="col-span-1 p-1.5 rounded-lg bg-red-50 hover:bg-red-500 text-red-600 hover:text-white flex items-center justify-center transition" title="Quitar tarea">×</button>
       `;
       list.appendChild(row);
+    }
+
+
+    function syncEventMilestonesVisibility() {
+      const kind = document.getElementById('act-kind')?.value || 'Evento';
+      const box = document.getElementById('act-event-milestones-box');
+      if (!box) return;
+      box.classList.toggle('hidden', kind !== 'Evento');
+    }
+
+    function scrollActivityModalSection(secId) {
+      const container = document.getElementById('act-modal-scroll-body');
+      const target = document.getElementById(secId);
+      if (!container || !target) return;
+      container.scrollTo({ top: Math.max(0, target.offsetTop - 12), behavior: 'smooth' });
     }
 
     function openActivityModal(activityId = null, presetDate = null) {
@@ -7583,6 +7652,7 @@ function jumpToCalendarMonth(monthIdx) {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
+      syncEventMilestonesVisibility();
       const ownersWrap = document.getElementById('act-owners-checkboxes');
       if (ownersWrap) ownersWrap.classList.add('hidden');
       updateActOwnersButtonLabel();
@@ -7598,6 +7668,7 @@ function jumpToCalendarMonth(monthIdx) {
           const mappedPartner = normalizeSolutionName(existing.partner || 'GPNET Cross');
           document.getElementById('act-partner').value = mappedPartner;
           document.getElementById('act-kind').value = existing.kind || 'Evento';
+          syncEventMilestonesVisibility();
           document.getElementById('act-industry').value = existing.industry || 'Cross / Multi-industria';
           setSelectedActivityChannels(getActivityChannelsList(existing));
           document.getElementById('act-paid').value = existing.paid || 'No especificado';
@@ -7606,6 +7677,8 @@ function jumpToCalendarMonth(monthIdx) {
             cb.checked = exAxes.includes(cb.value);
           });
           document.getElementById('act-date').value = existing.date || '2027-03-15';
+          const t1NoteEl = document.getElementById('act-touch1-note');
+          if (t1NoteEl) t1NoteEl.value = existing.touch1Note || '';
           const endDateEl = document.getElementById('act-end-date');
           if (endDateEl) endDateEl.value = existing.endDate || '';
           renderMultiOwnerCheckboxes('act-owners-checkboxes', 'act-owner-cb', getItemOwnersList(existing));
@@ -7642,6 +7715,8 @@ function jumpToCalendarMonth(monthIdx) {
         const baseYr = state.calendarYear || state.selectedYear || 2026;
         const defaultDate = presetDate || `${baseYr}-${String(state.calendarMonth + 1).padStart(2, '0')}-15`;
         document.getElementById('act-date').value = defaultDate;
+        const t1NoteNew = document.getElementById('act-touch1-note');
+        if (t1NoteNew) t1NoteNew.value = '';
         setSelectedActivityChannels(['LinkedIn']);
         document.getElementById('act-paid').value = 'No especificado';
         document.querySelectorAll('#act-axes-group .act-axis-cb').forEach(cb => {
@@ -7812,6 +7887,7 @@ function jumpToCalendarMonth(monthIdx) {
         axes: finalAxes,
         axis: finalAxes[0],
         date: document.getElementById('act-date').value,
+        touch1Note: (document.getElementById('act-touch1-note')?.value || '').trim(),
         endDate: (document.getElementById('act-end-date')?.value || '').trim(),
         owners: selectedOwners,
         owner: selectedOwners.join(', '),
@@ -7867,14 +7943,16 @@ function jumpToCalendarMonth(monthIdx) {
       quickTaskRows.forEach((row, idx) => {
         const txt = (row.querySelector('.act-qt-text')?.value || '').trim();
         const due = (row.querySelector('.act-qt-due')?.value || '').trim();
+        const chosenOwner = (row.querySelector('.act-qt-owner')?.value || '').trim();
+        const taskOwners = chosenOwner ? [chosenOwner] : selectedOwners;
         if (!txt) return;
         state.tasks.unshift({
           id: 'tsk-act-' + payload.id + '-' + Date.now() + '-' + idx,
           title: txt,
           linkedActivityId: payload.id,
           linkedActivityTitle: payload.title,
-          owners: selectedOwners,
-          owner: selectedOwners.join(', '),
+          owners: taskOwners,
+          owner: taskOwners.join(', '),
           country: payload.country || 'CH',
           dueDate: due,
           status: 'Pendiente',
@@ -8297,6 +8375,7 @@ function jumpToCalendarMonth(monthIdx) {
 
     function isEventAutoTaskVisibleNow(task) {
       if (!task || !task.isEventChecklist) return true;
+      if (getYearFromDate(task.dueDate || task.visibleFromDate) < 2027) return false;
       const todayDay = parseIsoDateToDayNumber(getTodayIsoLocal());
       const showFromDay = parseIsoDateToDayNumber(task.visibleFromDate);
       if (todayDay === null || showFromDay === null) return true;
@@ -8309,7 +8388,8 @@ function jumpToCalendarMonth(monthIdx) {
       const involvesTobias = itemInvolvesUser(act, 'Tobias Victory');
       const linkedTaskIdx = state.tasks.findIndex(t => t.linkedActivityId === act.id && t.isEventChecklist);
 
-      if (!isEventKind || !involvesTobias) {
+      const evYear = getYearFromDate(act.date);
+      if (!isEventKind || !involvesTobias || evYear < 2027) {
         if (linkedTaskIdx !== -1) {
           state.tasks.splice(linkedTaskIdx, 1);
         }
@@ -9294,6 +9374,7 @@ function jumpToCalendarMonth(monthIdx) {
 
     function isTaskDueSoonOrOverdue(task) {
       if (!task || task.status === 'Listo' || !task.dueDate) return false;
+      if (getYearFromDate(task.dueDate) < 2027) return false;
       return isDueTodayOrTomorrow(task.dueDate);
     }
 
@@ -9312,6 +9393,7 @@ function jumpToCalendarMonth(monthIdx) {
 
       state.activities.forEach(a => {
         if (a.status === 'Listo' || !a.date) return;
+        if (getYearFromDate(a.date) < 2027) return;
         if (!isDueTodayOrTomorrow(a.date)) return;
         if (currentName && !itemInvolvesUser(a, currentName)) return;
         const dueDay = parseIsoDateToDayNumber(a.date);
