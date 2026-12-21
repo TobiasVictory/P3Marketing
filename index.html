@@ -2023,6 +2023,7 @@
                 <option value="Evento">Evento</option>
                 <option value="Campaña">Campaña</option>
                 <option value="Acción Interna">Acción Interna / Proceso</option>
+                <option value="Otros">Otros (Hoja de Ruta)</option>
               </select>
             </div>
 
@@ -2130,6 +2131,29 @@
               </button>
             </div>
 
+            <div id="act-event-milestones-box" class="rounded-xl bg-white/90 border border-slate-200 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-gp-title font-extrabold text-[#2d2a26]">Fechas de Evento (Opcional · se suman como toques al guardar)</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div>
+                  <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Invitación</label>
+                  <input id="act-ev-date-invite" type="date" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] outline-none focus:border-[#86dd30]" />
+                </div>
+                <div>
+                  <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Confirmación</label>
+                  <input id="act-ev-date-confirm" type="date" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] outline-none focus:border-[#86dd30]" />
+                </div>
+                <div>
+                  <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Recordatorio</label>
+                  <input id="act-ev-date-reminder" type="date" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] outline-none focus:border-[#86dd30]" />
+                </div>
+                <div>
+                  <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Agradecimiento</label>
+                  <input id="act-ev-date-thanks" type="date" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] outline-none focus:border-[#86dd30]" />
+                </div>
+              </div>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
               <div class="sm:col-span-3">
                 <label class="block text-[11px] font-gp-title font-bold text-[#2d2a26] mb-1">Inicio / Toque 1 *</label>
@@ -2203,10 +2227,20 @@
             </div>
           </div>
 
-          <!-- Responsables (Múltiples o Todos) -->
-          <div>
-            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1.5">Responsables Equipo <span class="text-slate-400 font-normal">(Elegí "Todos" o marcá los responsables)</span> *</label>
-            <div id="act-owners-checkboxes" class="flex flex-wrap items-center gap-2"></div>
+          <!-- Responsables (Múltiples o Todos · Desplegable) -->
+          <div class="relative">
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-gp-title font-bold text-[#2d2a26]">Responsables Equipo <span class="text-slate-400 font-normal">(Elegí "Todos" o marcá los responsables)</span> *</label>
+              <button
+                type="button"
+                onclick="toggleActOwnersDropdown(event)"
+                class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-[#86dd30] text-xs font-bold text-[#2d2a26] inline-flex items-center gap-1.5 transition"
+              >
+                <span id="act-owners-btn-label">Todos</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500"></i>
+              </button>
+            </div>
+            <div id="act-owners-checkboxes" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-3 flex flex-wrap items-center gap-2"></div>
           </div>
 
           <!-- Comercial / Responsable GPNET (Opcional) -->
@@ -2268,6 +2302,22 @@
               placeholder="Objetivo, cuentas target, requerimientos de speakers o piezas..."
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#86dd30]"
             ></textarea>
+          </div>
+
+          <!-- Tareas directas desde la actividad -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-gp-title font-bold text-[#2d2a26]">Tareas vinculadas <span class="text-slate-400 font-normal">(Se suman a Pendientes)</span></span>
+              <button
+                type="button"
+                onclick="addActivityQuickTaskRow()"
+                class="px-3 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#86dd30] text-xs font-bold text-[#2d2a26] inline-flex items-center gap-1 transition"
+              >
+                <i data-lucide="plus" class="w-3.5 h-3.5 text-[#5ea31d]"></i>
+                <span>+ Agregar tarea</span>
+              </button>
+            </div>
+            <div id="act-quick-tasks-list" class="space-y-2"></div>
           </div>
 
           <!-- Etiquetas de Campaña (1 o 2 líneas separadas, formato base MKTG_YYYY_H1/H2 + editable) -->
@@ -2912,6 +2962,16 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Año</label>
+            <select id="otro-year" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white font-bold outline-none focus:border-[#86dd30]">
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+              <option value="2029">2029</option>
+              <option value="2030">2030</option>
+            </select>
+          </div>
           <div>
             <label class="block text-xs font-gp-title font-bold text-[#2d2a26] mb-1">Mes de Inicio</label>
             <select id="otro-start-month" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#86dd30]"></select>
@@ -2966,6 +3026,18 @@
             <button type="button" onclick="addOtroTaskInputRow()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#86dd30] text-[11px] font-bold text-[#2d2a26]">+ Tarea</button>
           </div>
           <div id="otro-tasks-list" class="space-y-1.5"></div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-gp-title font-bold text-[#2d2a26]">Estadísticas / Resultados <span class="text-slate-400 font-normal">(Opcional)</span></label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="otro-stat-reach" type="number" min="0" placeholder="Alcance / Envíos" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-[#86dd30]" />
+            <input id="otro-stat-leads" type="number" min="0" placeholder="Leads / Asistentes" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-[#86dd30]" />
+            <input id="otro-stat-cost" type="number" min="0" step="any" placeholder="Costo (USD)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-[#86dd30]" />
+          </div>
+          <textarea id="otro-stat-notes" rows="2" placeholder="Comentarios o resumen de resultados de este ítem..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-[#86dd30]"></textarea>
         </div>
 
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
@@ -5689,11 +5761,13 @@
       }];
       const extras = getActivityTouchesList(act);
       extras.forEach((t, idx) => {
+        const stg = t.stage && t.stage !== 'Seguimiento' ? `${t.stage} · ` : '';
         base.push({
           date: t.date,
           touchIndex: idx + 2,
           totalTouches: 1 + extras.length,
-          channelLabel: t.channel || formatActivityChannelsLabel(act),
+          stage: t.stage || 'Seguimiento',
+          channelLabel: stg + (t.channel || formatActivityChannelsLabel(act)),
           note: t.note || '',
           isExtraTouch: true
         });
@@ -5723,6 +5797,7 @@
           `;
         }).join('')}
       `;
+      updateActOwnersButtonLabel();
     }
 
     function onMultiOwnerCheckboxChange(containerId, checkboxClass, value, isChecked) {
@@ -6246,6 +6321,14 @@
             <div class="grid grid-cols-1 ${q.months.length === 3 ? 'lg:grid-cols-3' : q.months.length === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-1'} divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
               ${q.months.map(mIdx => {
                 const mActs = list.filter(a => getMonthFromDate(a.date) === mIdx);
+                const mTouchEntries = [];
+                list.forEach(a => {
+                  getActivityTouchesList(a).forEach((t, tIdx) => {
+                    if (getYearFromDate(t.date) === (state.selectedYear || 2026) && getMonthFromDate(t.date) === mIdx) {
+                      mTouchEntries.push({ act: a, touch: t, touchNum: tIdx + 2 });
+                    }
+                  });
+                });
                 return `
                   <div class="p-4 flex flex-col justify-between">
                     <div>
@@ -6284,6 +6367,19 @@
                           </div>
                         `;
                         }).join('')}
+                        ${mTouchEntries.map(({ act: a, touch: t, touchNum }) => `
+                          <div
+                            onclick="if(isGpnetReader()){openActivityInfoModal('${escapeHtml(a.id)}');}else{openActivityModal('${escapeHtml(a.id)}');}"
+                            class="cursor-pointer p-2.5 rounded-xl border border-dashed ${getPartnerBadgeClasses(a.partner)} hover:shadow-sm transition"
+                          >
+                            <div class="flex items-center justify-between gap-1 text-[9px] font-bold mb-0.5">
+                              <span>Toque ${touchNum}${t.stage && t.stage !== 'Seguimiento' ? ` · ${escapeHtml(t.stage)}` : ''}</span>
+                              <span>${formatShortDate(t.date)}</span>
+                            </div>
+                            <p class="text-[11px] font-bold leading-snug text-[#2d2a26]">${escapeHtml(a.title)}</p>
+                            <p class="text-[9px] opacity-80 truncate">${escapeHtml(t.channel || formatActivityChannelsLabel(a))}${t.note ? ` · ${escapeHtml(t.note)}` : ''}</p>
+                          </div>
+                        `).join('')}
                       </div>
                     </div>
 
@@ -6663,7 +6759,8 @@
     function renderRoadmapOtros() {
       const container = document.getElementById('roadmap-otros-list');
       if (!container) return;
-      const list = Array.isArray(state.otros) ? state.otros : [];
+      const yrCur = state.selectedYear || 2026;
+      const list = (Array.isArray(state.otros) ? state.otros : []).filter(o => !o.year || Number(o.year) === Number(yrCur));
       if (list.length === 0) {
         container.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-3">Sin iniciativas cargadas en OTROS.</p>`;
         return;
@@ -6695,6 +6792,11 @@
                       <button type="button" onclick="openOtroModal('${escapeHtml(item.id)}')" class="text-left hover:underline font-extrabold text-xs text-[#2d2a26] block">
                         ${escapeHtml(item.title)}
                       </button>
+                      ${(item.stats && (item.stats.reach || item.stats.leads || item.stats.cost)) ? `
+                        <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[9px] font-bold">
+                          Stats: ${escapeHtml(item.stats.leads || 0)} leads · USD ${escapeHtml(item.stats.cost || 0)}
+                        </span>
+                      ` : ''}
                       <span class="block text-[10px] font-semibold text-slate-500">${escapeHtml(rangeSub)}</span>
                     </td>
                     ${MONTHS_ES.map((m, mIdx) => {
@@ -6743,6 +6845,12 @@
       if (document.getElementById('otro-end-date')) document.getElementById('otro-end-date').value = '';
       document.querySelectorAll('#otro-months-checkboxes .otro-month-cb').forEach(cb => { cb.checked = false; });
       const otList = document.getElementById('otro-tasks-list'); if (otList) otList.innerHTML = '';
+      const ySel = document.getElementById('otro-year');
+      if (ySel) ySel.value = String(state.selectedYear || 2026);
+      if (document.getElementById('otro-stat-reach')) document.getElementById('otro-stat-reach').value = '';
+      if (document.getElementById('otro-stat-leads')) document.getElementById('otro-stat-leads').value = '';
+      if (document.getElementById('otro-stat-cost')) document.getElementById('otro-stat-cost').value = '';
+      if (document.getElementById('otro-stat-notes')) document.getElementById('otro-stat-notes').value = '';
       sSel.value = '11';
       eSel.value = '5';
       if (delBtn) delBtn.classList.add('hidden');
@@ -6763,6 +6871,12 @@
           });
           sSel.value = String(existing.startMonth ?? 0);
           eSel.value = String(existing.endMonth ?? 11);
+          if (existing.stats) {
+            if (document.getElementById('otro-stat-reach')) document.getElementById('otro-stat-reach').value = existing.stats.reach || '';
+            if (document.getElementById('otro-stat-leads')) document.getElementById('otro-stat-leads').value = existing.stats.leads || '';
+            if (document.getElementById('otro-stat-cost')) document.getElementById('otro-stat-cost').value = existing.stats.cost || '';
+            if (document.getElementById('otro-stat-notes')) document.getElementById('otro-stat-notes').value = existing.stats.notes || '';
+          }
           if (delBtn) delBtn.classList.remove('hidden');
           const linkedT = state.tasks.find(t => t.linkedSourceId === existing.id);
           const tList = Array.isArray(existing.tasks) && existing.tasks.length ? existing.tasks : (linkedT && Array.isArray(linkedT.subtasks) ? linkedT.subtasks : []);
@@ -6794,8 +6908,10 @@
       const specificMonths = Array.from(document.querySelectorAll('#otro-months-checkboxes .otro-month-cb'))
         .filter(cb => cb.checked)
         .map(cb => parseInt(cb.value, 10));
+      const yrVal = parseInt(document.getElementById('otro-year')?.value || String(state.selectedYear || 2026), 10);
       const payload = {
         id: id || ('otro-' + Date.now()),
+        year: isNaN(yrVal) ? (state.selectedYear || 2026) : yrVal,
         title,
         startMonth,
         endMonth,
@@ -6804,7 +6920,13 @@
         specificMonths,
         country: document.getElementById('otro-country').value,
         status: document.getElementById('otro-status').value,
-        notes: document.getElementById('otro-notes').value.trim()
+        notes: document.getElementById('otro-notes').value.trim(),
+        stats: {
+          reach: (document.getElementById('otro-stat-reach')?.value || '').trim(),
+          leads: (document.getElementById('otro-stat-leads')?.value || '').trim(),
+          cost: (document.getElementById('otro-stat-cost')?.value || '').trim(),
+          notes: (document.getElementById('otro-stat-notes')?.value || '').trim()
+        }
       };
 
       if (!Array.isArray(state.otros)) state.otros = [];
@@ -7102,7 +7224,13 @@ function jumpToCalendarMonth(monthIdx) {
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="touch-badge px-2.5 py-0.5 rounded-lg bg-[#2d2a26] text-[#86dd30] font-gp-title text-[10px] font-extrabold">TOQUE ${idx}</span>
-            <span class="text-[11px] font-semibold text-slate-500">Envío / Acción de seguimiento</span>
+            <select class="act-touch-stage px-2 py-0.5 rounded-lg border border-slate-200 bg-white text-[10px] font-bold text-[#2d2a26] outline-none focus:border-[#86dd30]" title="Etapa del toque">
+              <option value="Seguimiento" ${(touchData && touchData.stage) === 'Seguimiento' ? 'selected' : ''}>Seguimiento</option>
+              <option value="Invitación" ${(touchData && touchData.stage) === 'Invitación' ? 'selected' : ''}>1º Invitación</option>
+              <option value="Confirmación" ${(touchData && touchData.stage) === 'Confirmación' ? 'selected' : ''}>Confirmación</option>
+              <option value="Recordatorio" ${(touchData && touchData.stage) === 'Recordatorio' ? 'selected' : ''}>Recordatorio</option>
+              <option value="Agradecimiento" ${(touchData && touchData.stage) === 'Agradecimiento' ? 'selected' : ''}>Agradecimiento</option>
+            </select>
           </div>
           <div class="flex items-center gap-1">
             <button type="button" onclick="moveActivityTouchRow(this, -1)" class="p-1 rounded-lg bg-white border border-slate-200 hover:border-[#86dd30] text-slate-500 hover:text-[#2d2a26]" title="Subir toque">
@@ -7402,6 +7530,35 @@ function jumpToCalendarMonth(monthIdx) {
       showToast('Comercial agregado: ' + name);
     }
 
+
+    function toggleActOwnersDropdown(ev) {
+      if (ev) ev.stopPropagation();
+      const wrap = document.getElementById('act-owners-checkboxes');
+      if (!wrap) return;
+      wrap.classList.toggle('hidden');
+      refreshIcons();
+    }
+
+    function updateActOwnersButtonLabel() {
+      const lbl = document.getElementById('act-owners-btn-label');
+      if (!lbl) return;
+      const sel = getSelectedMultiOwners('act-owners-checkboxes', 'act-owner-cb');
+      lbl.textContent = sel.includes('Todos') ? 'Todos' : sel.join(' · ');
+    }
+
+    function addActivityQuickTaskRow(textVal = '', dueVal = '') {
+      const list = document.getElementById('act-quick-tasks-list');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'act-quick-task-row grid grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200';
+      row.innerHTML = `
+        <input type="text" class="act-qt-text col-span-7 px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#86dd30]" placeholder="Ej: Pedir piezas de diseño / confirmar sala..." value="${escapeHtml(textVal)}" />
+        <input type="date" class="act-qt-due col-span-4 px-2 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#86dd30]" value="${escapeHtml(dueVal)}" />
+        <button type="button" onclick="this.closest('.act-quick-task-row').remove()" class="col-span-1 p-1.5 rounded-lg bg-red-50 hover:bg-red-500 text-red-600 hover:text-white flex items-center justify-center transition" title="Quitar tarea">×</button>
+      `;
+      list.appendChild(row);
+    }
+
     function openActivityModal(activityId = null, presetDate = null) {
       const modal = document.getElementById('modal-activity');
       const heading = document.getElementById('modal-activity-heading');
@@ -7420,6 +7577,15 @@ function jumpToCalendarMonth(monthIdx) {
 
       const qBox = document.getElementById('quick-add-commercial-box');
       if (qBox) qBox.classList.add('hidden');
+      const qtList = document.getElementById('act-quick-tasks-list');
+      if (qtList) qtList.innerHTML = '';
+      ['act-ev-date-invite', 'act-ev-date-confirm', 'act-ev-date-reminder', 'act-ev-date-thanks'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const ownersWrap = document.getElementById('act-owners-checkboxes');
+      if (ownersWrap) ownersWrap.classList.add('hidden');
+      updateActOwnersButtonLabel();
       populateCommercialSelectors();
 
       if (activityId) {
@@ -7602,10 +7768,31 @@ function jumpToCalendarMonth(monthIdx) {
       const selectedOwners = getSelectedMultiOwners('act-owners-checkboxes', 'act-owner-cb');
       const touches = Array.from(document.querySelectorAll('#act-touches-list .act-touch-row')).map(row => ({
         date: row.querySelector('.act-touch-date')?.value || '',
+        stage: row.querySelector('.act-touch-stage')?.value || 'Seguimiento',
         channel: row.querySelector('.act-touch-channel')?.value || 'Emailing / Outbound',
         status: row.querySelector('.act-touch-status')?.value || 'Pendiente',
         note: row.querySelector('.act-touch-note')?.value.trim() || ''
       })).filter(t => t.date);
+      if (document.getElementById('act-kind')?.value === 'Evento') {
+        const milestones = [
+          ['act-ev-date-invite', 'Invitación'],
+          ['act-ev-date-confirm', 'Confirmación'],
+          ['act-ev-date-reminder', 'Recordatorio'],
+          ['act-ev-date-thanks', 'Agradecimiento']
+        ];
+        milestones.forEach(([elId, stageLbl]) => {
+          const dVal = (document.getElementById(elId)?.value || '').trim();
+          if (dVal && !touches.some(t => t.date === dVal && t.stage === stageLbl)) {
+            touches.push({
+              date: dVal,
+              stage: stageLbl,
+              channel: 'Emailing / Outbound',
+              status: 'Pendiente',
+              note: ''
+            });
+          }
+        });
+      }
 
       const checkedAxes = Array.from(document.querySelectorAll('#act-axes-group .act-axis-cb'))
         .filter(cb => cb.checked)
@@ -7676,6 +7863,45 @@ function jumpToCalendarMonth(monthIdx) {
       syncEventAutoChecklistForTobias(payload);
       // Sincronizar automáticamente una tarjeta de Pendientes con el mismo título de la actividad creada/editada
       syncLinkedActivityTaskCard(payload);
+      const quickTaskRows = Array.from(document.querySelectorAll('#act-quick-tasks-list .act-quick-task-row'));
+      quickTaskRows.forEach((row, idx) => {
+        const txt = (row.querySelector('.act-qt-text')?.value || '').trim();
+        const due = (row.querySelector('.act-qt-due')?.value || '').trim();
+        if (!txt) return;
+        state.tasks.unshift({
+          id: 'tsk-act-' + payload.id + '-' + Date.now() + '-' + idx,
+          title: txt,
+          linkedActivityId: payload.id,
+          linkedActivityTitle: payload.title,
+          owners: selectedOwners,
+          owner: selectedOwners.join(', '),
+          country: payload.country || 'CH',
+          dueDate: due,
+          status: 'Pendiente',
+          comments: []
+        });
+      });
+      if (payload.kind === 'Otros') {
+        if (!Array.isArray(state.otros)) state.otros = [];
+        const yrO = getYearFromDate(payload.date);
+        const mO = getMonthFromDate(payload.date);
+        const otroObj = {
+          id: 'otro-act-' + payload.id,
+          year: yrO,
+          title: payload.title,
+          startMonth: mO,
+          endMonth: mO,
+          startDate: payload.date || '',
+          endDate: payload.endDate || '',
+          specificMonths: [mO],
+          country: payload.country || 'AMBOS',
+          status: payload.status || 'En Proceso',
+          notes: payload.notes || ''
+        };
+        const oIdx = state.otros.findIndex(o => o.id === otroObj.id || o.title === otroObj.title);
+        if (oIdx !== -1) state.otros[oIdx] = { ...state.otros[oIdx], ...otroObj };
+        else state.otros.push(otroObj);
+      }
 
       // Sincronizar año y mes del calendario con la fecha elegida
       const actYr = getYearFromDate(payload.date);
@@ -7902,6 +8128,7 @@ function jumpToCalendarMonth(monthIdx) {
                     </div>
                     <p class="mt-0.5 font-extrabold leading-snug break-words">${escapeHtml(a.title)}</p>
                     ${occ.totalTouches > 1 ? `<p class="truncate text-[9px] opacity-85">↳ ${escapeHtml(occ.channelLabel)}</p>` : ''}
+                    ${(!occ.isExtraTouch && a.notes) ? `<p class="truncate text-[9px] opacity-80 italic">💬 ${escapeHtml(a.notes)}</p>` : (occ.note ? `<p class="truncate text-[9px] opacity-80 italic">💬 ${escapeHtml(occ.note)}</p>` : '')}
                   </div>
                 `).join('')}
               </div>
@@ -9104,6 +9331,8 @@ function jumpToCalendarMonth(monthIdx) {
         if (a.stats && (a.stats.resumen || a.stats.asistentes || a.stats.leads || a.stats.prospectos || a.stats.invitados || a.stats.envios || a.stats.mqls || a.stats.pipeline)) {
           return false;
         }
+        const evYear = getYearFromDate(a.date);
+        if (evYear < 2027) return false;
         const evDay = parseIsoDateToDayNumber(a.date);
         if (evDay === null) return false;
         if (evDay > todayDay) return false;
