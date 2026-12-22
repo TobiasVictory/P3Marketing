@@ -5725,6 +5725,59 @@
       refreshIcons();
     }
 
+    
+    function addTouchExpenseRow(btn, expData = null) {
+      const row = btn.closest('.act-touch-row');
+      if (!row) return;
+      const list = row.querySelector('.act-touch-expenses-list');
+      if (!list) return;
+      const touchNum = row.querySelector('.touch-badge')?.textContent || 'TOQUE';
+      const tDate = row.querySelector('.act-touch-date')?.value || document.getElementById('act-date')?.value || '2026-12-18';
+      const yr = getYearFromDate(tDate);
+      const half = getMonthFromDate(tDate) < 6 ? 'H1' : 'H2';
+      const itemVal = expData?.item || `${touchNum} - Pauta/Envío`;
+      const amtVal = expData?.amount || '';
+      const reimVal = expData?.googleReimbursable === 'SI' ? 'SI' : 'NO';
+      const el = document.createElement('div');
+      el.className = 'touch-expense-row grid grid-cols-12 gap-1.5 items-center bg-white p-1.5 rounded-lg border border-slate-200';
+      el.innerHTML = `
+        <input type="text" class="texp-item col-span-5 px-2 py-1 rounded border border-slate-200 text-[11px] font-semibold" value="${escapeHtml(itemVal)}" placeholder="Concepto" />
+        <input type="number" min="0" step="any" class="texp-amount col-span-3 px-2 py-1 rounded border border-slate-200 text-[11px] font-extrabold" value="${escapeHtml(amtVal)}" placeholder="USD" />
+        <select class="texp-google col-span-2 px-1 py-1 rounded border border-slate-200 text-[10px] font-bold bg-slate-50">
+          <option value="NO" ${reimVal === 'NO' ? 'selected' : ''}>No</option>
+          <option value="SI" ${reimVal === 'SI' ? 'selected' : ''}>Google 50%</option>
+        </select>
+        <span class="texp-period col-span-1 text-[9px] font-extrabold text-center text-slate-600">${yr} ${half}</span>
+        <button type="button" onclick="this.closest('.touch-expense-row').remove()" class="col-span-1 text-red-600 font-bold text-xs">×</button>
+      `;
+      list.appendChild(el);
+    }
+
+    function readTouchExpensesFromModal() {
+      const out = [];
+      document.querySelectorAll('#act-touches-list .act-touch-row').forEach((row, idx) => {
+        const tDate = row.querySelector('.act-touch-date')?.value || document.getElementById('act-date')?.value || '2026-12-18';
+        const yr = getYearFromDate(tDate);
+        const half = getMonthFromDate(tDate) < 6 ? 'H1' : 'H2';
+        row.querySelectorAll('.touch-expense-row').forEach((er, eIdx) => {
+          const item = (er.querySelector('.texp-item')?.value || '').trim();
+          const amount = parseNumericMetric(er.querySelector('.texp-amount')?.value || 0);
+          const googleReimbursable = (er.querySelector('.texp-google')?.value || 'NO') === 'SI' ? 'SI' : 'NO';
+          if (item || amount > 0) {
+            out.push({
+              id: `texp-${idx + 2}-${eIdx}-${Date.now()}`,
+              item: item || `Gasto Toque ${idx + 2}`,
+              amount,
+              googleReimbursable,
+              reimbYear: yr,
+              reimbHalf: half
+            });
+          }
+        });
+      });
+      return out;
+    }
+
     function readExpensesFromContainer(containerId) {
       const rows = Array.from(document.querySelectorAll(`#${containerId} .expense-item-row`));
       return rows.map((r, idx) => ({
@@ -5753,7 +5806,7 @@
           document.getElementById(isEv ? 'stat-ev-leads' : 'stat-camp-leads')?.value || 0
         );
         const cplTxt = axCode !== 'GD'
-          ? `N/A (${axCode})`
+          ? 'No aplica CPL (Posicionamiento)'
           : (leadsVal > 0 && total > 0 ? formatCurrencyAmount(total / leadsVal) : 'Sin leads aún');
         if (pill) pill.textContent = `Total: ${formatCurrencyAmount(total)} · Google (50%): ${formatCurrencyAmount(reimb50)} · CPL: ${cplTxt}`;
       }
@@ -7348,6 +7401,13 @@ function jumpToCalendarMonth(monthIdx) {
           <div class="sm:col-span-12">
             <input type="text" class="act-touch-note w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-[#86dd30]" placeholder="Mensaje, asunto del correo o foco de este toque (ej: Recordatorio a registrados sin confirmar)..." value="${escapeHtml(tNote)}" />
           </div>
+          <div class="sm:col-span-12 rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-gp-title font-extrabold text-[#2d2a26]">Gastos de este toque (se suman a Gastos &amp; Presupuesto por Half)</span>
+              <button type="button" onclick="addTouchExpenseRow(this)" class="px-2 py-0.5 rounded-lg bg-[#2d2a26] text-[#86dd30] text-[10px] font-bold">+ Gasto Toque</button>
+            </div>
+            <div class="act-touch-expenses-list space-y-1.5"></div>
+          </div>
         </div>
       `;
       list.appendChild(row);
@@ -7949,7 +8009,7 @@ function jumpToCalendarMonth(monthIdx) {
         owner: selectedOwners.join(', '),
         commercial: (document.getElementById('act-commercial')?.value || '').trim(),
         touches,
-        expenses: readExpensesFromContainer('act-expenses-list'),
+        expenses: [...readExpensesFromContainer('act-expenses-list'), ...readTouchExpensesFromModal()],
         billingYear: (() => {
           const v = document.getElementById('act-billing-year')?.value || '';
           return v ? parseInt(v, 10) : getYearFromDate(document.getElementById('act-date').value);
