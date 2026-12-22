@@ -7625,20 +7625,48 @@ function jumpToCalendarMonth(monthIdx) {
       if (!list) return;
       const users = getUsers();
       const actOwners = getSelectedMultiOwners('act-owners-checkboxes', 'act-owner-cb');
-      const fallbackOwner = ownerVal || (actOwners.length === 1 ? actOwners[0] : 'Todos');
-      const ownerOpts = [
-        `<option value="Todos" ${fallbackOwner === 'Todos' ? 'selected' : ''}>Todos</option>`,
-        ...users.map(u => `<option value="${escapeHtml(u.fullName)}" ${fallbackOwner === u.fullName ? 'selected' : ''}>${escapeHtml(u.fullName)}</option>`)
-      ].join('');
+      const rawOwners = Array.isArray(ownerVal)
+        ? ownerVal
+        : (ownerVal ? String(ownerVal).split(',').map(x => x.trim()).filter(Boolean) : actOwners);
+      const ownerSet = new Set(rawOwners.length ? rawOwners : ['Todos']);
+      const isAll = ownerSet.has('Todos');
+
       const row = document.createElement('div');
-      row.className = 'act-quick-task-row grid grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200';
+      row.className = 'act-quick-task-row flex flex-col gap-2 bg-white p-2.5 rounded-xl border border-slate-200';
       row.innerHTML = `
-        <input type="text" class="act-qt-text col-span-5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#86dd30]" placeholder="Ej: Pedir piezas de diseño / confirmar sala..." value="${escapeHtml(textVal)}" />
-        <select class="act-qt-owner col-span-3 px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-[#2d2a26] outline-none focus:border-[#86dd30]" title="Responsable de esta tarea">${ownerOpts}</select>
-        <input type="date" class="act-qt-due col-span-3 px-2 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#86dd30]" value="${escapeHtml(dueVal)}" />
-        <button type="button" onclick="this.closest('.act-quick-task-row').remove()" class="col-span-1 p-1.5 rounded-lg bg-red-50 hover:bg-red-500 text-red-600 hover:text-white flex items-center justify-center transition" title="Quitar tarea">×</button>
+        <div class="grid grid-cols-12 gap-2 items-center">
+          <input type="text" class="act-qt-text col-span-8 px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#86dd30]" placeholder="Ej: Armar contenido / pedir piezas..." value="${escapeHtml(textVal)}" />
+          <input type="date" class="act-qt-due col-span-3 px-2 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#86dd30]" value="${escapeHtml(dueVal)}" />
+          <button type="button" onclick="this.closest('.act-quick-task-row').remove()" class="col-span-1 p-1.5 rounded-lg bg-red-50 hover:bg-red-500 text-red-600 hover:text-white flex items-center justify-center transition" title="Quitar tarea">×</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[10px] font-bold uppercase text-slate-400 mr-1">Responsables:</span>
+          <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold cursor-pointer">
+            <input type="checkbox" class="act-qt-owner-cb rounded border-slate-300" value="Todos" ${isAll ? 'checked' : ''} onchange="onQuickTaskOwnerToggle(this)" />
+            <span>Todos</span>
+          </label>
+          ${users.map(u => `
+            <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold cursor-pointer">
+              <input type="checkbox" class="act-qt-owner-cb rounded border-slate-300" value="${escapeHtml(u.fullName)}" ${(!isAll && ownerSet.has(u.fullName)) ? 'checked' : ''} onchange="onQuickTaskOwnerToggle(this)" />
+              <span>${escapeHtml(u.fullName)}</span>
+            </label>
+          `).join('')}
+        </div>
       `;
       list.appendChild(row);
+    }
+
+    function onQuickTaskOwnerToggle(cb) {
+      const row = cb.closest('.act-quick-task-row');
+      if (!row) return;
+      const allCb = row.querySelector('.act-qt-owner-cb[value="Todos"]');
+      const userCbs = Array.from(row.querySelectorAll('.act-qt-owner-cb')).filter(el => el.value !== 'Todos');
+      if (cb.value === 'Todos' && cb.checked) {
+        userCbs.forEach(el => { el.checked = false; });
+      } else {
+        const checkedUsers = userCbs.filter(el => el.checked);
+        if (allCb) allCb.checked = checkedUsers.length === 0;
+      }
     }
 
 
@@ -7968,25 +7996,59 @@ function jumpToCalendarMonth(monthIdx) {
       // Sincronizar automáticamente una tarjeta de Pendientes con el mismo título de la actividad creada/editada
       syncLinkedActivityTaskCard(payload);
       const quickTaskRows = Array.from(document.querySelectorAll('#act-quick-tasks-list .act-quick-task-row'));
+      const parsedQuickSubtasks = [];
+      const quickOwnersUnion = new Set();
+      let earliestQuickDue = '';
       quickTaskRows.forEach((row, idx) => {
         const txt = (row.querySelector('.act-qt-text')?.value || '').trim();
         const due = (row.querySelector('.act-qt-due')?.value || '').trim();
-        const chosenOwner = (row.querySelector('.act-qt-owner')?.value || '').trim();
-        const taskOwners = chosenOwner ? [chosenOwner] : selectedOwners;
+        const checkedOwners = Array.from(row.querySelectorAll('.act-qt-owner-cb:checked')).map(el => el.value).filter(Boolean);
+        const fallbackSelectOwner = (row.querySelector('.act-qt-owner')?.value || '').trim();
+        const rowOwners = checkedOwners.length ? checkedOwners : (fallbackSelectOwner ? [fallbackSelectOwner] : selectedOwners);
         if (!txt) return;
-        state.tasks.unshift({
-          id: 'tsk-act-' + payload.id + '-' + Date.now() + '-' + idx,
-          title: txt,
-          linkedActivityId: payload.id,
-          linkedActivityTitle: payload.title,
-          owners: taskOwners,
-          owner: taskOwners.join(', '),
-          country: payload.country || 'CH',
+        rowOwners.forEach(o => quickOwnersUnion.add(o));
+        if (due && (!earliestQuickDue || due < earliestQuickDue)) earliestQuickDue = due;
+        parsedQuickSubtasks.push({
+          id: 'sub-act-' + payload.id + '-' + idx,
+          owners: rowOwners,
+          owner: rowOwners.join(', '),
+          text: txt,
           dueDate: due,
-          status: 'Pendiente',
-          comments: []
+          done: false
         });
       });
+      if (parsedQuickSubtasks.length > 0) {
+        let parentTask = state.tasks.find(t => t.linkedActivityId === payload.id && !t.isEventChecklist);
+        if (!parentTask) {
+          parentTask = {
+            id: 'tsk-link-' + payload.id,
+            linkedActivityId: payload.id,
+            title: payload.title,
+            owners: selectedOwners,
+            owner: selectedOwners.join(', '),
+            country: payload.country || 'CH',
+            dueDate: earliestQuickDue || payload.date || '',
+            status: 'Pendiente',
+            subtasks: [],
+            comments: []
+          };
+          state.tasks.unshift(parentTask);
+        }
+        const existingSubs = Array.isArray(parentTask.subtasks) ? parentTask.subtasks : [];
+        const existingTexts = new Set(existingSubs.map(st => (st.text || '').trim().toLowerCase()));
+        parsedQuickSubtasks.forEach(st => {
+          if (!existingTexts.has(st.text.toLowerCase())) {
+            existingSubs.push(st);
+          }
+        });
+        parentTask.subtasks = existingSubs;
+        const mergedOwners = Array.from(new Set([...(Array.isArray(parentTask.owners) ? parentTask.owners : []), ...Array.from(quickOwnersUnion)]));
+        if (mergedOwners.length) {
+          parentTask.owners = mergedOwners;
+          parentTask.owner = mergedOwners.join(', ');
+        }
+        if (earliestQuickDue && !parentTask.dueDate) parentTask.dueDate = earliestQuickDue;
+      }
       if (payload.kind === 'Otros') {
         if (!Array.isArray(state.otros)) state.otros = [];
         const yrO = getYearFromDate(payload.date);
