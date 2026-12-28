@@ -15289,104 +15289,37 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
     }
 
     async function pushSnapshotToCloud(silent = true) {
-      const baseUrl = getCloudSyncBaseUrl();
-      if (!baseUrl) return;
-      const provider = detectCloudProvider(baseUrl);
-      const apiKey = getCloudSyncApiKey();
-      updateCloudSyncIndicators('syncing');
-
       try {
-        const snapshot = buildFullPortalSnapshot();
-        if (provider === 'jsonbin') {
-          const headers = { 'Content-Type': 'application/json' };
-          if (apiKey) headers['X-Master-Key'] = apiKey;
-          const res = await fetch(normalizeJsonBinUrl(baseUrl), {
-            method: 'PUT',
-            headers,
-            body: JSON.stringify(snapshot)
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-        } else if (provider === 'npoint') {
-          const res = await fetch(baseUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(snapshot)
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-        } else if (provider === 'sheets') {
-          const res = await fetch(baseUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'save', payload: snapshot })
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-        } else {
-          const res = await fetch(`${baseUrl}/punto3_portal_data.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(snapshot)
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-        }
-
-        window.__lastCloudUpdatedAt = snapshot.updatedAt;
+        updateCloudSyncIndicators('syncing');
+        const snap = buildPortalBackupSnapshot();
+        await pushToSupabaseState(snap);
+        window.__lastCloudUpdatedAt = snap.updatedAt || Date.now();
         updateCloudSyncIndicators('ok');
-        if (!silent) showToast('Cambios guardados en la nube');
+        if (!silent) showToast('Sincronizado con Supabase');
       } catch (err) {
-        console.warn('Cloud push error:', err);
+        console.warn('Supabase push error:', err);
         updateCloudSyncIndicators('error');
-        if (!silent) showToast('Error al guardar: revisá la URL y tu X-Master-Key.');
+        if (!silent) showToast('Error al sincronizar con Supabase');
       }
     }
 
     async function pullSnapshotFromCloud(silent = true) {
-      const baseUrl = getCloudSyncBaseUrl();
-      if (!baseUrl) return;
-      const provider = detectCloudProvider(baseUrl);
-      const apiKey = getCloudSyncApiKey();
-      updateCloudSyncIndicators('syncing');
-
       try {
-        let data = null;
-        if (provider === 'jsonbin') {
-          const headers = {};
-          if (apiKey) headers['X-Master-Key'] = apiKey;
-          const res = await fetch(`${normalizeJsonBinUrl(baseUrl)}/latest`, {
-            headers,
-            cache: 'no-store'
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const rawJson = await res.json();
-          data = rawJson && rawJson.record ? rawJson.record : rawJson;
-        } else if (provider === 'npoint') {
-          const res = await fetch(baseUrl, { cache: 'no-store' });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          data = await res.json();
-        } else if (provider === 'sheets') {
-          const endpoint = `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
-          const res = await fetch(endpoint, { cache: 'no-store' });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          data = await res.json();
-        } else {
-          const res = await fetch(`${baseUrl}/punto3_portal_data.json`, { cache: 'no-store' });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          data = await res.json();
-        }
-
-        if (data && typeof data === 'object' && (data.users || data.companies)) {
-          if (!window.__lastCloudUpdatedAt || (data.updatedAt && data.updatedAt > window.__lastCloudUpdatedAt)) {
-            window.__lastCloudUpdatedAt = data.updatedAt || Date.now();
-            applyPortalSnapshot(data, silent);
+        updateCloudSyncIndicators('syncing');
+        const remote = await pullFromSupabaseState();
+        if (remote && applyPortalBackupSnapshot(remote)) {
+          window.__lastCloudUpdatedAt = remote.updatedAt || Date.now();
+          if (state.currentUser) {
+            renderAllGPNET();
+            renderCompaniesGrid();
           }
-        } else {
-          // Si el Bin está vacío o recién creado, subir los datos iniciales actuales
-          await pushSnapshotToCloud(true);
         }
         updateCloudSyncIndicators('ok');
+        if (!silent) showToast('Datos actualizados desde Supabase');
       } catch (err) {
-        console.warn('Cloud pull error:', err);
+        console.warn('Supabase pull error:', err);
         updateCloudSyncIndicators('error');
-        if (!silent) showToast('No se pudo conectar: revisá la URL del Bin y la X-Master-Key.');
+        if (!silent) showToast('Error al leer desde Supabase');
       }
     }
 
