@@ -2892,8 +2892,8 @@
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <p class="font-bold text-[#195150] text-sm">1. Sincronización Automática con JSONBin.io / npoint.io (Recomendado)</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">Pegá el enlace de tu Bin de <strong>JSONBin.io</strong> (junto con su <em>X-Master-Key</em>) o de <strong>npoint.io</strong>. Todas las PCs compartirán usuarios, empresas, eventos y tareas automáticamente.</p>
+              <p class="font-bold text-[#195150] text-sm">1. Sincronización Automática con Supabase (Activa)</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Este portal ya está conectado directamente a <strong>Supabase</strong> (proyecto <code>lbdqkblklxaanzefpygd</code> · registro <code>gpnet-main</code>). Todos los cambios se guardan solos y se actualizan entre PCs.</p>
             </div>
             <span id="modal-sync-badge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0">Solo Local</span>
           </div>
@@ -2905,7 +2905,7 @@
                 id="cloud-sync-url"
                 type="url"
                 autocomplete="off"
-                placeholder="Ej: https://api.jsonbin.io/v3/b/6758..."
+                placeholder="https://lbdqkblklxaanzefpygd.supabase.co"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-mono outline-none focus:border-[#00C5BB]"
               />
             </div>
@@ -7096,7 +7096,7 @@
         }
       } catch (e) {}
       state.companies = JSON.parse(JSON.stringify(DEFAULT_COMPANIES));
-      saveCompanies();
+      localStorage.setItem(STORAGE_KEYS.COMPANIES, JSON.stringify(state.companies));
     }
 
     function saveCompanies() {
@@ -7159,7 +7159,10 @@
       if (backfillExistingActivitiesBillingAndTags()) {
         persistData();
       } else {
-        persistData();
+        localStorage.setItem(STORAGE_KEYS.PLAN_PREFIX + cid, JSON.stringify(state.activities));
+        localStorage.setItem(STORAGE_KEYS.TASKS_PREFIX + cid, JSON.stringify(state.tasks));
+        localStorage.setItem(STORAGE_KEYS.OTROS_PREFIX + cid, JSON.stringify(state.otros));
+        localStorage.setItem(STORAGE_KEYS.COMMERCIALS_PREFIX + cid, JSON.stringify(state.commercials));
       }
     }
 
@@ -14998,95 +15001,98 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
     // ========================================================================
     // SINCRONIZACIÓN MULTI-PC (NUBE FIREBASE REST + RESPALDO JSON)
     // ========================================================================
+    const SUPABASE_CONFIG = {
+      url: "https://lbdqkblklxaanzefpygd.supabase.co",
+      anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxiZHFrYmxrbHhhYW56ZWZweWdkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MzY0MTMsImV4cCI6MjExNDAxMjQxM30.boGlnvkOywZUZ6m1SQBhXPphMI21AnhltIB-7dr8Y6w",
+      table: "portal_state",
+      rowId: "gpnet-main"
+    };
+
+    window.__supabaseInitialPullDone = false;
+    window.__supabaseDirty = false;
+    window.__supabaseIsPushing = false;
+    window.__lastCloudUpdatedAt = 0;
+
+    function getSupabaseHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_CONFIG.anonKey,
+        "Authorization": "Bearer " + SUPABASE_CONFIG.anonKey
+      };
+    }
+
     function getCloudSyncBaseUrl() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.CLOUD_URL) || '';
-        return raw.trim().replace(/\/+$/, '');
-      } catch (e) {
-        return '';
-      }
+      return SUPABASE_CONFIG.url;
     }
 
     function getCloudSyncApiKey() {
-      try {
-        return (localStorage.getItem(STORAGE_KEYS.CLOUD_KEY) || '').trim();
-      } catch (e) {
-        return '';
-      }
+      return "";
     }
 
-    function detectCloudProvider(url) {
-      if (!url) return 'none';
-      if (/api\.jsonbin\.io/i.test(url)) return 'jsonbin';
-      if (/api\.npoint\.io/i.test(url)) return 'npoint';
-      if (/script\.google\.com/i.test(url)) return 'sheets';
-      return 'firebase';
+    function detectCloudProvider() {
+      return "supabase";
     }
 
-    function updateCloudSyncIndicators(statusMode = 'idle') {
-      const url = getCloudSyncBaseUrl();
-      const connected = Boolean(url);
-      const provider = detectCloudProvider(url);
-      const dot1 = document.getElementById('cloud-sync-dot');
-      const dot2 = document.getElementById('gpnet-sync-dot');
-      const lbl = document.getElementById('cloud-sync-label');
-      const badge = document.getElementById('modal-sync-badge');
+    function updateCloudSyncIndicators(statusMode = "ok") {
+      const dot1 = document.getElementById("cloud-sync-dot");
+      const dot2 = document.getElementById("gpnet-sync-dot");
+      const lbl = document.getElementById("cloud-sync-label");
+      const badge = document.getElementById("modal-sync-badge");
 
-      const dotColor = !connected
-        ? 'bg-amber-400'
-        : statusMode === 'error'
-          ? 'bg-red-500'
-          : statusMode === 'syncing'
-            ? 'bg-sky-400 animate-pulse'
-            : 'bg-emerald-400';
+      const dotColor = statusMode === "error"
+        ? "bg-red-500"
+        : statusMode === "syncing"
+          ? "bg-sky-400 animate-pulse"
+          : "bg-emerald-400";
 
-      const activeLabel = provider === 'jsonbin'
-        ? 'JSONBin Activo'
-        : provider === 'npoint'
-          ? 'npoint Activo'
-          : provider === 'sheets'
-            ? 'Sheets Activo'
-            : 'Nube Activa';
+      const textLabel = statusMode === "syncing"
+        ? "Sincronizando..."
+        : statusMode === "error"
+          ? "Error Sync"
+          : "Supabase OK";
 
       if (dot1) dot1.className = `w-2 h-2 rounded-full ${dotColor}`;
       if (dot2) dot2.className = `w-2 h-2 rounded-full ${dotColor}`;
-      if (lbl) {
-        lbl.textContent = !connected
-          ? 'Sincronizar PCs'
-          : statusMode === 'syncing'
-            ? 'Sincronizando...'
-            : statusMode === 'error'
-              ? 'Error Sync'
-              : activeLabel;
-      }
+      if (lbl) lbl.textContent = textLabel;
       if (badge) {
-        badge.className = connected
-          ? 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold shrink-0'
-          : 'px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0';
-        badge.textContent = connected ? activeLabel : 'Solo Local';
+        badge.className = statusMode === "error"
+          ? "px-2.5 py-1 rounded-full bg-red-100 text-red-900 text-[10px] font-bold shrink-0"
+          : "px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold shrink-0";
+        badge.textContent = textLabel;
       }
     }
 
     function buildFullPortalSnapshot() {
       const companies = state.companies && state.companies.length ? state.companies : DEFAULT_COMPANIES;
+      const activeCid = state.activeCompanyId || "gpnet";
+      const gpStageOpen = !document.getElementById("stage-gpnet").classList.contains("hidden");
       const plans = {};
       const tasks = {};
       const otros = {};
       const commercials = {};
+
       companies.forEach(c => {
         try {
-          const pRaw = localStorage.getItem(STORAGE_KEYS.PLAN_PREFIX + c.id);
-          const tRaw = localStorage.getItem(STORAGE_KEYS.TASKS_PREFIX + c.id);
-          const oRaw = localStorage.getItem(STORAGE_KEYS.OTROS_PREFIX + c.id);
-          const cRaw = localStorage.getItem(STORAGE_KEYS.COMMERCIALS_PREFIX + c.id);
-          if (pRaw) plans[c.id] = JSON.parse(pRaw);
-          if (tRaw) tasks[c.id] = JSON.parse(tRaw);
-          if (oRaw) otros[c.id] = JSON.parse(oRaw);
-          if (cRaw) commercials[c.id] = JSON.parse(cRaw);
+          if (c.id === activeCid && gpStageOpen) {
+            plans[c.id] = state.activities;
+            tasks[c.id] = state.tasks;
+            otros[c.id] = state.otros;
+            commercials[c.id] = state.commercials;
+          } else {
+            const pRaw = localStorage.getItem(STORAGE_KEYS.PLAN_PREFIX + c.id);
+            const tRaw = localStorage.getItem(STORAGE_KEYS.TASKS_PREFIX + c.id);
+            const oRaw = localStorage.getItem(STORAGE_KEYS.OTROS_PREFIX + c.id);
+            const cRaw = localStorage.getItem(STORAGE_KEYS.COMMERCIALS_PREFIX + c.id);
+            plans[c.id] = pRaw ? JSON.parse(pRaw) : (c.id === "gpnet" ? INITIAL_GPNET_ACTIVITIES : []);
+            tasks[c.id] = tRaw ? JSON.parse(tRaw) : (c.id === "gpnet" ? INITIAL_GPNET_TASKS : []);
+            otros[c.id] = oRaw ? JSON.parse(oRaw) : (c.id === "gpnet" ? INITIAL_GPNET_OTROS : []);
+            commercials[c.id] = cRaw ? JSON.parse(cRaw) : (c.id === "gpnet" ? INITIAL_GPNET_COMMERCIALS : []);
+          }
         } catch (e) {}
       });
+
       return {
-        version: 'punto3_2027_v1',
+        version: "punto3_2027_v1",
         updatedAt: Date.now(),
         users: getUsers(),
         companies,
@@ -15097,8 +15103,52 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
       };
     }
 
-    function applyPortalSnapshot(snapshot, silent = false) {
-      if (!snapshot || typeof snapshot !== 'object') return false;
+    function loadPlanDataWithoutPush(companyId) {
+      const cid = companyId || state.activeCompanyId || "gpnet";
+      try {
+        const rawAct = localStorage.getItem(STORAGE_KEYS.PLAN_PREFIX + cid);
+        state.activities = rawAct ? JSON.parse(rawAct) : (cid === "gpnet" ? JSON.parse(JSON.stringify(INITIAL_GPNET_ACTIVITIES)) : []);
+      } catch (e) {
+        state.activities = [];
+      }
+      try {
+        const rawTsk = localStorage.getItem(STORAGE_KEYS.TASKS_PREFIX + cid);
+        state.tasks = rawTsk ? JSON.parse(rawTsk) : (cid === "gpnet" ? JSON.parse(JSON.stringify(INITIAL_GPNET_TASKS)) : []);
+      } catch (e) {
+        state.tasks = [];
+      }
+      try {
+        const rawOtros = localStorage.getItem(STORAGE_KEYS.OTROS_PREFIX + cid);
+        state.otros = rawOtros ? JSON.parse(rawOtros) : (cid === "gpnet" ? JSON.parse(JSON.stringify(INITIAL_GPNET_OTROS)) : []);
+      } catch (e) {
+        state.otros = [];
+      }
+      try {
+        const rawCom = localStorage.getItem(STORAGE_KEYS.COMMERCIALS_PREFIX + cid);
+        state.commercials = rawCom ? JSON.parse(rawCom) : (cid === "gpnet" ? JSON.parse(JSON.stringify(INITIAL_GPNET_COMMERCIALS)) : []);
+      } catch (e) {
+        state.commercials = [];
+      }
+    }
+
+    function isAnyPortalModalOpen() {
+      const modalIds = [
+        "modal-activity",
+        "modal-edit-task",
+        "modal-post-event-stats",
+        "modal-company",
+        "modal-users-admin",
+        "modal-otro",
+        "modal-activity-info"
+      ];
+      return modalIds.some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains("hidden");
+      });
+    }
+
+    function applyPortalSnapshot(snapshot, silent = true) {
+      if (!snapshot || typeof snapshot !== "object") return false;
       if (Array.isArray(snapshot.users) && snapshot.users.length > 0) {
         localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(snapshot.users));
       }
@@ -15106,28 +15156,28 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
         localStorage.setItem(STORAGE_KEYS.COMPANIES, JSON.stringify(snapshot.companies));
         state.companies = snapshot.companies;
       }
-      if (snapshot.plans && typeof snapshot.plans === 'object') {
+      if (snapshot.plans && typeof snapshot.plans === "object") {
         Object.keys(snapshot.plans).forEach(cid => {
           if (Array.isArray(snapshot.plans[cid])) {
             localStorage.setItem(STORAGE_KEYS.PLAN_PREFIX + cid, JSON.stringify(snapshot.plans[cid]));
           }
         });
       }
-      if (snapshot.tasks && typeof snapshot.tasks === 'object') {
+      if (snapshot.tasks && typeof snapshot.tasks === "object") {
         Object.keys(snapshot.tasks).forEach(cid => {
           if (Array.isArray(snapshot.tasks[cid])) {
             localStorage.setItem(STORAGE_KEYS.TASKS_PREFIX + cid, JSON.stringify(snapshot.tasks[cid]));
           }
         });
       }
-      if (snapshot.otros && typeof snapshot.otros === 'object') {
+      if (snapshot.otros && typeof snapshot.otros === "object") {
         Object.keys(snapshot.otros).forEach(cid => {
           if (Array.isArray(snapshot.otros[cid])) {
             localStorage.setItem(STORAGE_KEYS.OTROS_PREFIX + cid, JSON.stringify(snapshot.otros[cid]));
           }
         });
       }
-      if (snapshot.commercials && typeof snapshot.commercials === 'object') {
+      if (snapshot.commercials && typeof snapshot.commercials === "object") {
         Object.keys(snapshot.commercials).forEach(cid => {
           if (Array.isArray(snapshot.commercials[cid])) {
             localStorage.setItem(STORAGE_KEYS.COMMERCIALS_PREFIX + cid, JSON.stringify(snapshot.commercials[cid]));
@@ -15135,115 +15185,34 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
         });
       }
 
+      if (snapshot.updatedAt) {
+        window.__lastCloudUpdatedAt = Number(snapshot.updatedAt) || Date.now();
+      }
+
       syncUserSelectsAndFilters();
-      if (!document.getElementById('stage-portal').classList.contains('hidden')) {
+      if (!document.getElementById("stage-portal").classList.contains("hidden")) {
         renderCompaniesGrid();
       }
-      if (!document.getElementById('stage-gpnet').classList.contains('hidden')) {
+      if (!document.getElementById("stage-gpnet").classList.contains("hidden")) {
         loadPlanDataWithoutPush(state.activeCompanyId);
         renderAllGPNET();
       }
       if (!silent) {
-        showToast('Datos sincronizados correctamente');
-      }
-      return true;
-    }
-
-    function loadPlanDataWithoutPush(companyId) {
-      const cid = companyId || state.activeCompanyId || 'gpnet';
-      try {
-        const rawAct = localStorage.getItem(STORAGE_KEYS.PLAN_PREFIX + cid);
-        state.activities = rawAct ? JSON.parse(rawAct) : (cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_ACTIVITIES)) : []);
-      } catch (e) {
-        state.activities = [];
-      }
-      try {
-        const rawTsk = localStorage.getItem(STORAGE_KEYS.TASKS_PREFIX + cid);
-        state.tasks = rawTsk ? JSON.parse(rawTsk) : (cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_TASKS)) : []);
-      } catch (e) {
-        state.tasks = [];
-      }
-      try {
-        const rawOtros = localStorage.getItem(STORAGE_KEYS.OTROS_PREFIX + cid);
-        state.otros = rawOtros ? JSON.parse(rawOtros) : (cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_OTROS)) : []);
-      } catch (e) {
-        state.otros = [];
-      }
-      try {
-        const rawCom = localStorage.getItem(STORAGE_KEYS.COMMERCIALS_PREFIX + cid);
-        state.commercials = rawCom ? JSON.parse(rawCom) : (cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_COMMERCIALS)) : []);
-      } catch (e) {
-        state.commercials = [];
-      }
-    }
-
-
-    const SUPABASE_CONFIG = {
-      url: "https://lbdqkblklxaanzefpygd.supabase.co",
-      publishableKey: "sb_publishable_mzpKBLqk-PSjtD7Bb1FfEQ_oBgALr3j",
-      table: "portal_state",
-      rowId: "gpnet-main"
-    };
-
-    function getSupabaseHeaders() {
-      return {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_CONFIG.publishableKey,
-        "Authorization": "Bearer " + SUPABASE_CONFIG.publishableKey
-      };
-    }
-
-    function buildPortalBackupSnapshot() {
-      const cid = state.activeCompanyId || "gpnet";
-      return {
-        version: "punto3_2027_v1",
-        updatedAt: Date.now(),
-        users: getUsers(),
-        companies: state.companies,
-        plans: { [cid]: state.activities },
-        tasks: { [cid]: state.tasks },
-        otros: { [cid]: state.otros },
-        commercials: { [cid]: state.commercials }
-      };
-    }
-
-    function applyPortalBackupSnapshot(snap) {
-      if (!snap || typeof snap !== "object") return false;
-      if (Array.isArray(snap.users) && snap.users.length) {
-        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(snap.users));
-      }
-      if (Array.isArray(snap.companies) && snap.companies.length) {
-        state.companies = snap.companies;
-        localStorage.setItem(STORAGE_KEYS.COMPANIES, JSON.stringify(snap.companies));
-      }
-      const cid = state.activeCompanyId || "gpnet";
-      const planArr = snap.plans?.[cid] || snap.plans?.gpnet;
-      const taskArr = snap.tasks?.[cid] || snap.tasks?.gpnet;
-      const otrosArr = snap.otros?.[cid] || snap.otros?.gpnet;
-      const comArr = snap.commercials?.[cid] || snap.commercials?.gpnet;
-      if (Array.isArray(planArr)) {
-        state.activities = planArr;
-        localStorage.setItem(STORAGE_KEYS.PLAN_PREFIX + cid, JSON.stringify(planArr));
-      }
-      if (Array.isArray(taskArr)) {
-        state.tasks = taskArr;
-        localStorage.setItem(STORAGE_KEYS.TASKS_PREFIX + cid, JSON.stringify(taskArr));
-      }
-      if (Array.isArray(otrosArr)) {
-        state.otros = otrosArr;
-        localStorage.setItem(STORAGE_KEYS.OTROS_PREFIX + cid, JSON.stringify(otrosArr));
-      }
-      if (Array.isArray(comArr)) {
-        state.commercials = comArr;
-        localStorage.setItem(STORAGE_KEYS.COMMERCIALS_PREFIX + cid, JSON.stringify(comArr));
+        showToast("Datos sincronizados con Supabase");
       }
       return true;
     }
 
     async function pullFromSupabaseState() {
       const endpoint = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}?id=eq.${encodeURIComponent(SUPABASE_CONFIG.rowId)}&select=payload,updated_at`;
-      const res = await fetch(endpoint, { headers: getSupabaseHeaders() });
-      if (!res.ok) throw new Error("Supabase GET " + res.status);
+      const res = await fetch(endpoint, {
+        headers: getSupabaseHeaders(),
+        cache: "no-store"
+      });
+      if (!res.ok) {
+        const errTxt = await res.text().catch(() => "");
+        throw new Error(`Supabase GET ${res.status} ${errTxt}`);
+      }
       const rows = await res.json();
       return rows && rows[0] ? rows[0].payload : null;
     }
@@ -15262,253 +15231,207 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
           updated_at: new Date().toISOString()
         }])
       });
-      if (!res.ok) throw new Error("Supabase POST " + res.status);
-    }
-
-    function scheduleCloudPush() {
-      clearTimeout(window.__supabasePushTimer);
-      window.__supabasePushTimer = setTimeout(async () => {
-        try {
-          const snap = buildPortalBackupSnapshot();
-          await pushToSupabaseState(snap);
-          const dot1 = document.getElementById("cloud-sync-dot");
-          const dot2 = document.getElementById("gpnet-sync-dot");
-          const lbl = document.getElementById("cloud-sync-label");
-          if (dot1) dot1.className = "w-2 h-2 rounded-full bg-emerald-400";
-          if (dot2) dot2.className = "w-2 h-2 rounded-full bg-emerald-400";
-          if (lbl) lbl.textContent = "Supabase OK";
-        } catch (err) {
-          console.warn("Supabase push warning:", err);
-        }
-      }, 900);
-    }
-
-    function normalizeJsonBinUrl(rawUrl) {
-      // Asegura formato https://api.jsonbin.io/v3/b/<BIN_ID> sin /latest al final para PUT
-      return rawUrl.replace(/\/latest$/i, '');
+      if (!res.ok) {
+        const errTxt = await res.text().catch(() => "");
+        throw new Error(`Supabase POST ${res.status} ${errTxt}`);
+      }
     }
 
     async function pushSnapshotToCloud(silent = true) {
+      if (window.__supabaseIsPushing) return;
+      window.__supabaseIsPushing = true;
       try {
-        updateCloudSyncIndicators('syncing');
-        const snap = buildPortalBackupSnapshot();
+        updateCloudSyncIndicators("syncing");
+        const snap = buildFullPortalSnapshot();
         await pushToSupabaseState(snap);
-        window.__lastCloudUpdatedAt = snap.updatedAt || Date.now();
-        updateCloudSyncIndicators('ok');
-        if (!silent) showToast('Sincronizado con Supabase');
+        window.__lastCloudUpdatedAt = snap.updatedAt;
+        window.__supabaseDirty = false;
+        updateCloudSyncIndicators("ok");
+        if (!silent) showToast("Guardado en Supabase");
       } catch (err) {
-        console.warn('Supabase push error:', err);
-        updateCloudSyncIndicators('error');
-        if (!silent) showToast('Error al sincronizar con Supabase');
+        console.warn("Supabase push error:", err);
+        updateCloudSyncIndicators("error");
+        if (!silent) showToast("Error al guardar en Supabase");
+      } finally {
+        window.__supabaseIsPushing = false;
       }
     }
 
-    async function pullSnapshotFromCloud(silent = true) {
+    async function pullSnapshotFromCloud(silent = true, forceApply = false) {
+      if (window.__supabaseDirty && !forceApply) return;
+      if (window.__supabaseIsPushing) return;
+      if (silent && isAnyPortalModalOpen()) return;
       try {
-        updateCloudSyncIndicators('syncing');
+        if (!silent) updateCloudSyncIndicators("syncing");
         const remote = await pullFromSupabaseState();
-        if (remote && applyPortalBackupSnapshot(remote)) {
-          window.__lastCloudUpdatedAt = remote.updatedAt || Date.now();
-          if (state.currentUser) {
-            renderAllGPNET();
-            renderCompaniesGrid();
+        if (remote && typeof remote === "object") {
+          const remoteTs = Number(remote.updatedAt) || 0;
+          if (forceApply || !window.__lastCloudUpdatedAt || remoteTs > window.__lastCloudUpdatedAt) {
+            applyPortalSnapshot(remote, silent);
           }
         }
-        updateCloudSyncIndicators('ok');
-        if (!silent) showToast('Datos actualizados desde Supabase');
+        window.__supabaseInitialPullDone = true;
+        updateCloudSyncIndicators("ok");
       } catch (err) {
-        console.warn('Supabase pull error:', err);
-        updateCloudSyncIndicators('error');
-        if (!silent) showToast('Error al leer desde Supabase');
+        console.warn("Supabase pull error:", err);
+        updateCloudSyncIndicators("error");
+        if (!silent) showToast("No se pudo conectar con Supabase");
       }
+    }
+
+    function scheduleCloudPush() {
+      window.__supabaseDirty = true;
+      clearTimeout(window.__supabasePushTimer);
+      window.__supabasePushTimer = setTimeout(() => {
+        pushSnapshotToCloud(true);
+      }, 700);
     }
 
     function openCloudSyncModal() {
-      const modal = document.getElementById('modal-cloud-sync');
-      const inp = document.getElementById('cloud-sync-url');
-      const keyInp = document.getElementById('cloud-sync-key');
-      if (inp) inp.value = getCloudSyncBaseUrl();
-      if (keyInp) keyInp.value = getCloudSyncApiKey();
-      updateCloudSyncIndicators();
-      if (modal) modal.classList.remove('hidden');
+      const modal = document.getElementById("modal-cloud-sync");
+      const inp = document.getElementById("cloud-sync-url");
+      const keyInp = document.getElementById("cloud-sync-key");
+      if (inp) {
+        inp.value = SUPABASE_CONFIG.url;
+        inp.readOnly = true;
+      }
+      if (keyInp) {
+        keyInp.value = "Conectado vía Supabase (gpnet-main)";
+        keyInp.type = "text";
+        keyInp.readOnly = true;
+      }
+      updateCloudSyncIndicators(window.__supabaseDirty ? "syncing" : "ok");
+      if (modal) modal.classList.remove("hidden");
       refreshIcons();
     }
 
     function closeCloudSyncModal() {
-      const modal = document.getElementById('modal-cloud-sync');
-      if (modal) modal.classList.add('hidden');
+      const modal = document.getElementById("modal-cloud-sync");
+      if (modal) modal.classList.add("hidden");
     }
 
     async function saveAndConnectCloudSync() {
-      const inp = document.getElementById('cloud-sync-url');
-      const keyInp = document.getElementById('cloud-sync-key');
-      if (!inp) return;
-      const cleanUrl = inp.value.trim().replace(/\/+$/, '');
-      const cleanKey = keyInp ? keyInp.value.trim() : '';
-
-      if (!cleanUrl || !/^https?:\/\//i.test(cleanUrl)) {
-        showToast('Ingresá una URL válida (ej: https://api.jsonbin.io/v3/b/...)');
-        return;
-      }
-      if (detectCloudProvider(cleanUrl) === 'jsonbin' && !cleanKey) {
-        showToast('Pegá también tu X-Master-Key de JSONBin para poder leer y guardar');
-        return;
-      }
-
-      localStorage.setItem(STORAGE_KEYS.CLOUD_URL, cleanUrl);
-      if (cleanKey) {
-        localStorage.setItem(STORAGE_KEYS.CLOUD_KEY, cleanKey);
+      if (window.__supabaseDirty) {
+        await pushSnapshotToCloud(false);
       } else {
-        localStorage.removeItem(STORAGE_KEYS.CLOUD_KEY);
+        await pullSnapshotFromCloud(false, true);
       }
-      await pullSnapshotFromCloud(false);
     }
 
     function disconnectCloudSync() {
       localStorage.removeItem(STORAGE_KEYS.CLOUD_URL);
       localStorage.removeItem(STORAGE_KEYS.CLOUD_KEY);
-      window.__lastCloudUpdatedAt = null;
-      const inp = document.getElementById('cloud-sync-url');
-      const keyInp = document.getElementById('cloud-sync-key');
-      if (inp) inp.value = '';
-      if (keyInp) keyInp.value = '';
-      updateCloudSyncIndicators();
-      showToast('Sincronización en la nube desconectada');
+      showToast("Supabase está integrado directamente en el portal");
     }
 
     function copyConnectedPortalLink() {
-      const url = getCloudSyncBaseUrl();
-      const key = getCloudSyncApiKey();
-      if (!url) {
-        showToast('Primero ingresá y conectá tu URL arriba');
-        return;
-      }
-      let hashPart = `#sync=${encodeURIComponent(url)}`;
-      if (key) {
-        hashPart += `&key=${encodeURIComponent(key)}`;
-      }
-      const shareUrl = `${window.location.origin}${window.location.pathname}${hashPart}`;
+      const shareUrl = `${window.location.origin}${window.location.pathname}`;
       navigator.clipboard?.writeText(shareUrl).then(() => {
-        showToast('Enlace con sincronización copiado para abrir en otras PCs');
+        showToast("Link del portal copiado (ya incluye Supabase para todas las PCs)");
       }).catch(() => {
-        showToast('URL lista: ' + shareUrl);
+        showToast("URL lista: " + shareUrl);
       });
     }
 
     function exportFullPortalBackup() {
       const snapshot = buildFullPortalSnapshot();
-      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
+      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `punto3_respaldo_${getTodayIsoLocal()}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast('Respaldo .json descargado');
+      showToast("Respaldo .json descargado");
     }
 
     function importFullPortalBackup(input) {
       const file = input.files && input.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
+      reader.onload = async ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
           const ok = applyPortalSnapshot(parsed, false);
           if (ok) {
-            scheduleCloudPush();
+            await pushSnapshotToCloud(false);
             closeCloudSyncModal();
           } else {
-            showToast('El archivo seleccionado no tiene un formato válido de Punto3');
+            showToast("El archivo seleccionado no tiene un formato válido de Punto3");
           }
         } catch (err) {
-          showToast('No se pudo leer el archivo JSON');
+          showToast("No se pudo leer el archivo JSON");
         }
-        input.value = '';
+        input.value = "";
       };
       reader.readAsText(file);
-    }
-
-    function initCloudSyncFromHashAndLoop() {
-      try {
-        const hash = window.location.hash || '';
-        if (hash.includes('sync=')) {
-          const matchUrl = hash.match(/sync=([^&]+)/);
-          if (matchUrl && matchUrl[1]) {
-            const decodedUrl = decodeURIComponent(matchUrl[1]).trim().replace(/\/+$/, '');
-            if (/^https?:\/\//i.test(decodedUrl)) {
-              localStorage.setItem(STORAGE_KEYS.CLOUD_URL, decodedUrl);
-            }
-          }
-          const matchKey = hash.match(/key=([^&]+)/);
-          if (matchKey && matchKey[1]) {
-            localStorage.setItem(STORAGE_KEYS.CLOUD_KEY, decodeURIComponent(matchKey[1]).trim());
-          }
-        }
-      } catch (e) {}
-
-      updateCloudSyncIndicators();
-      if (getCloudSyncBaseUrl()) {
-        pullSnapshotFromCloud(true);
-      }
-      setInterval(() => {
-        if (getCloudSyncBaseUrl() && !document.hidden) {
-          pullSnapshotFromCloud(true);
-        }
-      }, 15000);
     }
 
     // ========================================================================
     // INICIALIZACIÓN SEGURA AL CARGAR EL DOM
     // ========================================================================
-    document.addEventListener('click', (ev) => {
-      const wrap = document.getElementById('stats-commercial-multi-wrap');
-      const dd = document.getElementById('stats-commercial-dropdown');
-      if (dd && !dd.classList.contains('hidden') && wrap && !wrap.contains(ev.target)) {
-        dd.classList.add('hidden');
+    document.addEventListener("click", (ev) => {
+      const wrap = document.getElementById("stats-commercial-multi-wrap");
+      const dd = document.getElementById("stats-commercial-dropdown");
+      if (dd && !dd.classList.contains("hidden") && wrap && !wrap.contains(ev.target)) {
+        dd.classList.add("hidden");
       }
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
-      // Asegurar inicialización de usuarios, selectores, empresas y sincronización multi-PC
+    window.addEventListener("DOMContentLoaded", async () => {
+      // Limpiar cualquier URL vieja de JSONBin que haya quedado en el navegador
+      localStorage.removeItem(STORAGE_KEYS.CLOUD_URL);
+      localStorage.removeItem(STORAGE_KEYS.CLOUD_KEY);
+
       getUsers();
       syncUserSelectsAndFilters();
       loadCompanies();
-      initCloudSyncFromHashAndLoop();
+      loadPlanDataWithoutPush("gpnet");
 
       // Conectar eventos de formularios
-      const fLogin = document.getElementById('form-login');
-      if (fLogin) fLogin.addEventListener('submit', handleLoginSubmit);
+      const fLogin = document.getElementById("form-login");
+      if (fLogin) fLogin.addEventListener("submit", handleLoginSubmit);
 
-      const fRec = document.getElementById('form-recovery');
-      if (fRec) fRec.addEventListener('submit', handleRecoverySubmit);
+      const fRec = document.getElementById("form-recovery");
+      if (fRec) fRec.addEventListener("submit", handleRecoverySubmit);
 
-      const fComp = document.getElementById('form-new-company');
-      if (fComp) fComp.addEventListener('submit', handleNewCompanySubmit);
+      const fComp = document.getElementById("form-new-company");
+      if (fComp) fComp.addEventListener("submit", handleNewCompanySubmit);
 
-      const fAct = document.getElementById('form-activity');
-      if (fAct) fAct.addEventListener('submit', handleActivitySubmit);
+      const fAct = document.getElementById("form-activity");
+      if (fAct) fAct.addEventListener("submit", handleActivitySubmit);
 
-      const fTask = document.getElementById('form-new-task');
-      if (fTask) fTask.addEventListener('submit', handleNewTaskSubmit);
+      const fTask = document.getElementById("form-new-task");
+      if (fTask) fTask.addEventListener("submit", handleNewTaskSubmit);
 
-      const fStats = document.getElementById('form-post-event-stats');
-      if (fStats) fStats.addEventListener('submit', handlePostEventStatsSubmit);
+      const fStats = document.getElementById("form-post-event-stats");
+      if (fStats) fStats.addEventListener("submit", handlePostEventStatsSubmit);
 
-      const fOtro = document.getElementById('form-otro');
-      if (fOtro) fOtro.addEventListener('submit', handleOtroSubmit);
+      const fOtro = document.getElementById("form-otro");
+      if (fOtro) fOtro.addEventListener("submit", handleOtroSubmit);
 
-      const fEditTask = document.getElementById('form-edit-task');
-      if (fEditTask) fEditTask.addEventListener('submit', handleEditTaskSubmit);
+      const fEditTask = document.getElementById("form-edit-task");
+      if (fEditTask) fEditTask.addEventListener("submit", handleEditTaskSubmit);
 
-      // Soporte de enlace directo para Lector GPNET (?lector=gpnet&user=...&pass=... o #lector-gpnet)
+      // Traer estado más reciente de Supabase al iniciar
+      updateCloudSyncIndicators("syncing");
+      await pullSnapshotFromCloud(true, true);
+
+      // Refresco automático cada 20 segundos sin pisar cambios en edición
+      setInterval(() => {
+        if (!document.hidden) {
+          pullSnapshotFromCloud(true, false);
+        }
+      }, 20000);
+
+      // Soporte de enlace directo para Lector GPNET
       try {
-        const searchParams = new URLSearchParams(window.location.search || '');
-        const hashStr = window.location.hash || '';
-        const wantsReader = searchParams.get('lector') === 'gpnet' || hashStr.includes('lector-gpnet');
+        const searchParams = new URLSearchParams(window.location.search || "");
+        const hashStr = window.location.hash || "";
+        const wantsReader = searchParams.get("lector") === "gpnet" || hashStr.includes("lector-gpnet");
         if (wantsReader) {
-          const qUser = (searchParams.get('user') || '').trim();
-          const qPass = (searchParams.get('pass') || '').trim();
+          const qUser = (searchParams.get("user") || "").trim();
+          const qPass = (searchParams.get("pass") || "").trim();
           const usersNow = getUsers();
           let readerUser = null;
           if (qUser) {
@@ -15518,7 +15441,7 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
             );
           }
           if (!readerUser) {
-            readerUser = usersNow.find(u => !u.isAdmin && u.role === 'gpnet_reader');
+            readerUser = usersNow.find(u => !u.isAdmin && u.role === "gpnet_reader");
           }
           if (readerUser && (!qPass || readerUser.password === qPass)) {
             state.currentUser = {
@@ -15527,15 +15450,15 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
               fullName: readerUser.fullName,
               initials: readerUser.initials,
               isAdmin: false,
-              role: 'gpnet_reader',
-              assignedCompanies: ['gpnet']
+              role: "gpnet_reader",
+              assignedCompanies: ["gpnet"]
             };
             localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.currentUser));
-            enterClient('gpnet');
-            if (hashStr.includes('stats') || searchParams.get('vista') === 'reporte') {
-              switchGpnetTab('stats');
+            enterClient("gpnet");
+            if (hashStr.includes("stats") || searchParams.get("vista") === "reporte") {
+              switchGpnetTab("stats");
             } else {
-              switchGpnetTab('roadmap');
+              switchGpnetTab("roadmap");
             }
             return;
           }
@@ -15549,7 +15472,7 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
           const parsed = JSON.parse(savedSession);
           if (parsed && parsed.username && parsed.fullName) {
             const latest = getUsers().find(u => u.id === parsed.id || u.username === parsed.username);
-            const resRole = latest ? (latest.isAdmin ? 'admin' : (latest.role === 'gpnet_reader' ? 'gpnet_reader' : 'member')) : (parsed.role || 'member');
+            const resRole = latest ? (latest.isAdmin ? "admin" : (latest.role === "gpnet_reader" ? "gpnet_reader" : "member")) : (parsed.role || "member");
             state.currentUser = latest ? {
               id: latest.id,
               username: latest.username,
@@ -15557,8 +15480,8 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
               initials: latest.initials,
               isAdmin: Boolean(latest.isAdmin),
               role: resRole,
-              assignedCompanies: resRole === 'gpnet_reader' ? ['gpnet'] : (Array.isArray(latest.assignedCompanies) ? latest.assignedCompanies : ['ALL'])
-            } : Object.assign({}, parsed, { role: resRole, assignedCompanies: resRole === 'gpnet_reader' ? ['gpnet'] : (parsed.assignedCompanies || ['ALL']) });
+              assignedCompanies: resRole === "gpnet_reader" ? ["gpnet"] : (Array.isArray(latest.assignedCompanies) ? latest.assignedCompanies : ["ALL"])
+            } : Object.assign({}, parsed, { role: resRole, assignedCompanies: resRole === "gpnet_reader" ? ["gpnet"] : (parsed.assignedCompanies || ["ALL"]) });
             showPortalStage();
             return;
           }
@@ -15566,20 +15489,6 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
       } catch (e) {}
 
       showLoginStage();
-    });
-
-    window.addEventListener("DOMContentLoaded", async () => {
-      try {
-        const remotePayload = await pullFromSupabaseState();
-        if (remotePayload && applyPortalBackupSnapshot(remotePayload)) {
-          if (state.currentUser) {
-            renderAllGPNET();
-            renderCompaniesGrid();
-          }
-        }
-      } catch (e) {
-        console.warn("Supabase initial pull skipped:", e);
-      }
     });
 
   </script>
