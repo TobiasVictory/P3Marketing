@@ -10166,39 +10166,98 @@ function jumpToCalendarMonth(monthIdx) {
       }
     }
 
+    function isBusinessDayIso(isoStr) {
+      if (!isoStr || typeof isoStr !== 'string') return false;
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return false;
+      const dt = new Date(Date.UTC(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10)));
+      if (isNaN(dt.getTime())) return false;
+      const dow = dt.getUTCDay(); // 0 = Sun, 6 = Sat
+      return dow >= 1 && dow <= 5;
+    }
+
+    function countBusinessDaysBetween(startIso, endIso) {
+      const sDay = parseIsoDateToDayNumber(startIso);
+      const eDay = parseIsoDateToDayNumber(endIso);
+      if (sDay === null || eDay === null || eDay < sDay) return 0;
+      let count = 0;
+      for (let d = sDay; d <= eDay; d++) {
+        const dt = new Date(d * 86400000);
+        const dow = dt.getUTCDay();
+        if (dow >= 1 && dow <= 5) count++;
+      }
+      return count;
+    }
+
+    function isWithinPostEventBusinessWeek(act, todayIso) {
+      const endIso = getActivityEffectiveEndDate(act);
+      if (!endIso || !todayIso) return false;
+      if (todayIso < endIso) return false;
+      // Ventana de 5 días hábiles (1 semana hábil) desde el cierre del evento/campaña
+      const bizSpan = countBusinessDaysBetween(endIso, todayIso);
+      return bizSpan >= 1 && bizSpan <= 5;
+    }
+
     function dismissEventOwnerReminder(actId) {
       if (!actId) return;
       const map = getDismissedEventRemindersMap();
       const userKey = (state.currentUser && state.currentUser.id) || 'global';
       const cid = state.activeCompanyId || 'gpnet';
-      map[`${cid}:${actId}:${userKey}`] = true;
+      const todayIso = getTodayIsoLocal();
+      // Ocultar solo por el día de hoy para que vuelva el próximo día hábil si sigue incompleto
+      map[`${cid}:${actId}:${userKey}`] = todayIso;
       localStorage.setItem('p3_dismissed_ev_rem_v1', JSON.stringify(map));
       scheduleCloudPush();
       renderTasksBoard();
-      showToast('Recordatorio eliminado');
+      showToast('Oculto por hoy · volverá el próximo día hábil si falta cargar');
+    }
+
+    function activityHasStatsLoaded(a) {
+      if (!a || !a.stats) return false;
+      const s = a.stats;
+      const fields = [s.resumen, s.asistentes, s.leads, s.prospectos, s.invitados, s.confirmados, s.envios, s.aperturas, s.ctaClicks, s.respuestas, s.mqls, s.pipeline];
+      return fields.some(v => v !== undefined && v !== null && String(v).trim() !== '' && String(v).trim() !== '0');
+    }
+
+    function getActivityEffectiveEndDate(a) {
+      if (!a) return '';
+      if (a.endDate && String(a.endDate).trim()) return String(a.endDate).trim();
+      if (Array.isArray(a.touches) && a.touches.length > 0) {
+        const tDates = a.touches.map(t => (t && t.date) ? String(t.date).trim() : '').filter(Boolean).sort();
+        if (tDates.length > 0 && (!a.date || tDates[tDates.length - 1] > a.date)) {
+          return tDates[tDates.length - 1];
+        }
+      }
+      return a.date ? String(a.date).trim() : '';
     }
 
     function getActiveEventOwnerReminders() {
       const currentName = (state.currentUser && state.currentUser.fullName || '').trim();
       const userKey = (state.currentUser && state.currentUser.id) || 'global';
       const cid = state.activeCompanyId || 'gpnet';
-      const todayDay = parseIsoDateToDayNumber(getTodayIsoLocal());
-      if (todayDay === null) return [];
+      const todayIso = getTodayIsoLocal();
+      const todayDay = parseIsoDateToDayNumber(todayIso);
+      if (todayDay === null || !isBusinessDayIso(todayIso)) return [];
       const dismissedMap = getDismissedEventRemindersMap();
 
       return (state.activities || [])
         .filter(a => {
-          if (!a || a.status === 'Listo' || (a.kind || 'Evento') !== 'Evento' || !a.date) return false;
-          if (dismissedMap[`${cid}:${a.id}:${userKey}`]) return false;
-          const evDay = parseIsoDateToDayNumber(a.date);
-          const fromIso = getOneMonthBeforeIso(a.date);
-          const fromDay = parseIsoDateToDayNumber(fromIso);
-          if (evDay === null || fromDay === null) return false;
-          if (todayDay < fromDay || todayDay > evDay) return false;
+          if (!a) return false;
+          const kind = a.kind || 'Evento';
+          if (kind !== 'Evento' && kind !== 'Campaña') return false;
+          const endIso = getActivityEffectiveEndDate(a);
+          if (!endIso) return false;
+          const dismissedVal = dismissedMap[`${cid}:${a.id}:${userKey}`];
+          if (dismissedVal === true || dismissedVal === todayIso) return false;
+          if (activityHasStatsLoaded(a)) return false;
+          const inWindow = isWithinPostEventBusinessWeek(a, todayIso);
+          const isCompletedWithoutStats = a.status === 'Listo' && todayIso >= endIso && countBusinessDaysBetween(endIso, todayIso) <= 5;
+          if (!inWindow && !isCompletedWithoutStats) return false;
           if (currentName && !itemInvolvesUser(a, currentName)) return false;
+          if (!matchesTaskOwnersFilter(a)) return false;
           return true;
         })
-        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        .sort((a, b) => getActivityEffectiveEndDate(a).localeCompare(getActivityEffectiveEndDate(b)));
     }
 
     function getEffectiveTaskSortDate(task) {
@@ -10824,40 +10883,43 @@ function jumpToCalendarMonth(monthIdx) {
           .sort((a, b) => (b.dueDate || '').localeCompare(a.dueDate || ''))
       };
 
-      // Recordatorios livianos (1 mes antes) para el titular del evento, con botón × para eliminar
+      // Recordatorios post-evento / post-campaña para el titular: completar leads, estadísticas y gastos (eliminables con ×)
       const ownerRemStrip = document.getElementById('event-owner-reminders-strip');
       if (ownerRemStrip) {
         const ownerRems = getActiveEventOwnerReminders();
         if (ownerRems.length > 0) {
-          const todayDayR = parseIsoDateToDayNumber(getTodayIsoLocal());
           ownerRemStrip.classList.remove('hidden');
           ownerRemStrip.innerHTML = ownerRems.map(ev => {
-            const evDay = parseIsoDateToDayNumber(ev.date);
-            const diff = (evDay !== null && todayDayR !== null) ? Math.max(0, evDay - todayDayR) : null;
-            const daysLbl = diff === 0 ? '¡Es hoy!' : diff === 1 ? 'Falta 1 día' : (diff !== null ? `Faltan ${diff} días` : '');
+            const isCamp = (ev.kind || 'Evento') === 'Campaña';
+            const endIso = getActivityEffectiveEndDate(ev);
             return `
-              <div class="rounded-2xl bg-amber-50/90 border border-amber-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-2xs">
+              <div class="rounded-2xl bg-amber-50/95 border border-amber-300 px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs shadow-2xs">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="px-2 py-0.5 rounded-md bg-[#2d2a26] text-[#86dd30] font-gp-title text-[10px] font-extrabold shrink-0">RECORDATORIO</span>
-                  <span class="text-[#2d2a26] truncate">
-                    <strong>${escapeHtml(ev.title)}</strong> · ${formatShortDate(ev.date)}${daysLbl ? ` <span class="text-amber-800 font-semibold">(${daysLbl})</span>` : ''}
-                    <span class="text-slate-500 hidden sm:inline"> · Titular: ${escapeHtml(formatItemOwnersLabel(ev))}</span>
+                  <span class="px-2.5 py-0.5 rounded-md bg-[#2d2a26] text-[#86dd30] font-gp-title text-[10px] font-extrabold shrink-0">
+                    POST-${isCamp ? 'CAMPAÑA' : 'EVENTO'} · ${countBusinessDaysBetween(endIso, getTodayIsoLocal())}/5 hábiles
                   </span>
+                  <div class="text-[#2d2a26] min-w-0">
+                    <span class="font-extrabold">${escapeHtml(ev.title)}</span>
+                    <span class="text-slate-600"> · ${formatShortDate(endIso)}</span>
+                    <span class="text-amber-900 font-semibold"> — Completar leads, estadísticas y gastos finales</span>
+                    <span class="text-slate-500 hidden md:inline"> (${escapeHtml(formatItemOwnersLabel(ev))})</span>
+                  </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0 ml-auto">
                   <button
                     type="button"
-                    onclick="openActivityModal('${escapeHtml(ev.id)}')"
-                    class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:border-[#2d2a26] text-[#2d2a26] text-[11px] font-bold transition"
-                    title="Abrir evento para cargarle tareas o detalles"
+                    onclick="openPostEventStatsModal('${escapeHtml(ev.id)}', true)"
+                    class="px-3 py-1.5 rounded-xl bg-[#2d2a26] hover:bg-black text-[#86dd30] font-gp-title text-[11px] font-extrabold inline-flex items-center gap-1 transition"
+                    title="Cargar leads, estadísticas y costos finales"
                   >
-                    Abrir evento
+                    <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+                    <span>Completar Leads &amp; Stats</span>
                   </button>
                   <button
                     type="button"
                     onclick="dismissEventOwnerReminder('${escapeHtml(ev.id)}')"
-                    class="p-1 rounded-lg text-amber-800/70 hover:text-red-600 hover:bg-red-50 transition"
-                    title="Eliminar este recordatorio"
+                    class="p-1.5 rounded-lg text-amber-800/70 hover:text-red-600 hover:bg-red-50 transition"
+                    title="Eliminar recordatorio"
                   >
                     <i data-lucide="x" class="w-4 h-4"></i>
                   </button>
@@ -11285,18 +11347,22 @@ function jumpToCalendarMonth(monthIdx) {
 
     function getUserEventsNeedingStats() {
       const currentName = (state.currentUser && state.currentUser.fullName || '').trim().toLowerCase();
-      const todayDay = parseIsoDateToDayNumber(getTodayIsoLocal());
-      if (todayDay === null) return [];
+      const userKey = (state.currentUser && state.currentUser.id) || 'global';
+      const cid = state.activeCompanyId || 'gpnet';
+      const todayIso = getTodayIsoLocal();
+      const todayDay = parseIsoDateToDayNumber(todayIso);
+      if (todayDay === null || !isBusinessDayIso(todayIso)) return [];
+      const dismissedMap = getDismissedEventRemindersMap();
 
-      return state.activities.filter(a => {
-        if (a.stats && (a.stats.resumen || a.stats.asistentes || a.stats.leads || a.stats.prospectos || a.stats.invitados || a.stats.envios || a.stats.mqls || a.stats.pipeline)) {
-          return false;
-        }
-        const evYear = getYearFromDate(a.date);
-        if (evYear < 2027) return false;
-        const evDay = parseIsoDateToDayNumber(a.date);
-        if (evDay === null) return false;
-        if (evDay > todayDay) return false;
+      return (state.activities || []).filter(a => {
+        if (!a) return false;
+        const kind = a.kind || 'Evento';
+        if (kind !== 'Evento' && kind !== 'Campaña') return false;
+        const dismissedVal = dismissedMap[`${cid}:${a.id}:${userKey}`];
+        if (dismissedVal === true || dismissedVal === todayIso) return false;
+        if (activityHasStatsLoaded(a)) return false;
+        const endIso = getActivityEffectiveEndDate(a);
+        if (!isWithinPostEventBusinessWeek(a, todayIso)) return false;
         if (!currentName) return true;
         return itemInvolvesUser(a, currentName);
       });
@@ -11358,7 +11424,7 @@ function jumpToCalendarMonth(monthIdx) {
       }
       if (dueEvents.length > 0) {
         const evTxt = dueEvents.map(ev => `<strong>${escapeHtml(ev.title)}</strong> (${formatShortDate(ev.date)})`).join(', ');
-        lines.push(`<p><strong>Estadísticas pendientes de carga:</strong> ${evTxt} — completá los resultados del evento.</p>`);
+        lines.push(`<p><strong>Estadísticas pendientes de carga:</strong> ${evTxt} — completá leads, estadísticas y gastos finales.</p>`);
       }
 
       content.innerHTML = lines.join('');
