@@ -1509,20 +1509,8 @@
           </button>
         </div>
 
-        <!-- Bloque Separado: Pendientes de Eventos (Activados 1 mes antes del evento · Exclusivo Tobias Victory) -->
-        <div id="event-auto-tasks-section" class="hidden bg-white rounded-3xl p-5 border-2 border-[#2d2a26] shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
-            <div class="flex items-center gap-2.5">
-              <span class="px-2.5 py-1 rounded-lg bg-[#2d2a26] text-[#86dd30] font-gp-title text-[10px] font-extrabold">CHECKLIST EVENTOS</span>
-              <div>
-                <h3 class="font-gp-title text-sm font-extrabold text-[#2d2a26]">Pendientes Operativos de Eventos (1 mes antes)</h3>
-                <p class="text-[11px] text-slate-500">Aparecen automáticamente desde 1 mes antes de cada evento asignado a Tobias Victory. Podés tildar o sumar ítems.</p>
-              </div>
-            </div>
-            <span id="count-event-auto-tasks" class="px-2.5 py-1 rounded-full bg-[#86dd30]/30 text-[#2d2a26] text-xs font-extrabold">0</span>
-          </div>
-          <div id="event-auto-tasks-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
-        </div>
+        <!-- Recordatorio liviano 1 mes antes para el titular del evento (se puede eliminar con ×) -->
+        <div id="event-owner-reminders-strip" class="hidden space-y-2"></div>
 
         <!-- Tablero Activo: Solo Pendiente y En Proceso (las marcadas como Listo se archivan/ocultan) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -4878,65 +4866,6 @@
     "completedAt": "18/12/2026 13:43"
   },
   {
-    "id": "tsk-ev-act-1797517704845",
-    "linkedActivityId": "act-1797517704845",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-02-15",
-    "title": "Checklist Evento: GPNET Advisory",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1797517704845-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1797517704845-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1797517704845-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1797517704845-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1797517704845-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1797517704845-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1797517704845-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "MX",
-    "dueDate": "2027-03-15",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
     "id": "tsk-act-act-1796997857031",
     "linkedSourceId": "act-1796997857031",
     "linkedSourceKind": "Campaña",
@@ -5077,1245 +5006,6 @@
     "comments": [],
     "completedBy": "Tobias Victory",
     "completedAt": "17/12/2026 11:23"
-  },
-  {
-    "id": "tsk-ev-act-1796999923518",
-    "linkedActivityId": "act-1796999923518",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-09-12",
-    "title": "Checklist Evento: Google Cloud Summit (fecha TBD)",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796999923518-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999923518-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999923518-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999923518-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999923518-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999923518-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999923518-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "CH",
-    "dueDate": "2027-10-12",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796999906363",
-    "linkedActivityId": "act-1796999906363",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-08-15",
-    "title": "Checklist Evento: Google Cloud Summit (Fecha TBD)",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796999906363-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999906363-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999906363-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999906363-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999906363-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999906363-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999906363-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "MX",
-    "dueDate": "2027-09-15",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796999711296",
-    "linkedActivityId": "act-1796999711296",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-05-15",
-    "title": "Checklist Evento: Google Day (Kathia/Ana/Antonino)",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796999711296-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999711296-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999711296-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999711296-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999711296-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999711296-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999711296-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "CH",
-    "dueDate": "2027-06-15",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796999309939",
-    "linkedActivityId": "act-1796999309939",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-04-27",
-    "title": "Checklist Evento: GPNET Advisory",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796999309939-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999309939-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999309939-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999309939-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999309939-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999309939-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999309939-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "MX",
-    "dueDate": "2027-05-27",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796999295603",
-    "linkedActivityId": "act-1796999295603",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-04-25",
-    "title": "Checklist Evento: GPNET Advisory",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796999295603-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999295603-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999295603-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999295603-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999295603-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999295603-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999295603-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "CH",
-    "dueDate": "2027-05-25",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796999257219",
-    "linkedActivityId": "act-1796999257219",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-04-20",
-    "title": "Checklist Evento: Almuerzo 2 + 2",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796999257219-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999257219-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999257219-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999257219-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999257219-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999257219-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999257219-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "MX",
-    "dueDate": "2027-05-20",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796999244179",
-    "linkedActivityId": "act-1796999244179",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-04-18",
-    "title": "Checklist Evento: Almuerzo 2 + 2",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796999244179-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999244179-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999244179-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999244179-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999244179-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999244179-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999244179-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "CH",
-    "dueDate": "2027-05-18",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796998939283",
-    "linkedActivityId": "act-1796998939283",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-04-05",
-    "title": "Checklist Evento: Evento Nurturing Key Account",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796998939283-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998939283-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998939283-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998939283-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998939283-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998939283-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998939283-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "AMBOS",
-    "dueDate": "2027-05-05",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796998841355",
-    "linkedActivityId": "act-1796998841355",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-03-22",
-    "title": "Checklist Evento: Almuerzo 2 + 2",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796998841355-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998841355-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998841355-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998841355-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998841355-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998841355-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998841355-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "MX",
-    "dueDate": "2027-04-22",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796998775612",
-    "linkedActivityId": "act-1796998775612",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-03-20",
-    "title": "Checklist Evento: Almuerzo 2 + 2",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796998775612-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998775612-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998775612-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998775612-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998775612-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998775612-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998775612-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "CH",
-    "dueDate": "2027-04-20",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796999875300",
-    "linkedActivityId": "act-1796999875300",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-06-21",
-    "title": "Checklist Evento: Expo Mercado Publico",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796999875300-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999875300-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999875300-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999875300-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999875300-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999875300-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796999875300-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "CH",
-    "dueDate": "2027-07-21",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796998630467",
-    "linkedActivityId": "act-1796998630467",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-02-18",
-    "title": "Checklist Evento: GPNET Advisory",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796998630467-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998630467-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998630467-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998630467-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998630467-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998630467-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998630467-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "CH",
-    "dueDate": "2027-03-18",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796998590603",
-    "linkedActivityId": "act-1796998590603",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-02-01",
-    "title": "Checklist Evento: Seminario Nacional de Ciberseguridad 2027 - Politica Digital (con CIBERIA)",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796998590603-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998590603-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998590603-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998590603-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998590603-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998590603-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998590603-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "MX",
-    "dueDate": "2027-03-01",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796998663111",
-    "linkedActivityId": "act-1796998663111",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-02-09",
-    "title": "Checklist Evento: Google Day (Ivanna/Matias)",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796998663111-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998663111-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998663111-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998663111-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998663111-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998663111-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998663111-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "CH",
-    "dueDate": "2027-03-09",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796998679084",
-    "linkedActivityId": "act-1796998679084",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-02-24",
-    "title": "Checklist Evento: Kick Off Relacionamiento Google",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796998679084-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998679084-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998679084-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998679084-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998679084-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998679084-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998679084-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "CH",
-    "dueDate": "2027-03-24",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796998465603",
-    "linkedActivityId": "act-1796998465603",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-01-17",
-    "title": "Checklist Evento: Google Day (Ana, Kathia, Luis)",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796998465603-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998465603-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998465603-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998465603-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998465603-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998465603-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998465603-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "MX",
-    "dueDate": "2027-02-17",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796998559907",
-    "linkedActivityId": "act-1796998559907",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-02-09",
-    "title": "Checklist Evento: Programa Beta Brain",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796998559907-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998559907-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998559907-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998559907-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998559907-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998559907-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998559907-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "AMBOS",
-    "dueDate": "2027-03-09",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796998437475",
-    "linkedActivityId": "act-1796998437475",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-01-15",
-    "title": "Checklist Evento: Campaña Brain Labs (email + linkedin)",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796998437475-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998437475-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998437475-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998437475-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998437475-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998437475-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998437475-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "AMBOS",
-    "dueDate": "2027-02-15",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796998490951",
-    "linkedActivityId": "act-1796998490951",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-01-11",
-    "title": "Checklist Evento: Kick Off Relacionamiento Google",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796998490951-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998490951-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998490951-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998490951-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998490951-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998490951-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998490951-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "MX",
-    "dueDate": "2027-02-11",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1796998719023",
-    "linkedActivityId": "act-1796998719023",
-    "isEventChecklist": true,
-    "visibleFromDate": "2027-03-14",
-    "title": "Checklist Evento: Google Cloud Next 27 (fecha tentativa)",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1796998719023-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998719023-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998719023-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998719023-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998719023-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998719023-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1796998719023-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "AMBOS",
-    "dueDate": "2027-04-14",
-    "status": "Pendiente",
-    "comments": []
-  },
-  {
-    "id": "tsk-ev-act-1797007087799",
-    "linkedActivityId": "act-1797007087799",
-    "isEventChecklist": true,
-    "visibleFromDate": "2026-12-28",
-    "title": "Checklist Evento: Webinar Leon con CIAPEM",
-    "owners": [
-      "Tobias Victory"
-    ],
-    "owner": "Tobias Victory",
-    "subtasks": [
-      {
-        "id": "sub-ev-act-1797007087799-0",
-        "owner": "Tobias Victory",
-        "text": "Primera invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1797007087799-1",
-        "owner": "Tobias Victory",
-        "text": "Recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1797007087799-2",
-        "owner": "Tobias Victory",
-        "text": "Segundo envío de invitación",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1797007087799-3",
-        "owner": "Tobias Victory",
-        "text": "Envío de recordatorio",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1797007087799-4",
-        "owner": "Tobias Victory",
-        "text": "Envío de WhatsApp",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1797007087799-5",
-        "owner": "Tobias Victory",
-        "text": "Envío de email de agradecimiento",
-        "done": false
-      },
-      {
-        "id": "sub-ev-act-1797007087799-6",
-        "owner": "Tobias Victory",
-        "text": "Catering",
-        "done": false
-      }
-    ],
-    "country": "MX",
-    "dueDate": "2027-01-28",
-    "status": "Pendiente",
-    "comments": []
   },
   {
     "id": "tsk-1796997137447",
@@ -7128,7 +5818,7 @@
         state.tasks = cid === 'gpnet' ? JSON.parse(JSON.stringify(INITIAL_GPNET_TASKS)) : [];
       }
       if (Array.isArray(state.tasks)) {
-        state.tasks = state.tasks.filter(t => !(t && t.isEventChecklist && getYearFromDate(t.dueDate || t.visibleFromDate) < 2027));
+        state.tasks = state.tasks.filter(t => !(t && t.isEventChecklist));
       }
 
       try {
@@ -8374,7 +7064,7 @@
       if (tabName === 'tasks') {
         if (tasksOnlyBar) tasksOnlyBar.classList.remove('hidden');
         if (tasksHeroTotal) {
-          const totPend = state.tasks.filter(t => t.status !== 'Listo' && isEventAutoTaskVisibleNow(t)).length;
+          const totPend = state.tasks.filter(t => !t.isEventChecklist && t.status !== 'Listo').length;
           tasksHeroTotal.textContent = String(totPend);
         }
       } else {
@@ -11443,22 +10133,12 @@ function jumpToCalendarMonth(monthIdx) {
       refreshIcons();
     }
 
-    const TOBIAS_EVENT_CHECKLIST_ITEMS = [
-      'Primera invitación',
-      'Recordatorio',
-      'Segundo envío de invitación',
-      'Envío de recordatorio',
-      'Envío de WhatsApp',
-      'Envío de email de agradecimiento',
-      'Catering'
-    ];
-
     function getOneMonthBeforeIso(dateIso) {
       if (!dateIso || typeof dateIso !== 'string') return '';
       const parts = dateIso.split('-');
       if (parts.length !== 3) return '';
-      let y = parseInt(parts[0], 10);
-      let m = parseInt(parts[1], 10) - 1;
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10) - 1;
       const d = parseInt(parts[2], 10);
       if (isNaN(y) || isNaN(m) || isNaN(d)) return '';
       const dt = new Date(y, m - 1, d);
@@ -11469,55 +10149,84 @@ function jumpToCalendarMonth(monthIdx) {
     }
 
     function isEventAutoTaskVisibleNow(task) {
-      if (!task || !task.isEventChecklist) return true;
-      if (getYearFromDate(task.dueDate || task.visibleFromDate) < 2027) return false;
-      const todayDay = parseIsoDateToDayNumber(getTodayIsoLocal());
-      const showFromDay = parseIsoDateToDayNumber(task.visibleFromDate);
-      if (todayDay === null || showFromDay === null) return true;
-      return todayDay >= showFromDay;
+      return Boolean(task && !task.isEventChecklist);
     }
 
     function syncEventAutoChecklistForTobias(act) {
+      // Ya no se crean tarjetas automáticas de Checklist Evento; cada titular carga lo que necesite en su evento
       if (!act) return;
-      const isEventKind = (act.kind || 'Evento') === 'Evento';
-      const involvesTobias = itemInvolvesUser(act, 'Tobias Victory');
-      const linkedTaskIdx = state.tasks.findIndex(t => t.linkedActivityId === act.id && t.isEventChecklist);
+      state.tasks = (state.tasks || []).filter(t => !(t && t.isEventChecklist));
+    }
 
-      const evYear = getYearFromDate(act.date);
-      if (!isEventKind || !involvesTobias || evYear < 2027) {
-        if (linkedTaskIdx !== -1) {
-          state.tasks.splice(linkedTaskIdx, 1);
+    function getDismissedEventRemindersMap() {
+      try {
+        return JSON.parse(localStorage.getItem('p3_dismissed_ev_rem_v1') || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function dismissEventOwnerReminder(actId) {
+      if (!actId) return;
+      const map = getDismissedEventRemindersMap();
+      const userKey = (state.currentUser && state.currentUser.id) || 'global';
+      const cid = state.activeCompanyId || 'gpnet';
+      map[`${cid}:${actId}:${userKey}`] = true;
+      localStorage.setItem('p3_dismissed_ev_rem_v1', JSON.stringify(map));
+      scheduleCloudPush();
+      renderTasksBoard();
+      showToast('Recordatorio eliminado');
+    }
+
+    function getActiveEventOwnerReminders() {
+      const currentName = (state.currentUser && state.currentUser.fullName || '').trim();
+      const userKey = (state.currentUser && state.currentUser.id) || 'global';
+      const cid = state.activeCompanyId || 'gpnet';
+      const todayDay = parseIsoDateToDayNumber(getTodayIsoLocal());
+      if (todayDay === null) return [];
+      const dismissedMap = getDismissedEventRemindersMap();
+
+      return (state.activities || [])
+        .filter(a => {
+          if (!a || a.status === 'Listo' || (a.kind || 'Evento') !== 'Evento' || !a.date) return false;
+          if (dismissedMap[`${cid}:${a.id}:${userKey}`]) return false;
+          const evDay = parseIsoDateToDayNumber(a.date);
+          const fromIso = getOneMonthBeforeIso(a.date);
+          const fromDay = parseIsoDateToDayNumber(fromIso);
+          if (evDay === null || fromDay === null) return false;
+          if (todayDay < fromDay || todayDay > evDay) return false;
+          if (currentName && !itemInvolvesUser(a, currentName)) return false;
+          return true;
+        })
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    }
+
+    function getEffectiveTaskSortDate(task) {
+      if (!task) return '';
+      if (task.dueDate && String(task.dueDate).trim()) return String(task.dueDate).trim();
+      if (Array.isArray(task.subtasks) && task.subtasks.length > 0) {
+        const subDates = task.subtasks
+          .filter(s => (s.status || (s.done ? 'Listo' : 'Pendiente')) !== 'Listo' && s.dueDate && String(s.dueDate).trim())
+          .map(s => String(s.dueDate).trim())
+          .sort();
+        if (subDates.length > 0) return subDates[0];
+      }
+      return '';
+    }
+
+    function sortTasksByDateAsc(list) {
+      return [...list].sort((a, b) => {
+        const da = getEffectiveTaskSortDate(a);
+        const db = getEffectiveTaskSortDate(b);
+        if (da && db) {
+          const cmp = da.localeCompare(db);
+          if (cmp !== 0) return cmp;
+          return (a.title || '').localeCompare(b.title || '');
         }
-        return;
-      }
-
-      const visibleFromDate = getOneMonthBeforeIso(act.date);
-      if (linkedTaskIdx !== -1) {
-        state.tasks[linkedTaskIdx].title = `Checklist Evento: ${act.title}`;
-        state.tasks[linkedTaskIdx].country = act.country || 'CH';
-        state.tasks[linkedTaskIdx].dueDate = act.date || '';
-        state.tasks[linkedTaskIdx].visibleFromDate = visibleFromDate;
-      } else {
-        state.tasks.unshift({
-          id: 'tsk-ev-' + act.id,
-          linkedActivityId: act.id,
-          isEventChecklist: true,
-          visibleFromDate,
-          title: `Checklist Evento: ${act.title}`,
-          owners: ['Tobias Victory'],
-          owner: 'Tobias Victory',
-          subtasks: TOBIAS_EVENT_CHECKLIST_ITEMS.map((label, idx) => ({
-            id: `sub-ev-${act.id}-${idx}`,
-            owner: 'Tobias Victory',
-            text: label,
-            done: false
-          })),
-          country: act.country || 'CH',
-          dueDate: act.date || '',
-          status: 'Pendiente',
-          comments: []
-        });
-      }
+        if (da && !db) return -1;
+        if (!da && db) return 1;
+        return 0;
+      });
     }
 
     function syncLinkedActivityTaskCard(act) {
@@ -12100,34 +10809,67 @@ function jumpToCalendarMonth(monthIdx) {
       if (!colPendiente || !colProceso) return;
 
       const users = getUsers();
-      const currentName = (state.currentUser && state.currentUser.fullName || '').trim().toLowerCase();
-      const isTobias = currentName === 'tobias victory';
-
-      // Pendientes de Eventos (Checklist automática 1 mes antes, visible solo para Tobias)
-      const eventChecklistSection = document.getElementById('event-auto-tasks-section');
-      const eventChecklistGrid = document.getElementById('event-auto-tasks-grid');
-      const countEventAutoEl = document.getElementById('count-event-auto-tasks');
-      const visibleEventAutoTasks = state.tasks.filter(t =>
-        t.isEventChecklist &&
-        t.status !== 'Listo' &&
-        isEventAutoTaskVisibleNow(t) &&
-        (isTobias || state.taskOwnerFilter === 'Tobias Victory')
-      );
-
-      const totalActivePending = state.tasks.filter(t => t.status !== 'Listo' && isEventAutoTaskVisibleNow(t)).length;
-      const countPendEl = document.getElementById('count-col-pendiente');
-      const countProcEl = document.getElementById('count-col-proceso');
-      if (countPendEl) countPendEl.textContent = `Total pendientes: ${totalActivePending}`;
-      if (countProcEl) countProcEl.textContent = `Total pendientes: ${totalActivePending}`;
-
       const regularTasks = state.tasks.filter(t => !t.isEventChecklist);
+      const totalActivePending = regularTasks.filter(t => t.status !== 'Listo').length;
+      const heroTotalEl = document.getElementById('tasks-hero-total');
+      if (heroTotalEl) heroTotalEl.textContent = String(totalActivePending);
+
       const byOwner = regularTasks.filter(t => matchesTaskOwnersFilter(t));
 
       const groups = {
-        'Pendiente': byOwner.filter(t => t.status === 'Pendiente'),
-        'En Proceso': byOwner.filter(t => t.status === 'En Proceso'),
-        'Listo': state.tasks.filter(t => t.status === 'Listo' && matchesTaskOwnersFilter(t))
+        'Pendiente': sortTasksByDateAsc(byOwner.filter(t => t.status === 'Pendiente')),
+        'En Proceso': sortTasksByDateAsc(byOwner.filter(t => t.status === 'En Proceso')),
+        'Listo': regularTasks
+          .filter(t => t.status === 'Listo' && matchesTaskOwnersFilter(t))
+          .sort((a, b) => (b.dueDate || '').localeCompare(a.dueDate || ''))
       };
+
+      // Recordatorios livianos (1 mes antes) para el titular del evento, con botón × para eliminar
+      const ownerRemStrip = document.getElementById('event-owner-reminders-strip');
+      if (ownerRemStrip) {
+        const ownerRems = getActiveEventOwnerReminders();
+        if (ownerRems.length > 0) {
+          const todayDayR = parseIsoDateToDayNumber(getTodayIsoLocal());
+          ownerRemStrip.classList.remove('hidden');
+          ownerRemStrip.innerHTML = ownerRems.map(ev => {
+            const evDay = parseIsoDateToDayNumber(ev.date);
+            const diff = (evDay !== null && todayDayR !== null) ? Math.max(0, evDay - todayDayR) : null;
+            const daysLbl = diff === 0 ? '¡Es hoy!' : diff === 1 ? 'Falta 1 día' : (diff !== null ? `Faltan ${diff} días` : '');
+            return `
+              <div class="rounded-2xl bg-amber-50/90 border border-amber-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-2xs">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="px-2 py-0.5 rounded-md bg-[#2d2a26] text-[#86dd30] font-gp-title text-[10px] font-extrabold shrink-0">RECORDATORIO</span>
+                  <span class="text-[#2d2a26] truncate">
+                    <strong>${escapeHtml(ev.title)}</strong> · ${formatShortDate(ev.date)}${daysLbl ? ` <span class="text-amber-800 font-semibold">(${daysLbl})</span>` : ''}
+                    <span class="text-slate-500 hidden sm:inline"> · Titular: ${escapeHtml(formatItemOwnersLabel(ev))}</span>
+                  </span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+                  <button
+                    type="button"
+                    onclick="openActivityModal('${escapeHtml(ev.id)}')"
+                    class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:border-[#2d2a26] text-[#2d2a26] text-[11px] font-bold transition"
+                    title="Abrir evento para cargarle tareas o detalles"
+                  >
+                    Abrir evento
+                  </button>
+                  <button
+                    type="button"
+                    onclick="dismissEventOwnerReminder('${escapeHtml(ev.id)}')"
+                    class="p-1 rounded-lg text-amber-800/70 hover:text-red-600 hover:bg-red-50 transition"
+                    title="Eliminar este recordatorio"
+                  >
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          ownerRemStrip.classList.add('hidden');
+          ownerRemStrip.innerHTML = '';
+        }
+      }
 
       document.getElementById('count-col-pendiente').textContent = groups['Pendiente'].length;
       document.getElementById('count-col-proceso').textContent = groups['En Proceso'].length;
@@ -12173,6 +10915,11 @@ function jumpToCalendarMonth(monthIdx) {
                 <span class="text-sm font-extrabold text-[#2d2a26] group-hover:text-[#5ea31d] leading-snug transition">${escapeHtml(t.title)}</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
+                ${(() => {
+                  const effDate = getEffectiveTaskSortDate(t);
+                  if (!effDate) return `<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-400 text-[10px] font-semibold">Sin fecha</span>`;
+                  return `<span class="px-2 py-0.5 rounded-lg ${showDueAlert ? 'bg-amber-100 border border-amber-300 text-amber-900' : 'bg-slate-100 text-slate-600'} text-[11px] font-bold">${formatShortDate(effDate)}</span>`;
+                })()}
                 ${showDueAlert ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-extrabold">${dueAlertLabel}</span>` : ''}
               </div>
             </button>
@@ -12460,15 +11207,7 @@ function jumpToCalendarMonth(monthIdx) {
         `;
       };
 
-      if (eventChecklistSection && eventChecklistGrid) {
-        if (visibleEventAutoTasks.length > 0) {
-          eventChecklistSection.classList.remove('hidden');
-          if (countEventAutoEl) countEventAutoEl.textContent = visibleEventAutoTasks.length;
-          eventChecklistGrid.innerHTML = visibleEventAutoTasks.map(renderCard).join('');
-        } else {
-          eventChecklistSection.classList.add('hidden');
-        }
-      }
+
 
       const emptyMsg = `<p class="text-xs text-slate-400 italic text-center py-6">Sin tareas en esta columna.</p>`;
       colPendiente.innerHTML = groups['Pendiente'].length ? groups['Pendiente'].map(renderCard).join('') : emptyMsg;
@@ -15091,6 +13830,10 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
         } catch (e) {}
       });
 
+      let dismissedEventReminders = {};
+      try {
+        dismissedEventReminders = JSON.parse(localStorage.getItem("p3_dismissed_ev_rem_v1") || "{}") || {};
+      } catch (e) {}
       return {
         version: "punto3_2027_v1",
         updatedAt: Date.now(),
@@ -15099,7 +13842,8 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
         plans,
         tasks,
         otros,
-        commercials
+        commercials,
+        dismissedEventReminders
       };
     }
 
@@ -15113,7 +13857,7 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
       }
       try {
         const rawTsk = localStorage.getItem(STORAGE_KEYS.TASKS_PREFIX + cid);
-        state.tasks = rawTsk ? JSON.parse(rawTsk) : (cid === "gpnet" ? JSON.parse(JSON.stringify(INITIAL_GPNET_TASKS)) : []);
+        state.tasks = (rawTsk ? JSON.parse(rawTsk) : (cid === "gpnet" ? JSON.parse(JSON.stringify(INITIAL_GPNET_TASKS)) : [])).filter(t => !(t && t.isEventChecklist));
       } catch (e) {
         state.tasks = [];
       }
@@ -15166,9 +13910,13 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
       if (snapshot.tasks && typeof snapshot.tasks === "object") {
         Object.keys(snapshot.tasks).forEach(cid => {
           if (Array.isArray(snapshot.tasks[cid])) {
-            localStorage.setItem(STORAGE_KEYS.TASKS_PREFIX + cid, JSON.stringify(snapshot.tasks[cid]));
+            const cleanT = snapshot.tasks[cid].filter(t => !(t && t.isEventChecklist));
+            localStorage.setItem(STORAGE_KEYS.TASKS_PREFIX + cid, JSON.stringify(cleanT));
           }
         });
+      }
+      if (snapshot.dismissedEventReminders && typeof snapshot.dismissedEventReminders === "object") {
+        localStorage.setItem("p3_dismissed_ev_rem_v1", JSON.stringify(snapshot.dismissedEventReminders));
       }
       if (snapshot.otros && typeof snapshot.otros === "object") {
         Object.keys(snapshot.otros).forEach(cid => {
