@@ -3186,346 +3186,3190 @@
     };
     // Usuarios Oficiales Punto3 Marketing (Tobias Victory = Administrador)
     const DEFAULT_USERS = [
-      {
-        id: 'usr-tobias',
-        username: 'tobiasvictory@',
-        aliases: ['tobias victory', 'tobias.victory', 'tobiasvictory', 'tobias', 'tobiasvictory@gmail.com', 'tobiasvictori4@gmail.com'],
-        fullName: 'Tobias Victory',
-        initials: 'TV',
-        password: 'tobias123',
-        isAdmin: true
-      },
-      {
-        id: 'usr-anabella',
-        username: 'anabella.manini',
-        aliases: ['anabella manini', 'anabella', 'anabellamanini@'],
-        fullName: 'Anabella Manini',
-        initials: 'AM',
-        password: 'anabella123',
-        isAdmin: false
-      }
-    ];
+  {
+    "id": "usr-tobias",
+    "username": "Tobias Victory",
+    "aliases": [
+      "tobias victory",
+      "tobias.victory",
+      "tobiasvictory",
+      "tobias",
+      "tobiasvictory@gmail.com",
+      "tobiasvictori4@gmail.com"
+    ],
+    "fullName": "Tobias Victory",
+    "initials": "TV",
+    "password": "Tobias123",
+    "isAdmin": true,
+    "assignedCompanies": [
+      "ALL"
+    ]
+  },
+  {
+    "id": "usr-anabella",
+    "username": "Anabella Manini",
+    "aliases": [
+      "anabella manini",
+      "anabella",
+      "anabellamanini@"
+    ],
+    "fullName": "Anabella Manini",
+    "initials": "AM",
+    "password": "Anabella123",
+    "isAdmin": false,
+    "assignedCompanies": [
+      "ALL"
+    ]
+  },
+  {
+    "id": "usr-1797448723878",
+    "username": "Punto3",
+    "aliases": [
+      "punto3"
+    ],
+    "fullName": "Punto3",
+    "initials": "PU",
+    "password": "Punto3",
+    "isAdmin": false,
+    "assignedCompanies": [
+      "ALL"
+    ]
+  }
+];
 
     // Empresas por defecto en Punto3
     const DEFAULT_COMPANIES = [
-      {
-        id: 'gpnet',
-        name: 'GPNET',
-        subtitle: 'Growth Partner Network',
-        description: 'Plan Anual 2027 · Hoja de Ruta, Eventos, Campañas B2B, Calendario Mensual y Pendientes.',
-        markets: 'Chile (CH) · México (MX)',
-        domain: 'gpnet.cloud',
-        tagline: 'AS FAR AS IT TAKES',
-        primaryColor: '#86dd30',
-        darkColor: '#2d2a26',
-        isGpnetOfficial: true
-      }
-    ];
+  {
+    "id": "gpnet",
+    "name": "GPNET",
+    "subtitle": "Growth Partner Network",
+    "description": "Plan Anual 2027 · Hoja de Ruta, Eventos, Campañas B2B, Calendario Mensual y Pendientes.",
+    "markets": "Chile (CH) · México (MX)",
+    "domain": "gpnet.cloud",
+    "tagline": "AS FAR AS IT TAKES",
+    "primaryColor": "#86dd30",
+    "darkColor": "#2d2a26",
+    "isGpnetOfficial": true
+  }
+];
 
     // Actividades Iniciales 2027 para GPNET (Sin Meta ni WhatsApp)
     const INITIAL_GPNET_ACTIVITIES = [
+  {
+    "id": "act-1796997857031",
+    "title": "Campaña Brain Labs (email + linkedin)",
+    "country": "AMBOS",
+    "partner": "GCP",
+    "kind": "Campaña",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "LinkedIn",
+      "Emailing / Outbound"
+    ],
+    "channel": "LinkedIn + Emailing / Outbound",
+    "paid": "Con Pauta",
+    "axes": [
+      "GD"
+    ],
+    "axis": "GD",
+    "date": "2027-01-19",
+    "endDate": "2027-02-19",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "Campaña Linkedin + eMailing con videos Nico",
+    "stats": {
+      "invitados": "",
+      "confirmados": "",
+      "asistentes": "",
+      "envios": "",
+      "aperturas": "",
+      "apertura": "",
+      "ctaClicks": "",
+      "respuestas": "",
+      "leads": "",
+      "resumen": "",
+      "updatedAt": "2026-12-11"
+    },
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796997991167",
+    "title": "Evento Relacionamiento con Oracle",
+    "country": "MX",
+    "partner": "Oracle",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axis": "RELAC",
+    "date": "2027-01-21",
+    "owner": "Tobias Victory",
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796998465603",
+    "title": "Google Day (Ana, Kathia, Luis)",
+    "country": "MX",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axis": "GD",
+    "date": "2027-02-17",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796998490951",
+    "title": "Kick Off Relacionamiento Google",
+    "country": "MX",
+    "partner": "GPNET Cross",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axis": "RELAC",
+    "date": "2027-02-11",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796998559907",
+    "title": "Programa Beta Brain",
+    "country": "AMBOS",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axes": [
+      "POS"
+    ],
+    "axis": "POS",
+    "date": "2027-03-09",
+    "endDate": "",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "Objetivo: conseguir 2 casos de exito que sirvan de referencia para los comerciales y otras acciones de Mktg. \nCONCEPTO: Invitación direccionada para acceso anticipado y sin costo para un cupo de X clientes o prospectos estratégicos, con foco en validar Brain. A cambio de feedback y documentación de caso.",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796998590603",
+    "title": "Seminario Nacional de Ciberseguridad 2027 - Politica Digital (con CIBERIA)",
+    "country": "MX",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Sector Público",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axes": [
+      "GD"
+    ],
+    "axis": "GD",
+    "date": "2027-03-01",
+    "touch1Note": "",
+    "endDate": "2027-03-01",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": [],
+    "status": "Pendiente",
+    "notes": "1o de marzo de 2027 - Hotel Royal Pedregal, CDMX",
+    "stats": null
+  },
+  {
+    "id": "act-1796998630467",
+    "title": "GPNET Advisory",
+    "country": "CH",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Digital Natives",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axes": [
+      "GD"
+    ],
+    "axis": "GD",
+    "date": "2027-03-18",
+    "endDate": "",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "Advisory Board exclusivo que se reúne 2 veces en el semestre (marzo y mayo) para debatir desafíos reales de modernización e IA y dar feedback.\n\nLa idea es hacer invitaciones de alto nivel, personalizadas ofreciendo una agenda curada y un documento resumen de insights exclusivo para los miembros.\n\nFormato cocktail o almuerzo.",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796998663111",
+    "title": "Google Day (Ivanna/Matias)",
+    "country": "CH",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axis": "GD",
+    "date": "2027-03-09",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796998679084",
+    "title": "Kick Off Relacionamiento Google",
+    "country": "CH",
+    "partner": "GPNET Cross",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axis": "GD",
+    "date": "2027-03-24",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796998719023",
+    "title": "Google Cloud Next 27 (fecha tentativa)",
+    "country": "AMBOS",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axis": "POS",
+    "date": "2027-04-14",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796998747836",
+    "title": "Campaña Posicionamiento GPNET",
+    "country": "AMBOS",
+    "partner": "GPNET Cross",
+    "kind": "Campaña",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Emailing / Outbound"
+    ],
+    "channel": "Emailing / Outbound",
+    "paid": "Orgánico",
+    "axes": [
+      "GD"
+    ],
+    "axis": "GD",
+    "date": "2027-04-21",
+    "endDate": "",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "Captación de clientes bajo el enfoque “elije un partner que no solamente te de la factura” y respaldar con facts",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796998775612",
+    "title": "Almuerzo 2 + 2",
+    "country": "CH",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axes": [
+      "GD"
+    ],
+    "axis": "GD",
+    "date": "2027-04-20",
+    "endDate": "",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "Almuerzos direccionados por cuenta. \n\nCONCEPTO: almuerzo enfocado en una sola cuenta estratégica: 1 líder de GPNET + 1 ejecutivo de Google Cloud + 2 decisores de la empresa objetivo, en un restaurante y sin pantallas ni presentaciones formales.\nLa idea es tener una conversación directa y máxima tasa de conversión a oportunidades concretas.",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796998841355",
+    "title": "Almuerzo 2 + 2",
+    "country": "MX",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axes": [
+      "GD"
+    ],
+    "axis": "GD",
+    "date": "2027-04-22",
+    "endDate": "",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "Almuerzos direccionados por cuenta. \n\nCONCEPTO: almuerzo enfocado en una sola cuenta estratégica: 1 líder de GPNET + 1 ejecutivo de Google Cloud + 2 decisores de la empresa objetivo, en un restaurante y sin pantallas ni presentaciones formales.\nLa idea es tener una conversación directa y máxima tasa de conversión a oportunidades concretas.",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796998863347",
+    "title": "Evento TBD",
+    "country": "CH",
+    "partner": "Google",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axis": "GD",
+    "date": "2027-04-06",
+    "owner": "Tobias Victory",
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796998874274",
+    "title": "Evento TBD",
+    "country": "MX",
+    "partner": "Google",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axis": "GD",
+    "date": "2027-04-09",
+    "owner": "Tobias Victory",
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796998939283",
+    "title": "Evento Nurturing Key Account",
+    "country": "AMBOS",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Telemarketing"
+    ],
+    "channel": "Telemarketing",
+    "paid": "Orgánico",
+    "axis": "GD",
+    "date": "2027-05-05",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "Evento cross contactos sobre una sola cuenta clave para acelerar y cerrar oportunidades en proceso. \nUna especie de Google Day customizado y con delivery a la casa del cliente.",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796999244179",
+    "title": "Almuerzo 2 + 2",
+    "country": "CH",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axes": [
+      "GD"
+    ],
+    "axis": "GD",
+    "date": "2027-05-18",
+    "endDate": "",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "Advisory Board exclusivo que se reúne 2 veces en el semestre (marzo y mayo) para debatir desafíos reales de modernización e IA y dar feedback.\n\nLa idea es hacer invitaciones de alto nivel, personalizadas ofreciendo una agenda curada y un documento resumen de insights exclusivo para los miembros.\n\nFormato cocktail o almuerzo",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796999257219",
+    "title": "Almuerzo 2 + 2",
+    "country": "MX",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axes": [
+      "GD"
+    ],
+    "axis": "GD",
+    "date": "2027-05-20",
+    "endDate": "",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "Advisory Board exclusivo que se reúne 2 veces en el semestre (marzo y mayo) para debatir desafíos reales de modernización e IA y dar feedback.\n\nLa idea es hacer invitaciones de alto nivel, personalizadas ofreciendo una agenda curada y un documento resumen de insights exclusivo para los miembros.\n\nFormato cocktail o almuerzo",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796999295603",
+    "title": "GPNET Advisory",
+    "country": "CH",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axis": "GD",
+    "date": "2027-05-25",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "Advisory Board exclusivo que se reúne 2 veces en el semestre (marzo y mayo) para debatir desafíos reales de modernización e IA y dar feedback.\n\nLa idea es hacer invitaciones de alto nivel, personalizadas ofreciendo una agenda curada y un documento resumen de insights exclusivo para los miembros.\n\nFormato cocktail o almuerzo.",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796999309939",
+    "title": "GPNET Advisory",
+    "country": "MX",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axis": "GD",
+    "date": "2027-05-27",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "Advisory Board exclusivo que se reúne 2 veces en el semestre (marzo y mayo) para debatir desafíos reales de modernización e IA y dar feedback.\n\nLa idea es hacer invitaciones de alto nivel, personalizadas ofreciendo una agenda curada y un documento resumen de insights exclusivo para los miembros.\n\nFormato cocktail o almuerzo.",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796999697867",
+    "title": "Google Day (ivanna/Matias)",
+    "country": "CH",
+    "partner": "GCP",
+    "kind": "Campaña",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axis": "GD",
+    "date": "2027-06-08",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796999711296",
+    "title": "Google Day (Kathia/Ana/Antonino)",
+    "country": "CH",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "LinkedIn"
+    ],
+    "channel": "LinkedIn",
+    "paid": "Con Pauta",
+    "axis": "GD",
+    "date": "2027-06-15",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796999769506",
+    "title": "Campaña Posicionamiento GPNET",
+    "country": "AMBOS",
+    "partner": "GPNET Cross",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channel": "Multi-canal (LinkedIn + Emailing)",
+    "paid": "Orgánico",
+    "axis": "GD",
+    "date": "2027-06-16",
+    "owner": "Tobias Victory",
+    "status": "Pendiente",
+    "notes": "Captación de clientes bajo el enfoque “elije un partner que no solamente te de la factura” y respaldar con facts",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796999784042",
+    "title": "Evento TBD",
+    "country": "CH",
+    "partner": "Google",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axis": "GD",
+    "date": "2027-06-22",
+    "owner": "Tobias Victory",
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796999797050",
+    "title": "Evento TBD",
+    "country": "MX",
+    "partner": "Google",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axis": "GD",
+    "date": "2027-06-24",
+    "owner": "Tobias Victory",
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796999875300",
+    "title": "Expo Mercado Publico",
+    "country": "CH",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Sector Público",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axes": [
+      "GD"
+    ],
+    "axis": "GD",
+    "date": "2027-07-21",
+    "endDate": "",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "Acción direccionada",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H2",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796999906363",
+    "title": "Google Cloud Summit (Fecha TBD)",
+    "country": "MX",
+    "partner": "GPNET Cross",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axis": "GD",
+    "date": "2027-09-15",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H2",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1796999923518",
+    "title": "Google Cloud Summit (fecha TBD)",
+    "country": "CH",
+    "partner": "GPNET Cross",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "Orgánico",
+    "axis": "GD",
+    "date": "2027-10-12",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H2",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1797007087799",
+    "title": "Webinar Leon con CIAPEM",
+    "country": "MX",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Sector Público",
+    "channels": [
+      "LinkedIn",
+      "Webinar Online"
+    ],
+    "channel": "LinkedIn + Webinar Online",
+    "paid": "No especificado",
+    "axes": [
+      "GD"
+    ],
+    "axis": "GD",
+    "date": "2027-01-28",
+    "touch1Note": "",
+    "endDate": "2027-01-28",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "commercial": "Antonio Chávez",
+    "touches": [],
+    "expenses": [],
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null
+  },
+  {
+    "id": "act-1797354209680",
+    "title": "Regalos de Fin de Año para Key Customers",
+    "country": "AMBOS",
+    "partner": "GPNET Cross",
+    "kind": "Campaña",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "LinkedIn"
+    ],
+    "channel": "LinkedIn",
+    "paid": "No especificado",
+    "axis": "RELAC",
+    "date": "2027-12-15",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H2",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1797517704845",
+    "title": "GPNET Advisory",
+    "country": "MX",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "LinkedIn"
+    ],
+    "channel": "LinkedIn",
+    "paid": "No especificado",
+    "axes": [
+      "GD"
+    ],
+    "axis": "GD",
+    "date": "2027-03-15",
+    "endDate": "",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "status": "Pendiente",
+    "notes": "Advisory Board exclusivo que se reúne 2 veces en el semestre (marzo y mayo) para debatir desafíos reales de modernización e IA y dar feedback.\n\nLa idea es hacer invitaciones de alto nivel, personalizadas ofreciendo una agenda curada y un documento resumen de insights exclusivo para los miembros.\n\nFormato cocktail o almuerzo.",
+    "stats": null,
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": []
+  },
+  {
+    "id": "act-1797524838899",
+    "title": "Campaña Brain - Comunicación por Hackeos",
+    "country": "AMBOS",
+    "partner": "GCP",
+    "kind": "Campaña",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "LinkedIn",
+      "Emailing / Outbound"
+    ],
+    "channel": "LinkedIn + Emailing / Outbound",
+    "paid": "No especificado",
+    "axes": [
+      "GD"
+    ],
+    "axis": "GD",
+    "date": "2026-12-17",
+    "endDate": "2026-12-17",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "commercial": "Ivana Castellino",
+    "touches": [],
+    "expenses": [
       {
-        id: 'act-1',
-        title: 'Campaña Gemini Enterprise · Toque 1',
-        country: 'CH',
-        partner: 'Google',
-        kind: 'Campaña',
-        industry: 'Cross / Multi-industria',
-        channel: 'Multi-canal (LinkedIn + Emailing)',
-        paid: 'Con Pauta',
-        axis: 'GD',
-        date: '2027-01-19',
-        owner: 'Anabella Manini',
-        status: 'Listo',
-        notes: 'Secuencia outbound B2B + pauta segmentada en LinkedIn para cuentas enterprise Chile.',
-        stats: { asistentes: '340', leads: '48', mqls: '19', pipeline: 'USD 120.000', resumen: 'Buena apertura en cuentas B2B y clic en landing.' }
-      },
-      {
-        id: 'act-2',
-        title: 'Google Day México Q1',
-        country: 'MX',
-        partner: 'Google',
-        kind: 'Evento',
-        industry: 'Cross / Multi-industria',
-        channel: 'Evento Presencial',
-        paid: 'Orgánico',
-        axis: 'GD',
-        date: '2027-01-27',
-        owner: 'Anabella Manini',
-        status: 'En Proceso',
-        notes: 'Encuentro con cuentas clave y equipo comercial México.',
-        stats: null
-      },
-      {
-        id: 'act-3',
-        title: 'Campaña Observabilidad 5 Toques',
-        country: 'CH',
-        partner: 'Datadog',
-        kind: 'Campaña',
-        industry: 'Servicios Financieros y Seguros',
-        channel: 'LinkedIn',
-        paid: 'Con Pauta',
-        axis: 'GD',
-        date: '2027-02-11',
-        owner: 'Tobias Victory',
-        status: 'En Proceso',
-        notes: 'Foco en APM, resiliencia operativa y FinOps para banca y seguros.',
-        stats: null
-      },
-      {
-        id: 'act-4',
-        title: 'Newsletter Institucional Bimestral #1',
-        country: 'AMBOS',
-        partner: 'Interno',
-        kind: 'Campaña',
-        industry: 'Cross / Multi-industria',
-        channel: 'Emailing / Outbound',
-        paid: 'Orgánico',
-        axis: 'OTRO',
-        date: '2027-02-23',
-        owner: 'Anabella Manini',
-        status: 'Pendiente',
-        notes: 'Casos de éxito regionales Chile y México.',
-        stats: null
-      },
-      {
-        id: 'act-5',
-        title: 'Meet-Up Vertical: Servicios Financieros & Seguros',
-        country: 'CH',
-        partner: 'Google',
-        kind: 'Evento',
-        industry: 'Servicios Financieros y Seguros',
-        channel: 'Evento Presencial',
-        paid: 'Con Pauta',
-        axis: 'GD',
-        date: '2027-03-16',
-        owner: 'Anabella Manini',
-        status: 'Pendiente',
-        notes: 'Desayuno ejecutivo para CIOs y líderes de arquitectura en Santiago.',
-        stats: null
-      },
-      {
-        id: 'act-6',
-        title: 'Webinar Modernización Cloud & Base de Datos Crítica',
-        country: 'MX',
-        partner: 'Oracle',
-        kind: 'Evento',
-        industry: 'Retail & eCommerce',
-        channel: 'Webinar Online',
-        paid: 'Con Pauta',
-        axis: 'GD',
-        date: '2027-03-24',
-        owner: 'Tobias Victory',
-        status: 'Pendiente',
-        notes: 'Convocatoria vía LinkedIn Ads + base Pipedrive México.',
-        stats: null
-      },
-      {
-        id: 'act-7',
-        title: 'Tech Talk Observabilidad Full-Stack',
-        country: 'CH',
-        partner: 'Datadog',
-        kind: 'Evento',
-        industry: 'Digital Natives',
-        channel: 'Evento Presencial',
-        paid: 'Con Pauta',
-        axis: 'POS',
-        date: '2027-04-15',
-        owner: 'Anabella Manini',
-        status: 'Pendiente',
-        notes: 'Sesión técnica junto a ingenieros preventa.',
-        stats: null
-      },
-      {
-        id: 'act-8',
-        title: 'Meet-Up Vertical: Transporte y Logística',
-        country: 'MX',
-        partner: 'Oracle',
-        kind: 'Evento',
-        industry: 'Transporte y Logística',
-        channel: 'Evento Presencial',
-        paid: 'Orgánico',
-        axis: 'RELAC',
-        date: '2027-04-22',
-        owner: 'Tobias Victory',
-        status: 'Pendiente',
-        notes: 'Mesa redonda C-Level en CDMX.',
-        stats: null
-      },
-      {
-        id: 'act-9',
-        title: 'Workshop / Lab: Digital Natives & IA Agéntica',
-        country: 'AMBOS',
-        partner: 'Google',
-        kind: 'Evento',
-        industry: 'Digital Natives',
-        channel: 'Webinar Online',
-        paid: 'Con Pauta',
-        axis: 'GD',
-        date: '2027-05-19',
-        owner: 'Tobias Victory',
-        status: 'Pendiente',
-        notes: 'Laboratorio práctico regional para arquitectos Cloud.',
-        stats: null
-      },
-      {
-        id: 'act-10',
-        title: 'Exponor · Desayuno Ejecutivo Minería',
-        country: 'CH',
-        partner: 'GPNET Cross',
-        kind: 'Evento',
-        industry: 'Minería & Energía',
-        channel: 'Evento Presencial',
-        paid: 'Orgánico',
-        axis: 'POS',
-        date: '2027-06-10',
-        owner: 'Anabella Manini',
-        status: 'Pendiente',
-        notes: 'Relacionamiento con líderes TI del sector minero.',
-        stats: null
-      },
-      {
-        id: 'act-11',
-        title: 'Campaña Migración & Seguridad Cloud Q3',
-        country: 'MX',
-        partner: 'Oracle',
-        kind: 'Campaña',
-        industry: 'Sector Público',
-        channel: 'Multi-canal (LinkedIn + Emailing)',
-        paid: 'Con Pauta',
-        axis: 'GD',
-        date: '2027-07-14',
-        owner: 'Tobias Victory',
-        status: 'Pendiente',
-        notes: 'Prospección direccionada a organismos e instituciones.',
-        stats: null
-      },
-      {
-        id: 'act-12',
-        title: 'Evento Vertical Retail & eCommerce Peak Season',
-        country: 'AMBOS',
-        partner: 'Datadog',
-        kind: 'Evento',
-        industry: 'Retail & eCommerce',
-        channel: 'Webinar Online',
-        paid: 'Con Pauta',
-        axis: 'GD',
-        date: '2027-08-19',
-        owner: 'Anabella Manini',
-        status: 'Pendiente',
-        notes: 'Preparación de infraestructura para Cyber y Buen Fin.',
-        stats: null
-      },
-      {
-        id: 'act-13',
-        title: 'Congreso América Digital Chile',
-        country: 'CH',
-        partner: 'Google',
-        kind: 'Evento',
-        industry: 'Telecom & TIC',
-        channel: 'Evento Presencial',
-        paid: 'Con Pauta',
-        axis: 'POS',
-        date: '2027-09-09',
-        owner: 'Anabella Manini',
-        status: 'Pendiente',
-        notes: 'Stand y charla sobre IA empresarial.',
-        stats: null
-      },
-      {
-        id: 'act-14',
-        title: 'Google Cloud Summit & Follow-Up Ejecutivo',
-        country: 'AMBOS',
-        partner: 'Google',
-        kind: 'Evento',
-        industry: 'Cross / Multi-industria',
-        channel: 'Evento Presencial',
-        paid: 'Con Pauta',
-        axis: 'POS',
-        date: '2027-10-21',
-        owner: 'Tobias Victory',
-        status: 'Pendiente',
-        notes: 'Cobertura en redes corporativas y cena con clientes invitados.',
-        stats: null
-      },
-      {
-        id: 'act-15',
-        title: 'Cena Ejecutiva CIOs · Cierre Anual & Plan 2028',
-        country: 'CH',
-        partner: 'GPNET Cross',
-        kind: 'Evento',
-        industry: 'Cross / Multi-industria',
-        channel: 'Evento Presencial',
-        paid: 'Orgánico',
-        axis: 'RELAC',
-        date: '2027-11-18',
-        owner: 'Anabella Manini',
-        status: 'Pendiente',
-        notes: 'Evento exclusivo de fidelización con cuentas top.',
-        stats: null
-      },
-      {
-        id: 'act-16',
-        title: 'Acción Fidelización & Regalos Fin de Año',
-        country: 'AMBOS',
-        partner: 'GPNET Cross',
-        kind: 'Acción Interna',
-        industry: 'Cross / Multi-industria',
-        channel: 'Evento Presencial',
-        paid: 'Orgánico',
-        axis: 'RELAC',
-        date: '2027-12-15',
-        owner: 'Anabella Manini',
-        status: 'Pendiente',
-        notes: 'Envío de presentes corporativos a clientes estratégicos CH y MX.',
-        stats: null
+        "id": "exp-1797628943442-0",
+        "item": "Armado eMailing + Envios +5000 contactos",
+        "amount": 350,
+        "googleReimbursable": "SI",
+        "reimbYear": 2027,
+        "reimbHalf": "H1"
       }
-    ];
+    ],
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": {
+      "invitados": "",
+      "confirmados": "",
+      "asistentes": "",
+      "envios": "3762",
+      "aperturas": "708",
+      "apertura": "18.8",
+      "ctaClicks": "41",
+      "respuestas": "41",
+      "leads": "",
+      "resumen": "",
+      "updatedAt": "2026-12-18"
+    }
+  },
+  {
+    "id": "act-1797865095914",
+    "title": "Google Day | Municipalidad de Rancagua",
+    "country": "CH",
+    "partner": "GPNET Cross",
+    "kind": "Evento",
+    "industry": "Sector Público",
+    "channels": [
+      "LinkedIn",
+      "Evento Presencial"
+    ],
+    "channel": "LinkedIn + Evento Presencial",
+    "paid": "No especificado",
+    "axes": [
+      "RELAC"
+    ],
+    "axis": "RELAC",
+    "date": "2026-02-18",
+    "endDate": "",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "commercial": "Freddy Llancapan",
+    "touches": [],
+    "expenses": [
+      {
+        "id": "exp-1797865131089-0",
+        "item": "Total evento",
+        "amount": 0,
+        "googleReimbursable": "SI",
+        "reimbYear": 2026,
+        "reimbHalf": "H1"
+      }
+    ],
+    "billingYear": 2026,
+    "billingHalf": "H1",
+    "campaignTags": [],
+    "status": "Listo",
+    "notes": "",
+    "completedBy": "Tobias Victory",
+    "completedAt": "21/12/2026 11:58",
+    "stats": null
+  },
+  {
+    "id": "act-1797868874132",
+    "title": "Campaña Datadog 25-26",
+    "country": "AMBOS",
+    "partner": "Datadog",
+    "kind": "Campaña",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "LinkedIn"
+    ],
+    "channel": "LinkedIn",
+    "paid": "Orgánico",
+    "axes": [
+      "POS"
+    ],
+    "axis": "POS",
+    "date": "2026-01-13",
+    "endDate": "2026-02-24",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "commercial": "",
+    "touches": [
+      {
+        "date": "2026-02-19",
+        "channel": "LinkedIn",
+        "status": "Listo",
+        "note": "Campaña Datadog | Toque 3 | Publicación Pieza en Linkedin"
+      },
+      {
+        "date": "2026-02-03",
+        "channel": "LinkedIn",
+        "status": "Listo",
+        "note": "Campaña Datadog | Toque 4 | Publicación Video en Linkedin"
+      },
+      {
+        "date": "2026-02-04",
+        "channel": "Emailing / Outbound",
+        "status": "Listo",
+        "note": "Campaña Datadog |Toque 4 | eMailing"
+      },
+      {
+        "date": "2026-02-05",
+        "channel": "LinkedIn",
+        "status": "Listo",
+        "note": "Campaña Datadog | Toque 4 | Publicación Pieza en Linkedin"
+      },
+      {
+        "date": "2026-02-19",
+        "channel": "LinkedIn",
+        "status": "Listo",
+        "note": "Campaña Datadog | Toque 5 | Publicación Video en Linkedin"
+      },
+      {
+        "date": "2026-02-23",
+        "channel": "LinkedIn",
+        "status": "Listo",
+        "note": "Campaña Datadog | Toque 5 | Publicacion pieza en Linkedin"
+      },
+      {
+        "date": "2026-01-15",
+        "channel": "LinkedIn",
+        "status": "Listo",
+        "note": "Campaña Datadog | Toque 3 | Publicación Pieza en Linkedin"
+      }
+    ],
+    "expenses": [],
+    "billingYear": 2026,
+    "billingHalf": "H1",
+    "campaignTags": [],
+    "status": "Listo",
+    "notes": "",
+    "completedBy": "Tobias Victory",
+    "completedAt": "21/12/2026 13:01",
+    "stats": null
+  },
+  {
+    "id": "act-1797869419817",
+    "title": "Campaña Cryptomining",
+    "country": "AMBOS",
+    "partner": "GCP",
+    "kind": "Campaña",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "LinkedIn"
+    ],
+    "channel": "LinkedIn",
+    "paid": "Orgánico",
+    "axes": [
+      "GD",
+      "POS"
+    ],
+    "axis": "GD",
+    "date": "2026-03-03",
+    "endDate": "",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "commercial": "",
+    "touches": [
+      {
+        "date": "2026-03-03",
+        "channel": "Emailing / Outbound",
+        "status": "Listo",
+        "note": ""
+      },
+      {
+        "date": "2026-03-16",
+        "channel": "LinkedIn",
+        "status": "Listo",
+        "note": "Follow Up"
+      },
+      {
+        "date": "2026-03-17",
+        "channel": "Webinar Online",
+        "status": "Listo",
+        "note": "Webinar"
+      }
+    ],
+    "expenses": [],
+    "billingYear": 2026,
+    "billingHalf": "H1",
+    "campaignTags": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null
+  },
+  {
+    "id": "act-1797869545201",
+    "title": "Campaña GWS Spenders",
+    "country": "AMBOS",
+    "partner": "GWS",
+    "kind": "Campaña",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "LinkedIn"
+    ],
+    "channel": "LinkedIn",
+    "paid": "No especificado",
+    "axes": [
+      "POS"
+    ],
+    "axis": "POS",
+    "date": "2026-03-04",
+    "endDate": "2026-03-05",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "commercial": "",
+    "touches": [
+      {
+        "date": "2026-03-05",
+        "channel": "LinkedIn",
+        "status": "Listo",
+        "note": "Seguridad"
+      },
+      {
+        "date": "2026-03-24",
+        "channel": "Emailing / Outbound",
+        "status": "Listo",
+        "note": "Subutilización de Licencias"
+      },
+      {
+        "date": "2026-03-25",
+        "channel": "LinkedIn",
+        "status": "Listo",
+        "note": "Subutilización de Licencias"
+      }
+    ],
+    "expenses": [],
+    "billingYear": 2026,
+    "billingHalf": "H1",
+    "campaignTags": [],
+    "status": "Listo",
+    "notes": "",
+    "completedBy": "Tobias Victory",
+    "completedAt": "21/12/2026 13:12",
+    "stats": null
+  },
+  {
+    "id": "act-1797870050590",
+    "title": "Videos Datadog",
+    "country": "CH",
+    "partner": "Datadog",
+    "kind": "Campaña",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "LinkedIn"
+    ],
+    "channel": "LinkedIn",
+    "paid": "No especificado",
+    "axes": [
+      "POS"
+    ],
+    "axis": "POS",
+    "date": "2026-03-09",
+    "endDate": "",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "commercial": "",
+    "touches": [
+      {
+        "date": "2026-03-13",
+        "channel": "LinkedIn",
+        "status": "Listo",
+        "note": "Video AI Ops"
+      },
+      {
+        "date": "2026-03-20",
+        "channel": "LinkedIn",
+        "status": "Listo",
+        "note": "Video DG NDM"
+      }
+    ],
+    "expenses": [],
+    "billingYear": 2026,
+    "billingHalf": "H1",
+    "campaignTags": [],
+    "status": "Listo",
+    "notes": "",
+    "completedBy": "Tobias Victory",
+    "completedAt": "21/12/2026 13:20",
+    "stats": null
+  },
+  {
+    "id": "act-1797870546114",
+    "title": "TECH-TALK  Observabilidad con IDC",
+    "country": "CH",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Telecom & TIC",
+    "channels": [
+      "LinkedIn"
+    ],
+    "channel": "LinkedIn",
+    "paid": "No especificado",
+    "axes": [
+      "POS"
+    ],
+    "axis": "POS",
+    "date": "2026-03-26",
+    "endDate": "",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "commercial": "",
+    "touches": [
+      {
+        "date": "2026-04-02",
+        "channel": "LinkedIn",
+        "status": "Listo",
+        "note": "Publicacion video evento Tech Talk observabilidad con IDC Chile"
+      }
+    ],
+    "expenses": [],
+    "billingYear": 2026,
+    "billingHalf": "H1",
+    "campaignTags": [],
+    "status": "Listo",
+    "notes": "Enfoque: Integración de la Observabilidad Unificada de Datadog en el ciclo de desarrollo para optimizar el rendimiento y acelerar la resolución de incidentes.\n\nTarget: Ingenieros de DevOps, Arquitectos de Plataforma, y Desarrolladores Senior enfocados en el rendimiento del código y la calidad del servicio (SREs).",
+    "completedBy": "Tobias Victory",
+    "completedAt": "21/12/2026 13:29",
+    "stats": null
+  },
+  {
+    "id": "act-1797871107504",
+    "title": "Google Day Grupo CAABSA (MX) (Oficinas de Google)",
+    "country": "MX",
+    "partner": "GCP",
+    "kind": "Evento",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Evento Presencial"
+    ],
+    "channel": "Evento Presencial",
+    "paid": "No especificado",
+    "axes": [
+      "GD"
+    ],
+    "axis": "GD",
+    "date": "2026-04-07",
+    "endDate": "",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "billingYear": 2026,
+    "billingHalf": "H1",
+    "campaignTags": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null
+  },
+  {
+    "id": "act-1797882052819",
+    "title": "Prueba",
+    "country": "CH",
+    "partner": "GPNET Cross",
+    "kind": "Otros",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "LinkedIn"
+    ],
+    "channel": "LinkedIn",
+    "paid": "No especificado",
+    "axes": [
+      "GD"
+    ],
+    "axis": "GD",
+    "date": "2026-12-15",
+    "endDate": "",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "commercial": "",
+    "touches": [],
+    "expenses": [],
+    "billingYear": 2026,
+    "billingHalf": "H2",
+    "campaignTags": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null
+  },
+  {
+    "id": "act-1797957384399",
+    "title": "Newsletter",
+    "country": "AMBOS",
+    "partner": "GPNET Cross",
+    "kind": "Otros",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "Emailing / Outbound"
+    ],
+    "channel": "Emailing / Outbound",
+    "paid": "No especificado",
+    "axes": [
+      "POS"
+    ],
+    "axis": "POS",
+    "date": "2027-03-03",
+    "touch1Note": "",
+    "endDate": "2027-12-08",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "commercial": "",
+    "touches": [
+      {
+        "date": "2027-05-03",
+        "stage": "Seguimiento",
+        "channel": "Emailing / Outbound",
+        "status": "Pendiente",
+        "note": ""
+      },
+      {
+        "date": "2027-07-05",
+        "stage": "Seguimiento",
+        "channel": "LinkedIn",
+        "status": "Pendiente",
+        "note": ""
+      },
+      {
+        "date": "2027-09-06",
+        "stage": "Seguimiento",
+        "channel": "Emailing / Outbound",
+        "status": "Pendiente",
+        "note": ""
+      },
+      {
+        "date": "2027-11-08",
+        "stage": "Seguimiento",
+        "channel": "LinkedIn",
+        "status": "Pendiente",
+        "note": ""
+      }
+    ],
+    "expenses": [],
+    "billingYear": 2027,
+    "billingHalf": "H1",
+    "campaignTags": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null
+  },
+  {
+    "id": "act-1798037646857",
+    "title": "Fiesta Virtual - GPNET UNLOCKED",
+    "country": "AMBOS",
+    "partner": "GPNET Cross",
+    "kind": "Acción Interna",
+    "industry": "Cross / Multi-industria",
+    "channels": [
+      "LinkedIn"
+    ],
+    "channel": "LinkedIn",
+    "paid": "No especificado",
+    "axes": [
+      "GD"
+    ],
+    "axis": "GD",
+    "date": "2027-07-16",
+    "touch1Note": "",
+    "endDate": "2027-07-16",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "commercial": "Antonio Mejía",
+    "touches": [],
+    "expenses": [],
+    "billingYear": 2026,
+    "billingHalf": "H2",
+    "campaignTags": [],
+    "status": "Pendiente",
+    "notes": "",
+    "stats": null
+  }
+];
 
     // Pendientes iniciales de ejemplo
     const INITIAL_GPNET_TASKS = [
+  {
+    "id": "tsk-act-act-1798037646857",
+    "linkedSourceId": "act-1798037646857",
+    "linkedSourceKind": "Acción Interna",
+    "title": "Fiesta Virtual - GPNET UNLOCKED",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "subtasks": [],
+    "country": "AMBOS",
+    "dueDate": "2027-07-16",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-act-act-1797957384399",
+    "linkedSourceId": "act-1797957384399",
+    "linkedSourceKind": "Otros",
+    "title": "Newsletter",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "subtasks": [],
+    "country": "AMBOS",
+    "dueDate": "2027-03-03",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-act-act-1797007087799",
+    "linkedSourceId": "act-1797007087799",
+    "linkedSourceKind": "Evento",
+    "title": "Webinar Leon con CIAPEM",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "subtasks": [],
+    "country": "MX",
+    "dueDate": "2027-01-28",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-act-act-1796998590603",
+    "linkedSourceId": "act-1796998590603",
+    "linkedSourceKind": "Evento",
+    "title": "Seminario Nacional de Ciberseguridad 2027 - Politica Digital (con CIBERIA)",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [],
+    "country": "MX",
+    "dueDate": "2027-03-01",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-1797958753254",
+    "year": 2027,
+    "title": "Google Day (Ana, Kathia, Luis)",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "subtasks": [
       {
-        id: 'tsk-1',
-        title: 'Definir segmentación de pauta LinkedIn para campaña Q1',
-        owner: 'Tobias Victory',
-        country: 'CH',
-        dueDate: '2026-12-11',
-        status: 'En Proceso',
-        comments: [
-          {
-            author: 'Anabella Manini',
-            date: '10/12 10:30',
-            text: 'Priorizar cargos CTO, Gerente de Infraestructura y Líder Cloud.'
-          }
-        ]
-      },
-      {
-        id: 'tsk-2',
-        title: 'Confirmar restaurante y menú para Cena Ejecutiva CIOs',
-        owner: 'Anabella Manini',
-        country: 'CH',
-        dueDate: '',
-        status: 'Pendiente',
-        comments: []
-      },
-      {
-        id: 'tsk-3',
-        title: 'Actualizar base de cuentas Retail México en Pipedrive',
-        owner: 'Anabella Manini',
-        country: 'MX',
-        dueDate: '2027-02-05',
-        status: 'Listo',
-        completedBy: 'Anabella Manini',
-        completedAt: '09/12/2026 16:15',
-        comments: [
-          {
-            author: 'Anabella Manini',
-            date: '09/12 16:15',
-            text: 'Base cargada y etiquetada por vertical.'
-          }
-        ]
+        "id": "sub-1797958786140",
+        "owner": "Tobias Victory",
+        "text": "Revisar con que cliente y setear logistica",
+        "dueDate": "2027-01-18",
+        "status": "Pendiente",
+        "done": false,
+        "comments": []
       }
-    ];
+    ],
+    "country": "MX",
+    "dueDate": "2027-02-17",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-1797958667437",
+    "year": 2027,
+    "title": "Taller de Ciberseguridad con Ciberia (Politica Digital)",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "subtasks": [
+      {
+        "id": "sub-1797958703435",
+        "owner": "Anabella Manini",
+        "text": "Confirmar si es viable una participacion conjunta con Paola",
+        "dueDate": "2027-01-05",
+        "status": "Pendiente",
+        "done": false,
+        "comments": []
+      }
+    ],
+    "country": "MX",
+    "dueDate": "2027-03-01",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-1797958533121",
+    "year": 2027,
+    "title": "Webinar Leon con ciapem",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "subtasks": [
+      {
+        "id": "sub-1797959292958",
+        "owner": "Tobias Victory",
+        "text": "Coordinar detalles logisticos con Antonio Chavez",
+        "dueDate": "2027-01-04",
+        "status": "Pendiente",
+        "done": false,
+        "comments": []
+      }
+    ],
+    "country": "MX",
+    "dueDate": "2027-01-05",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-act-act-1797957384399-1797957384399-0",
+    "title": "Armar contenidos",
+    "linkedActivityId": "act-1797957384399",
+    "linkedActivityTitle": "Newsletter",
+    "owners": [
+      "Punto3"
+    ],
+    "owner": "Punto3",
+    "country": "AMBOS",
+    "dueDate": "2027-02-16",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-1797863792235",
+    "title": "Newsletter",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "subtasks": [
+      {
+        "id": "sub-1797863792235-0",
+        "owner": "Punto3",
+        "text": "Armar proxima edicion",
+        "done": false
+      }
+    ],
+    "country": "AMBOS",
+    "dueDate": "",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-1797863726418",
+    "title": "Evento Relacionamiento con Oracle",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "subtasks": [
+      {
+        "id": "sub-1797863726418-0",
+        "owner": "Tobias Victory",
+        "text": "Coordinar con Ana Valls fecha",
+        "done": false
+      }
+    ],
+    "country": "MX",
+    "dueDate": "2027-01-21",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-act-act-1797524838899",
+    "linkedSourceId": "act-1797524838899",
+    "linkedSourceKind": "Campaña",
+    "title": "Campaña Brain - Comunicación por Hackeos",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-1797535196869",
+        "owner": "Tobias Victory",
+        "text": "Pasar Base y CTA a Cesar",
+        "dueDate": "",
+        "status": "Listo",
+        "done": true,
+        "comments": []
+      }
+    ],
+    "country": "AMBOS",
+    "dueDate": "2026-12-17",
+    "status": "Listo",
+    "comments": [],
+    "completedBy": "Tobias Victory",
+    "completedAt": "18/12/2026 13:43"
+  },
+  {
+    "id": "tsk-ev-act-1797517704845",
+    "linkedActivityId": "act-1797517704845",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-02-15",
+    "title": "Checklist Evento: GPNET Advisory",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1797517704845-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1797517704845-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1797517704845-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1797517704845-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1797517704845-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1797517704845-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1797517704845-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "MX",
+    "dueDate": "2027-03-15",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-act-act-1796997857031",
+    "linkedSourceId": "act-1796997857031",
+    "linkedSourceKind": "Campaña",
+    "title": "Campaña Brain Labs (email + linkedin)",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "subtasks": [
+      {
+        "id": "sub-1797957942488",
+        "owner": "Punto3",
+        "text": "Coordinar con Cesar armado de comunicaion de pauta. Ver como incorporamos videos",
+        "dueDate": "2026-12-23",
+        "status": "En Proceso",
+        "done": false,
+        "comments": []
+      },
+      {
+        "id": "sub-1797957975281",
+        "owner": "Tobias Victory",
+        "text": "Pasar bases para eMailing",
+        "dueDate": "2027-01-14",
+        "status": "Pendiente",
+        "done": false,
+        "comments": []
+      },
+      {
+        "id": "sub-1797958009225",
+        "owner": "Tobias Victory",
+        "text": "Crear etiqueta",
+        "dueDate": "2027-01-05",
+        "status": "Pendiente",
+        "done": false,
+        "comments": []
+      },
+      {
+        "id": "sub-1797958073307",
+        "owner": "Tobias Victory",
+        "text": "Armar form de calificación de leads",
+        "dueDate": "2027-01-05",
+        "status": "Pendiente",
+        "done": false,
+        "comments": []
+      },
+      {
+        "id": "sub-1797958150463",
+        "owner": "Tobias Victory",
+        "text": "Coordinar BOT para calificacion de leads post-form",
+        "dueDate": "2027-01-04",
+        "status": "Pendiente",
+        "done": false,
+        "comments": []
+      },
+      {
+        "id": "sub-1797958204077",
+        "owner": "Punto3",
+        "text": "Coordinar maqueteado de eMailing con Cesar",
+        "dueDate": "2027-01-05",
+        "status": "En Proceso",
+        "done": false,
+        "comments": []
+      }
+    ],
+    "country": "AMBOS",
+    "dueDate": "2027-01-19",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-otro-otro-2",
+    "linkedSourceId": "otro-2",
+    "linkedSourceKind": "Otro",
+    "title": "Puente Solidario GPNET",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "subtasks": [
+      {
+        "id": "sub-1797959002507",
+        "owner": "Anabella Manini",
+        "text": "Ver con Antonio que entidad qusiera apadrinar",
+        "dueDate": "2027-01-06",
+        "status": "Pendiente",
+        "done": false,
+        "comments": []
+      }
+    ],
+    "country": "AMBOS",
+    "dueDate": "",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-otro-otro-1",
+    "linkedSourceId": "otro-1",
+    "linkedSourceKind": "Otro",
+    "title": "Stock Merch",
+    "owners": [
+      "Todos"
+    ],
+    "owner": "Todos",
+    "subtasks": [
+      {
+        "id": "sub-1797958361973",
+        "owner": "Tobias Victory",
+        "text": "Pedir presupuesto de opciones (6 opciones: 2 nivel masivo -stickers y biromes-, 2 nivel merch evento y 1 mas exclusivo). Armar presentacion con selección de opciones para ambos paises.",
+        "dueDate": "2027-01-13",
+        "status": "Pendiente",
+        "done": false,
+        "comments": []
+      }
+    ],
+    "country": "AMBOS",
+    "dueDate": "",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-1797364464339",
+    "title": "Actualizacion Slide Mktg en Presentacion de Equipo",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-1797364464339-0",
+        "owner": "Tobias Victory",
+        "text": "Actualziar slide 6",
+        "done": false
+      }
+    ],
+    "country": "AMBOS",
+    "dueDate": "2026-12-16",
+    "status": "Listo",
+    "comments": [],
+    "completedBy": "Tobias Victory",
+    "completedAt": "17/12/2026 11:23"
+  },
+  {
+    "id": "tsk-ev-act-1796999923518",
+    "linkedActivityId": "act-1796999923518",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-09-12",
+    "title": "Checklist Evento: Google Cloud Summit (fecha TBD)",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796999923518-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999923518-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999923518-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999923518-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999923518-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999923518-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999923518-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "CH",
+    "dueDate": "2027-10-12",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796999906363",
+    "linkedActivityId": "act-1796999906363",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-08-15",
+    "title": "Checklist Evento: Google Cloud Summit (Fecha TBD)",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796999906363-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999906363-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999906363-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999906363-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999906363-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999906363-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999906363-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "MX",
+    "dueDate": "2027-09-15",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796999711296",
+    "linkedActivityId": "act-1796999711296",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-05-15",
+    "title": "Checklist Evento: Google Day (Kathia/Ana/Antonino)",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796999711296-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999711296-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999711296-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999711296-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999711296-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999711296-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999711296-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "CH",
+    "dueDate": "2027-06-15",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796999309939",
+    "linkedActivityId": "act-1796999309939",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-04-27",
+    "title": "Checklist Evento: GPNET Advisory",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796999309939-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999309939-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999309939-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999309939-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999309939-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999309939-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999309939-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "MX",
+    "dueDate": "2027-05-27",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796999295603",
+    "linkedActivityId": "act-1796999295603",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-04-25",
+    "title": "Checklist Evento: GPNET Advisory",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796999295603-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999295603-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999295603-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999295603-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999295603-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999295603-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999295603-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "CH",
+    "dueDate": "2027-05-25",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796999257219",
+    "linkedActivityId": "act-1796999257219",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-04-20",
+    "title": "Checklist Evento: Almuerzo 2 + 2",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796999257219-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999257219-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999257219-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999257219-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999257219-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999257219-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999257219-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "MX",
+    "dueDate": "2027-05-20",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796999244179",
+    "linkedActivityId": "act-1796999244179",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-04-18",
+    "title": "Checklist Evento: Almuerzo 2 + 2",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796999244179-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999244179-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999244179-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999244179-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999244179-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999244179-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999244179-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "CH",
+    "dueDate": "2027-05-18",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796998939283",
+    "linkedActivityId": "act-1796998939283",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-04-05",
+    "title": "Checklist Evento: Evento Nurturing Key Account",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796998939283-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998939283-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998939283-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998939283-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998939283-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998939283-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998939283-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "AMBOS",
+    "dueDate": "2027-05-05",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796998841355",
+    "linkedActivityId": "act-1796998841355",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-03-22",
+    "title": "Checklist Evento: Almuerzo 2 + 2",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796998841355-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998841355-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998841355-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998841355-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998841355-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998841355-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998841355-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "MX",
+    "dueDate": "2027-04-22",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796998775612",
+    "linkedActivityId": "act-1796998775612",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-03-20",
+    "title": "Checklist Evento: Almuerzo 2 + 2",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796998775612-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998775612-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998775612-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998775612-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998775612-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998775612-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998775612-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "CH",
+    "dueDate": "2027-04-20",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796999875300",
+    "linkedActivityId": "act-1796999875300",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-06-21",
+    "title": "Checklist Evento: Expo Mercado Publico",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796999875300-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999875300-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999875300-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999875300-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999875300-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999875300-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796999875300-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "CH",
+    "dueDate": "2027-07-21",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796998630467",
+    "linkedActivityId": "act-1796998630467",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-02-18",
+    "title": "Checklist Evento: GPNET Advisory",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796998630467-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998630467-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998630467-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998630467-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998630467-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998630467-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998630467-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "CH",
+    "dueDate": "2027-03-18",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796998590603",
+    "linkedActivityId": "act-1796998590603",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-02-01",
+    "title": "Checklist Evento: Seminario Nacional de Ciberseguridad 2027 - Politica Digital (con CIBERIA)",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796998590603-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998590603-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998590603-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998590603-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998590603-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998590603-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998590603-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "MX",
+    "dueDate": "2027-03-01",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796998663111",
+    "linkedActivityId": "act-1796998663111",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-02-09",
+    "title": "Checklist Evento: Google Day (Ivanna/Matias)",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796998663111-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998663111-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998663111-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998663111-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998663111-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998663111-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998663111-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "CH",
+    "dueDate": "2027-03-09",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796998679084",
+    "linkedActivityId": "act-1796998679084",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-02-24",
+    "title": "Checklist Evento: Kick Off Relacionamiento Google",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796998679084-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998679084-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998679084-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998679084-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998679084-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998679084-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998679084-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "CH",
+    "dueDate": "2027-03-24",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796998465603",
+    "linkedActivityId": "act-1796998465603",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-01-17",
+    "title": "Checklist Evento: Google Day (Ana, Kathia, Luis)",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796998465603-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998465603-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998465603-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998465603-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998465603-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998465603-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998465603-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "MX",
+    "dueDate": "2027-02-17",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796998559907",
+    "linkedActivityId": "act-1796998559907",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-02-09",
+    "title": "Checklist Evento: Programa Beta Brain",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796998559907-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998559907-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998559907-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998559907-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998559907-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998559907-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998559907-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "AMBOS",
+    "dueDate": "2027-03-09",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796998437475",
+    "linkedActivityId": "act-1796998437475",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-01-15",
+    "title": "Checklist Evento: Campaña Brain Labs (email + linkedin)",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796998437475-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998437475-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998437475-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998437475-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998437475-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998437475-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998437475-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "AMBOS",
+    "dueDate": "2027-02-15",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796998490951",
+    "linkedActivityId": "act-1796998490951",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-01-11",
+    "title": "Checklist Evento: Kick Off Relacionamiento Google",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796998490951-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998490951-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998490951-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998490951-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998490951-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998490951-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998490951-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "MX",
+    "dueDate": "2027-02-11",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1796998719023",
+    "linkedActivityId": "act-1796998719023",
+    "isEventChecklist": true,
+    "visibleFromDate": "2027-03-14",
+    "title": "Checklist Evento: Google Cloud Next 27 (fecha tentativa)",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1796998719023-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998719023-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998719023-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998719023-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998719023-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998719023-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1796998719023-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "AMBOS",
+    "dueDate": "2027-04-14",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-ev-act-1797007087799",
+    "linkedActivityId": "act-1797007087799",
+    "isEventChecklist": true,
+    "visibleFromDate": "2026-12-28",
+    "title": "Checklist Evento: Webinar Leon con CIAPEM",
+    "owners": [
+      "Tobias Victory"
+    ],
+    "owner": "Tobias Victory",
+    "subtasks": [
+      {
+        "id": "sub-ev-act-1797007087799-0",
+        "owner": "Tobias Victory",
+        "text": "Primera invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1797007087799-1",
+        "owner": "Tobias Victory",
+        "text": "Recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1797007087799-2",
+        "owner": "Tobias Victory",
+        "text": "Segundo envío de invitación",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1797007087799-3",
+        "owner": "Tobias Victory",
+        "text": "Envío de recordatorio",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1797007087799-4",
+        "owner": "Tobias Victory",
+        "text": "Envío de WhatsApp",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1797007087799-5",
+        "owner": "Tobias Victory",
+        "text": "Envío de email de agradecimiento",
+        "done": false
+      },
+      {
+        "id": "sub-ev-act-1797007087799-6",
+        "owner": "Tobias Victory",
+        "text": "Catering",
+        "done": false
+      }
+    ],
+    "country": "MX",
+    "dueDate": "2027-01-28",
+    "status": "Pendiente",
+    "comments": []
+  },
+  {
+    "id": "tsk-1796997137447",
+    "title": "Google Days (Gobierno Saltillo, Leon)  Antonio Chavez",
+    "owner": "Tobias Victory",
+    "country": "MX",
+    "dueDate": "",
+    "status": "En Proceso",
+    "comments": [
+      {
+        "author": "Tobias Victory",
+        "date": "11/12 10:52",
+        "text": "Antonio subio los leads con etiqueta, chequear que este la etiqueta"
+      }
+    ]
+  },
+  {
+    "id": "tsk-1796997116466",
+    "title": "Web",
+    "owner": "Anabella Manini, Laura Santamaria, Tobias Victory",
+    "country": "AMBOS",
+    "dueDate": "",
+    "status": "Pendiente",
+    "comments": [
+      {
+        "author": "Tobias Victory",
+        "date": "11/12 10:52",
+        "text": "Seguir con Nico:  - Agregar Partnership Oracle - Agregar soluciones paquetizadas - Subir videos Brain en sección capacitaciones. A la espera que Nico lo haga"
+      }
+    ],
+    "owners": [
+      "Anabella Manini",
+      "Laura Santamaria",
+      "Tobias Victory"
+    ],
+    "subtasks": [
+      {
+        "id": "sub-1797430719988",
+        "owner": "Tobias Victory",
+        "text": "Hacer algo",
+        "done": true
+      },
+      {
+        "id": "sub-1797958434520",
+        "owner": "Tobias Victory",
+        "text": "Hacer seguimiento a los TO DOs definidos con Nico",
+        "dueDate": "2027-01-18",
+        "status": "Pendiente",
+        "done": false,
+        "comments": []
+      }
+    ]
+  }
+];
 
     // Radar de Eventos de la Industria
     const INDUSTRY_RADAR_2027 = [
@@ -3564,40 +6408,129 @@
     ];
 
     const INITIAL_GPNET_OTROS = [
-      {
-        id: 'otro-1',
-        year: 2027,
-        title: 'Stock Merch 1H',
-        startMonth: 0,
-        endMonth: 5,
-        country: 'AMBOS',
-        status: 'En Proceso',
-        notes: 'Gestión y disponibilidad de merchandising corporativo primer semestre'
-      },
-      {
-        id: 'otro-2',
-        year: 2027,
-        title: 'Puente de Compromiso Social',
-        startMonth: 0,
-        endMonth: 11,
-        country: 'AMBOS',
-        status: 'En Proceso',
-        notes: 'Iniciativa transversal anual de impacto social'
-      }
-    ];
+  {
+    "id": "otro-1",
+    "title": "Stock Merch",
+    "startMonth": 0,
+    "endMonth": 0,
+    "startDate": "",
+    "endDate": "",
+    "specificMonths": [
+      0,
+      6
+    ],
+    "country": "AMBOS",
+    "status": "En Proceso",
+    "notes": "Gestión y disponibilidad de merchandising corporativo primer semestre",
+    "year": 2027
+  },
+  {
+    "id": "otro-2",
+    "title": "Puente Solidario GPNET",
+    "startMonth": 0,
+    "endMonth": 0,
+    "startDate": "",
+    "endDate": "",
+    "specificMonths": [
+      0,
+      3,
+      6,
+      11
+    ],
+    "country": "AMBOS",
+    "status": "En Proceso",
+    "notes": "Compromiso Social - Apadrinamiento (1 hogar en Chile + 1 hogar en México, por ejemplo, hogares de niños/jóvenes o residencias de adultos mayores)  La idea es armar 2 hitos concretos en el semestre aprovechando el calendario local: Marzo (Chile — Vuelta a clases): Colecta y armado de mochilas con útiles escolares. Abril (México — Día del Niño, 30 de abril): Colecta de libros, juegos didácticos o una merienda especial.",
+    "year": 2027
+  },
+  {
+    "id": "otro-1797535144006",
+    "title": "Renovacion Web",
+    "startMonth": 4,
+    "endMonth": 4,
+    "startDate": "",
+    "endDate": "",
+    "specificMonths": [
+      4
+    ],
+    "country": "AMBOS",
+    "status": "En Proceso",
+    "notes": "",
+    "year": 2027
+  },
+  {
+    "id": "otro-1797535169477",
+    "title": "Regalo de Fin de Año GPNET",
+    "startMonth": 11,
+    "endMonth": 5,
+    "startDate": "",
+    "endDate": "",
+    "specificMonths": [
+      11
+    ],
+    "country": "AMBOS",
+    "status": "En Proceso",
+    "notes": "",
+    "year": 2027
+  }
+];
 
     const INITIAL_GPNET_COMMERCIALS = [
-      { id: 'com-cl-1', name: 'Antonio Mejía', country: 'CH' },
-      { id: 'com-cl-2', name: 'Mabel Contreras', country: 'CH' },
-      { id: 'com-cl-3', name: 'Freddy Chancapán', country: 'CH' },
-      { id: 'com-cl-4', name: 'Matías Rodríguez', country: 'CH' },
-      { id: 'com-cl-5', name: 'Ivana Castellino', country: 'CH' },
-      { id: 'com-mx-1', name: 'Ana María Vals', country: 'MX' },
-      { id: 'com-mx-2', name: 'Fernando Díaz', country: 'MX' },
-      { id: 'com-mx-3', name: 'Nicolás Vincet', country: 'MX' },
-      { id: 'com-mx-4', name: 'Katia Martínez', country: 'MX' },
-      { id: 'com-mx-5', name: 'Antonio Chávez', country: 'MX' }
-    ];
+  {
+    "id": "com-cl-1",
+    "name": "Antonio Mejía",
+    "country": "CH"
+  },
+  {
+    "id": "com-cl-2",
+    "name": "Mabel Contreras",
+    "country": "CH"
+  },
+  {
+    "id": "com-cl-4",
+    "name": "Matías Rodríguez",
+    "country": "CH"
+  },
+  {
+    "id": "com-cl-5",
+    "name": "Ivana Castellino",
+    "country": "CH"
+  },
+  {
+    "id": "com-mx-1",
+    "name": "Ana María Vals",
+    "country": "MX"
+  },
+  {
+    "id": "com-mx-2",
+    "name": "Fernando Díaz",
+    "country": "MX"
+  },
+  {
+    "id": "com-mx-3",
+    "name": "Nicolás Vincet",
+    "country": "MX"
+  },
+  {
+    "id": "com-mx-5",
+    "name": "Antonio Chávez",
+    "country": "MX"
+  },
+  {
+    "id": "com-1797003267653",
+    "name": "Freddy Llancapan",
+    "country": "CH"
+  },
+  {
+    "id": "com-1797003279072",
+    "name": "Kathia Martinez",
+    "country": "MX"
+  },
+  {
+    "id": "com-1797003284257",
+    "name": "Nicolas Vincent",
+    "country": "MX"
+  }
+];
 
     // Estado en memoria (Multi-Año: 2026 a 2035 + cualquier año cargado en actividades)
     const AVAILABLE_YEARS = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
@@ -12244,13 +15177,110 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
       }
     }
 
+
+    const SUPABASE_CONFIG = {
+      url: "https://lbdqkblklxaanzefpygd.supabase.co",
+      publishableKey: "sb_publishable_mzpKBLqk-PSjtD7Bb1FfEQ_oBgALr3j",
+      table: "portal_state",
+      rowId: "gpnet-main"
+    };
+
+    function getSupabaseHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_CONFIG.publishableKey,
+        "Authorization": "Bearer " + SUPABASE_CONFIG.publishableKey
+      };
+    }
+
+    function buildPortalBackupSnapshot() {
+      const cid = state.activeCompanyId || "gpnet";
+      return {
+        version: "punto3_2027_v1",
+        updatedAt: Date.now(),
+        users: getUsers(),
+        companies: state.companies,
+        plans: { [cid]: state.activities },
+        tasks: { [cid]: state.tasks },
+        otros: { [cid]: state.otros },
+        commercials: { [cid]: state.commercials }
+      };
+    }
+
+    function applyPortalBackupSnapshot(snap) {
+      if (!snap || typeof snap !== "object") return false;
+      if (Array.isArray(snap.users) && snap.users.length) {
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(snap.users));
+      }
+      if (Array.isArray(snap.companies) && snap.companies.length) {
+        state.companies = snap.companies;
+        localStorage.setItem(STORAGE_KEYS.COMPANIES, JSON.stringify(snap.companies));
+      }
+      const cid = state.activeCompanyId || "gpnet";
+      const planArr = snap.plans?.[cid] || snap.plans?.gpnet;
+      const taskArr = snap.tasks?.[cid] || snap.tasks?.gpnet;
+      const otrosArr = snap.otros?.[cid] || snap.otros?.gpnet;
+      const comArr = snap.commercials?.[cid] || snap.commercials?.gpnet;
+      if (Array.isArray(planArr)) {
+        state.activities = planArr;
+        localStorage.setItem(STORAGE_KEYS.PLAN_PREFIX + cid, JSON.stringify(planArr));
+      }
+      if (Array.isArray(taskArr)) {
+        state.tasks = taskArr;
+        localStorage.setItem(STORAGE_KEYS.TASKS_PREFIX + cid, JSON.stringify(taskArr));
+      }
+      if (Array.isArray(otrosArr)) {
+        state.otros = otrosArr;
+        localStorage.setItem(STORAGE_KEYS.OTROS_PREFIX + cid, JSON.stringify(otrosArr));
+      }
+      if (Array.isArray(comArr)) {
+        state.commercials = comArr;
+        localStorage.setItem(STORAGE_KEYS.COMMERCIALS_PREFIX + cid, JSON.stringify(comArr));
+      }
+      return true;
+    }
+
+    async function pullFromSupabaseState() {
+      const endpoint = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}?id=eq.${encodeURIComponent(SUPABASE_CONFIG.rowId)}&select=payload,updated_at`;
+      const res = await fetch(endpoint, { headers: getSupabaseHeaders() });
+      if (!res.ok) throw new Error("Supabase GET " + res.status);
+      const rows = await res.json();
+      return rows && rows[0] ? rows[0].payload : null;
+    }
+
+    async function pushToSupabaseState(payload) {
+      const endpoint = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}?on_conflict=id`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          ...getSupabaseHeaders(),
+          "Prefer": "resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify([{
+          id: SUPABASE_CONFIG.rowId,
+          payload,
+          updated_at: new Date().toISOString()
+        }])
+      });
+      if (!res.ok) throw new Error("Supabase POST " + res.status);
+    }
+
     function scheduleCloudPush() {
-      const url = getCloudSyncBaseUrl();
-      if (!url) return;
-      clearTimeout(window.__cloudPushTimer);
-      window.__cloudPushTimer = setTimeout(() => {
-        pushSnapshotToCloud(true);
-      }, 650);
+      clearTimeout(window.__supabasePushTimer);
+      window.__supabasePushTimer = setTimeout(async () => {
+        try {
+          const snap = buildPortalBackupSnapshot();
+          await pushToSupabaseState(snap);
+          const dot1 = document.getElementById("cloud-sync-dot");
+          const dot2 = document.getElementById("gpnet-sync-dot");
+          const lbl = document.getElementById("cloud-sync-label");
+          if (dot1) dot1.className = "w-2 h-2 rounded-full bg-emerald-400";
+          if (dot2) dot2.className = "w-2 h-2 rounded-full bg-emerald-400";
+          if (lbl) lbl.textContent = "Supabase OK";
+        } catch (err) {
+          console.warn("Supabase push warning:", err);
+        }
+      }, 900);
     }
 
     function normalizeJsonBinUrl(rawUrl) {
@@ -12604,6 +15634,21 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
 
       showLoginStage();
     });
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const remotePayload = await pullFromSupabaseState();
+        if (remotePayload && applyPortalBackupSnapshot(remotePayload)) {
+          if (state.currentUser) {
+            renderAllGPNET();
+            renderCompaniesGrid();
+          }
+        }
+      } catch (e) {
+        console.warn("Supabase initial pull skipped:", e);
+      }
+    });
+
   </script>
 </body>
 </html>
