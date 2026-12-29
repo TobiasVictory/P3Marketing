@@ -1086,11 +1086,19 @@
                 </button>
                 <button
                   type="button"
+                  onclick="closeRoadmapExportMenu(); exportPlanningToCsv();"
+                  class="w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-left font-bold text-[#2d2a26] flex items-center justify-between gap-2"
+                >
+                  <span class="inline-flex items-center gap-2"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-700"></i>CSV (Cronograma / Hoja de Ruta)</span>
+                  <span class="text-[10px] text-slate-400">CSV</span>
+                </button>
+                <button
+                  type="button"
                   onclick="closeRoadmapExportMenu(); exportPlanningToExcel();"
                   class="w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-left font-bold text-[#2d2a26] flex items-center justify-between gap-2"
                 >
                   <span class="inline-flex items-center gap-2"><i data-lucide="sheet" class="w-3.5 h-3.5 text-emerald-700"></i>Excel (Matriz / Bloques)</span>
-                  <span class="text-[10px] text-slate-400">XLS / CSV</span>
+                  <span class="text-[10px] text-slate-400">XLS</span>
                 </button>
               </div>
             </div>
@@ -1299,6 +1307,41 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <!-- Descargar Cronograma en CSV (Mes actual o Año completo) -->
+            <div class="relative inline-flex" id="cal-csv-menu-wrap">
+              <button
+                type="button"
+                onclick="toggleCalendarCsvMenu(event)"
+                class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-gp-title text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs transition"
+                title="Descargar Cronograma en formato CSV (compatible con Excel y Google Sheets)"
+              >
+                <i data-lucide="download" class="w-3.5 h-3.5 text-[#86dd30]"></i>
+                <span>Descargar CSV</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/75"></i>
+              </button>
+              <div
+                id="cal-csv-menu"
+                class="hidden absolute right-0 top-full mt-1.5 w-60 rounded-2xl bg-white border-2 border-[#2d2a26] shadow-xl p-1.5 z-40 text-xs space-y-1"
+              >
+                <button
+                  type="button"
+                  onclick="closeCalendarCsvMenu(); exportCronogramaToCsv('month');"
+                  class="w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-left font-bold text-[#2d2a26] flex items-center justify-between gap-2"
+                >
+                  <span class="inline-flex items-center gap-2"><i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-700"></i>Mes visible en pantalla</span>
+                  <span class="text-[10px] text-slate-400">CSV</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="closeCalendarCsvMenu(); exportCronogramaToCsv('year');"
+                  class="w-full px-3 py-2 rounded-xl hover:bg-slate-100 text-left font-bold text-[#2d2a26] flex items-center justify-between gap-2"
+                >
+                  <span class="inline-flex items-center gap-2"><i data-lucide="calendar-range" class="w-3.5 h-3.5 text-emerald-700"></i>Todo el año seleccionado</span>
+                  <span class="text-[10px] text-slate-400">CSV</span>
+                </button>
+              </div>
+            </div>
+
             <button
               type="button"
               onclick="copyMonthlyAgenda()"
@@ -1323,6 +1366,7 @@
           <span class="text-xs">Vista limpia activada para compartir pantalla, capturar imagen o imprimir en PDF.</span>
           <div class="flex items-center gap-2">
             <button type="button" onclick="window.print()" class="px-3 py-1 rounded-lg bg-[#86dd30] text-[#2d2a26] text-xs font-bold">Imprimir / PDF</button>
+            <button type="button" onclick="exportCronogramaToCsv('month')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Descargar CSV</button>
             <button type="button" onclick="toggleShareMode(false)" class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold">Volver a edición</button>
           </div>
         </div>
@@ -10002,6 +10046,196 @@ function jumpToCalendarMonth(monthIdx) {
       grid.innerHTML = cells.join('');
     }
 
+    function toggleCalendarCsvMenu(ev) {
+      if (ev) ev.stopPropagation();
+      const menu = document.getElementById('cal-csv-menu');
+      if (!menu) return;
+      menu.classList.toggle('hidden');
+      refreshIcons();
+    }
+
+    function closeCalendarCsvMenu() {
+      const menu = document.getElementById('cal-csv-menu');
+      if (menu) menu.classList.add('hidden');
+    }
+
+    function formatIsoWeekdayEs(isoStr) {
+      if (!isoStr || typeof isoStr !== 'string') return '';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return '';
+      const dt = new Date(Date.UTC(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10)));
+      if (isNaN(dt.getTime())) return '';
+      const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      return days[dt.getUTCDay()] || '';
+    }
+
+    function downloadUtf8CsvFile(filename, rows) {
+      const escCsvCell = (val) => {
+        const str = val === null || val === undefined ? '' : String(val).replace(/\r?\n/g, ' | ');
+        if (str.includes('"') || str.includes(',') || str.includes(';')) {
+          return '"' + str.replace(/"/g, '""') + '"';
+        }
+        return str;
+      };
+      const csvContent = '\uFEFF' + rows.map(r => r.map(escCsvCell).join(',')).join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCronogramaToCsv(scope = 'month') {
+      const year = state.calendarYear || state.selectedYear || 2027;
+      const month = state.calendarMonth;
+      const countryFilter = state.calendarCountry || 'ALL';
+      const company = state.companies.find(c => c.id === state.activeCompanyId) || DEFAULT_COMPANIES[0];
+
+      const countryActivities = (state.activities || []).filter(a => matchesCountryFilter(a.country, countryFilter));
+      const occurrences = [];
+      countryActivities.forEach(a => {
+        getAllActivityOccurrences(a).forEach(occ => {
+          const occYr = getYearFromDate(occ.date);
+          const occMo = getMonthFromDate(occ.date);
+          if (occYr !== year) return;
+          if (scope === 'month' && occMo !== month) return;
+          occurrences.push({ act: a, occ });
+        });
+      });
+
+      occurrences.sort((x, y) => {
+        const cmp = (x.occ.date || '').localeCompare(y.occ.date || '');
+        if (cmp !== 0) return cmp;
+        return (x.act.title || '').localeCompare(y.act.title || '');
+      });
+
+      const headers = [
+        'Fecha',
+        'Día',
+        'Mes',
+        'Año',
+        'Toque',
+        'Actividad / Campaña',
+        'Formato',
+        'País / Región',
+        'Solución',
+        'Ejes',
+        'Industria',
+        'Canal',
+        'Pauta',
+        'Estado',
+        'Responsables',
+        'Comercial',
+        'Fecha Inicio',
+        'Fecha Fin',
+        'Notas / Comentarios'
+      ];
+
+      const rows = [headers];
+      occurrences.forEach(({ act: a, occ }) => {
+        const moIdx = getMonthFromDate(occ.date);
+        const touchLabel = occ.totalTouches > 1
+          ? `Toque ${occ.touchIndex}/${occ.totalTouches}${occ.stage ? ' (' + occ.stage + ')' : ''}`
+          : 'Principal (1/1)';
+        const noteText = occ.isExtraTouch
+          ? (occ.note || a.notes || '')
+          : ([a.touch1Note, a.notes].filter(Boolean).join(' · '));
+
+        rows.push([
+          formatShortDate(occ.date),
+          formatIsoWeekdayEs(occ.date),
+          MONTHS_ES[moIdx] || '',
+          String(year),
+          touchLabel,
+          a.title || '',
+          a.kind || 'Evento',
+          getCountryCodeLabel(a.country),
+          normalizeSolutionName(a.partner),
+          getActivityAxesList(a).join(' + '),
+          a.industry || '',
+          occ.channelLabel || formatActivityChannelsLabel(a),
+          a.paid || '',
+          a.status || 'Pendiente',
+          formatItemOwnersLabel(a),
+          a.commercial || '',
+          formatShortDate(a.date),
+          a.endDate ? formatShortDate(a.endDate) : '',
+          noteText
+        ]);
+      });
+
+      const compSlug = (company.id || 'gpnet').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      const countrySlug = countryFilter === 'ALL' ? 'todos' : countryFilter.toLowerCase();
+      const periodSlug = scope === 'year'
+        ? `anual_${year}`
+        : `${MONTHS_ES[month].toLowerCase()}_${year}`;
+      const filename = `cronograma_${compSlug}_${periodSlug}_${countrySlug}.csv`;
+
+      downloadUtf8CsvFile(filename, rows);
+      showToast(
+        scope === 'year'
+          ? `Cronograma anual ${year} descargado en CSV (${occurrences.length} registros)`
+          : `Cronograma de ${MONTHS_ES[month]} ${year} descargado en CSV (${occurrences.length} registros)`
+      );
+    }
+
+    function exportPlanningToCsv() {
+      const company = state.companies.find(c => c.id === state.activeCompanyId) || DEFAULT_COMPANIES[0];
+      const list = getFilteredRoadmapActivities();
+      const visibleMonths = getActiveHorizonMonths();
+      const filteredInHorizon = list.filter(a => visibleMonths.includes(getMonthFromDate(a.date)));
+
+      const headers = [
+        'Mes',
+        'Fecha Inicio',
+        'Fecha Fin',
+        'País / Región',
+        'Solución',
+        'Ejes',
+        'Formato',
+        'Actividad / Campaña',
+        'Industria',
+        'Canales',
+        'Pauta',
+        'Estado',
+        'Responsables',
+        'Comercial',
+        'Cant. Toques',
+        'Notas'
+      ];
+
+      const rows = [headers];
+      filteredInHorizon.forEach(a => {
+        rows.push([
+          MONTHS_ES[getMonthFromDate(a.date)] || '',
+          formatShortDate(a.date),
+          a.endDate ? formatShortDate(a.endDate) : '',
+          getCountryCodeLabel(a.country),
+          normalizeSolutionName(a.partner),
+          getActivityAxesList(a).join(' + '),
+          a.kind || 'Evento',
+          a.title || '',
+          a.industry || '',
+          formatActivityChannelsLabel(a),
+          a.paid || '',
+          a.status || 'Pendiente',
+          formatItemOwnersLabel(a),
+          a.commercial || '',
+          String(1 + getActivityTouchesList(a).length),
+          a.notes || ''
+        ]);
+      });
+
+      const compSlug = (company.id || 'gpnet').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      const filename = `cronograma_hoja_de_ruta_${compSlug}_${state.selectedYear || 2027}.csv`;
+      downloadUtf8CsvFile(filename, rows);
+      showToast(`CSV descargado (${filteredInHorizon.length} actividades)`);
+    }
+
     function toggleShareMode(enable) {
       if (enable) {
         document.body.classList.add('share-clean-mode');
@@ -14189,6 +14423,16 @@ ${slides.map(sl => `<section class="slide-page">${sl}</section>`).join('\n')}
       const dd = document.getElementById("stats-commercial-dropdown");
       if (dd && !dd.classList.contains("hidden") && wrap && !wrap.contains(ev.target)) {
         dd.classList.add("hidden");
+      }
+      const calCsvWrap = document.getElementById("cal-csv-menu-wrap");
+      const calCsvMenu = document.getElementById("cal-csv-menu");
+      if (calCsvMenu && !calCsvMenu.classList.contains("hidden") && calCsvWrap && !calCsvWrap.contains(ev.target)) {
+        calCsvMenu.classList.add("hidden");
+      }
+      const rmExpWrap = document.getElementById("roadmap-export-menu-wrap");
+      const rmExpMenu = document.getElementById("roadmap-export-menu");
+      if (rmExpMenu && !rmExpMenu.classList.contains("hidden") && rmExpWrap && !rmExpWrap.contains(ev.target)) {
+        rmExpMenu.classList.add("hidden");
       }
     });
 
