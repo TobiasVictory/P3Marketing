@@ -10126,13 +10126,7 @@ function jumpToCalendarMonth(monthIdx) {
         'Ejes',
         'Industria',
         'Canal',
-        'Pauta',
-        'Estado',
-        'Responsables',
-        'Comercial',
-        'Fecha Inicio',
-        'Fecha Fin',
-        'Notas / Comentarios'
+        'Comercial'
       ];
 
       const rows = [headers];
@@ -10141,9 +10135,6 @@ function jumpToCalendarMonth(monthIdx) {
         const touchLabel = occ.totalTouches > 1
           ? `Toque ${occ.touchIndex}/${occ.totalTouches}${occ.stage ? ' (' + occ.stage + ')' : ''}`
           : 'Principal (1/1)';
-        const noteText = occ.isExtraTouch
-          ? (occ.note || a.notes || '')
-          : ([a.touch1Note, a.notes].filter(Boolean).join(' · '));
 
         rows.push([
           formatShortDate(occ.date),
@@ -10158,13 +10149,7 @@ function jumpToCalendarMonth(monthIdx) {
           getActivityAxesList(a).join(' + '),
           a.industry || '',
           occ.channelLabel || formatActivityChannelsLabel(a),
-          a.paid || '',
-          a.status || 'Pendiente',
-          formatItemOwnersLabel(a),
-          a.commercial || '',
-          formatShortDate(a.date),
-          a.endDate ? formatShortDate(a.endDate) : '',
-          noteText
+          a.commercial || ''
         ]);
       });
 
@@ -10190,9 +10175,8 @@ function jumpToCalendarMonth(monthIdx) {
       const filteredInHorizon = list.filter(a => visibleMonths.includes(getMonthFromDate(a.date)));
 
       const headers = [
+        'Fecha',
         'Mes',
-        'Fecha Inicio',
-        'Fecha Fin',
         'País / Región',
         'Solución',
         'Ejes',
@@ -10200,20 +10184,15 @@ function jumpToCalendarMonth(monthIdx) {
         'Actividad / Campaña',
         'Industria',
         'Canales',
-        'Pauta',
-        'Estado',
-        'Responsables',
         'Comercial',
-        'Cant. Toques',
-        'Notas'
+        'Cant. Toques'
       ];
 
       const rows = [headers];
       filteredInHorizon.forEach(a => {
         rows.push([
-          MONTHS_ES[getMonthFromDate(a.date)] || '',
           formatShortDate(a.date),
-          a.endDate ? formatShortDate(a.endDate) : '',
+          MONTHS_ES[getMonthFromDate(a.date)] || '',
           getCountryCodeLabel(a.country),
           normalizeSolutionName(a.partner),
           getActivityAxesList(a).join(' + '),
@@ -10221,12 +10200,8 @@ function jumpToCalendarMonth(monthIdx) {
           a.title || '',
           a.industry || '',
           formatActivityChannelsLabel(a),
-          a.paid || '',
-          a.status || 'Pendiente',
-          formatItemOwnersLabel(a),
           a.commercial || '',
-          String(1 + getActivityTouchesList(a).length),
-          a.notes || ''
+          String(1 + getActivityTouchesList(a).length)
         ]);
       });
 
